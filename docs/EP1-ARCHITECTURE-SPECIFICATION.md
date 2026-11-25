@@ -1,6 +1,6 @@
 # EP1 – Architektur und technische Spezifikation
 
-**Projekt:** Shlink Android  
+**Projekt:** LinkPilot  
 **Repository:** [maralexofficial/shlink-android-app](https://github.com/maralexofficial/shlink-android-app)  
 **Branch:** `main`  
 **Datum:** 2026-11-25  
@@ -11,7 +11,7 @@
 
 EP1 hat die technische Zielarchitektur und den vorgesehenen Produktumfang für Shlink Android dokumentiert. Die Spezifikation basiert auf der EP0-Baseline und der aktuellen offiziellen Shlink-API-Dokumentation sowie den Android-Architekturempfehlungen.
 
-Vorgeschlagen wird eine native Kotlin-/Jetpack-Compose-App mit Material 3, mehreren unabhängigen Serverprofilen und einer modularen Schichtenarchitektur.
+Vorgeschlagen wird eine native Kotlin-/Jetpack-Compose-App mit Material 3, mehreren benannten API-Key-Verbindungsprofilen und einer modularen Schichtenarchitektur.
 
 ## 2. Erstellte Dokumente
 
@@ -25,9 +25,18 @@ Vorgeschlagen wird eine native Kotlin-/Jetpack-Compose-App mit Material 3, mehre
 | [ADR-0003](adr/0003-multi-server-profiles.md) | Mehrere Serverprofile |
 | [ADR-0004](adr/0004-credential-security.md) | API-Key-Schutz und HTTPS |
 | [ADR-0005](adr/0005-direct-shlink-rest-api.md) | Direkte Shlink REST API |
+| [ADR-0006](adr/0006-linkpilot-product-name.md) | Produktname LinkPilot |
+| [ADR-0007](adr/0007-api-key-connection-profiles.md) | Ein Verbindungsprofil pro API-Key |
 | [README.md](../README.md) | Projektübersicht und Dokumentationseinstieg |
 
-## 3. Wesentliche Vorschläge
+## 3. Bestätigte Produktentscheidungen
+
+- **App-Name:** LinkPilot. Der Repositoryname shlink-android-app bleibt unverändert.
+- **Verbindungsmodell:** Jeder Eintrag enthält einen eigenen Namen, eine Shlink-Server-URL und genau einen API-Key. Mehrere Einträge dürfen dieselbe Server-URL verwenden, etwa für Admin- und Read-only-Keys.
+
+Siehe [ADR-0006](adr/0006-linkpilot-product-name.md) und [ADR-0007](adr/0007-api-key-connection-profiles.md).
+
+## 4. Wesentliche Architekturvorschläge
 
 1. Native Android-App mit Kotlin, Jetpack Compose und Material 3.
 2. Module `:app`, `:core:domain`, `:core:data` und `:core:designsystem`.
@@ -40,22 +49,21 @@ Vorgeschlagen wird eine native Kotlin-/Jetpack-Compose-App mit Material 3, mehre
 9. Deutsche und englische UI als Ziel.
 10. Keine App-Telemetrie und kein eigenes Backend als Standard.
 
-## 4. Noch zu bestätigende Produktparameter
+## 5. Noch zu bestätigende Produktparameter
 
 Diese Werte sind ausdrücklich Vorschläge und wurden nicht als endgültige Nutzerpräferenzen ausgegeben:
 
-| Parameter | Vorschlag |
-| --- | --- |
-| Application ID | `xyz.maralex.shlink` |
-| minSdk | API 26 (Android 8.0) |
-| HTTP | Im MVP nicht unterstützen; HTTPS erforderlich |
-| Serverprofile | Mehrere Instanzen |
-| UI-Sprachen | Deutsch und Englisch |
-| QR-Code | Lokale Generierung |
+| Parameter | Vorschlag | Status |
+| --- | --- | --- |
+| Application ID | `xyz.maralex.shlink` | Offen |
+| minSdk | API 26 (Android 8.0) | Offen |
+| HTTP | Im MVP nicht unterstützen; HTTPS erforderlich | Offen |
+| UI-Sprachen | Deutsch und Englisch | Offen |
+| QR-Code | Lokale Generierung | Vorgeschlagen |
 
 Die konkreten Toolchain-Versionen (JDK, Gradle, Android Gradle Plugin, Kotlin, Compose und Libraries) werden erst bei der Implementierung in EP2 anhand kompatibler stabiler Releases festgelegt.
 
-## 5. API-Fakten aus offizieller Dokumentation
+## 6. API-Fakten aus offizieller Dokumentation
 
 - Shlink verlangt `X-Api-Key` bei API-Aufrufen.
 - Shlink empfiehlt `Accept: application/json`, da unerwartete Fehler andernfalls HTML liefern können.
@@ -74,7 +82,7 @@ Quellen:
 - https://developer.android.com/topic/architecture/recommendations
 - https://developer.android.com/develop/ui/compose/bom
 
-## 6. Umfangskontrolle
+## 7. Umfangskontrolle
 
 | Prüfung | Ergebnis |
 | --- | --- |
@@ -89,10 +97,10 @@ Quellen:
 | CI-Workflows angelegt | Nein |
 | CI-/Build-Ausführung | Nicht möglich, da keine Buildbasis existiert |
 
-## 7. Review und nächste Phase
+## 8. Review und nächste Phase
 
-Alle fünf ADRs haben den Status **Proposed**. Sie sind als konkrete Entscheidungsvorschläge dokumentiert und warten auf Bestätigung. Die offenen Parameter sind in der technischen Spezifikation separat aufgeführt.
+ADR-0006 (App-Name) und ADR-0007 (Verbindungsmodell) sind **Accepted**. ADR-0001 bis ADR-0005 bleiben Vorschläge und warten auf Review. Application ID, minSdk, HTTP-Unterstützung und UI-Sprachen sind weiterhin offen.
 
-Nach Bestätigung der Architektur und der offenen Produktparameter kann EP2 die Android-Projektbasis und das Designsystem aufbauen. Ohne diese Bestätigung beginnt keine Implementierung.
+Nach Bestätigung der übrigen Architekturvorschläge und Produktparameter kann EP2 die Android-Projektbasis und das Designsystem aufbauen. Ohne ausdrückliche Freigabe beginnt keine Implementierung.
 
-**EP1-Ergebnis:** Architektur und technische Spezifikation dokumentiert. Implementierung weiterhin unverändert nicht vorhanden.
+**EP1-Ergebnis:** Architektur und technische Spezifikation dokumentiert und um die bestätigten Produktentscheidungen ergänzt. Implementierung weiterhin unverändert nicht vorhanden.
