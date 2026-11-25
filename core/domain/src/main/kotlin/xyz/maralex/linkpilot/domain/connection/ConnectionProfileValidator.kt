@@ -43,14 +43,8 @@ object ConnectionProfileValidator {
             "Enter the server base URL without the Shlink REST API path."
         }
 
-        return URI(
-            "https",
-            null,
-            uri.host,
-            uri.port,
-            path.ifEmpty { null },
-            null,
-            null,
-        ).toASCIIString().trimEnd('/')
+        return uri.toASCIIString()
+            .replaceFirst(Regex("^https:", RegexOption.IGNORE_CASE), "https:")
+            .trimEnd('/')
     }
 }
