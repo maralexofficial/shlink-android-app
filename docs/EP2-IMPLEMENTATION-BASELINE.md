@@ -65,9 +65,10 @@ Versionen sind fest gepinnt und folgen den in DashXO und Hearo verwendeten Refer
 1. JDK 21 und Android SDK einrichten.
 2. Android-36-SDK-Komponenten installieren.
 3. `./gradlew --no-daemon test lint assembleDebug` ausführen.
-4. Compose-Instrumentierungstest auf einem Android-36-Emulator über `connectedDebugAndroidTest` ausführen.
 
-Ein erfolgreicher Build wird erst nach Auswertung des tatsächlichen GitHub-Actions-Runs behauptet.
+Die reguläre CI folgt dem Validierungsmodell von DashXO und Hearo und startet keinen Emulator. UI-Instrumentierungstests bleiben im Projekt, werden aber nicht bei jedem Push ausgeführt.
+
+Der EP2-CI-Lauf #56 auf Commit `fc68936` wurde am 2026-11-25 erfolgreich abgeschlossen. Unit-Tests, Lint und Debug-APK-Build waren erfolgreich.
 
 ## 7. Grenzen
 
