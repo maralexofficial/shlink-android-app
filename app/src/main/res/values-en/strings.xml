@@ -21,6 +21,7 @@
     <string name="connection_testing">Testing connection …</string>
     <string name="connection_connected">Connection and API key verified</string>
     <string name="connection_unauthorized">API key is invalid, disabled, or expired</string>
+    <string name="connection_credential_unavailable">Saved API key cannot be decrypted. Please enter it again.</string>
     <string name="connection_forbidden">Server reachable, but access is forbidden (403)</string>
     <string name="connection_unreachable">Shlink endpoint unreachable or API path invalid</string>
     <string name="connection_network_error">Network error</string>

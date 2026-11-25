@@ -81,7 +81,7 @@ class DataStoreConnectionProfileRepository(
 
     override suspend fun getApiKey(profileId: String): String? {
         val encrypted = dataStore.data.first()[secretKey(profileId)] ?: return null
-        return credentialVault.decrypt(encrypted)
+        return credentialVault.decrypt(profileId, encrypted)
     }
 
     private fun encodeProfiles(profiles: List<ConnectionProfile>): String =

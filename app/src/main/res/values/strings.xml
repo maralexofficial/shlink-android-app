@@ -21,6 +21,7 @@
     <string name="connection_testing">Prüfe Verbindung …</string>
     <string name="connection_connected">Verbindung und API-Key erfolgreich geprüft</string>
     <string name="connection_unauthorized">API-Key ungültig, deaktiviert oder abgelaufen</string>
+    <string name="connection_credential_unavailable">Gespeicherter API-Key kann nicht entschlüsselt werden. Bitte erneut eingeben.</string>
     <string name="connection_forbidden">Server erreichbar, aber Zugriff verweigert (403)</string>
     <string name="connection_unreachable">Shlink-Endpunkt nicht erreichbar oder API-Pfad ungültig</string>
     <string name="connection_network_error">Netzwerkfehler</string>

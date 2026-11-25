@@ -6,7 +6,11 @@ class TestConnectionUseCase(
 ) {
     suspend operator fun invoke(profileId: String): ConnectionTestResult {
         val profile = profiles.getProfile(profileId) ?: return ConnectionTestResult.Unreachable
-        val apiKey = profiles.getApiKey(profileId) ?: return ConnectionTestResult.Unauthorized
+        val apiKey = try {
+            profiles.getApiKey(profileId)
+        } catch (_: CredentialUnavailableException) {
+            return ConnectionTestResult.CredentialUnavailable
+        } ?: return ConnectionTestResult.Unauthorized
         return connectionTester.test(profile, apiKey)
     }
 }

@@ -3,6 +3,7 @@ package xyz.maralex.linkpilot.domain.connection
 sealed interface ConnectionTestResult {
     data object Connected : ConnectionTestResult
     data object Unauthorized : ConnectionTestResult
+    data object CredentialUnavailable : ConnectionTestResult
     data object Forbidden : ConnectionTestResult
     data object Unreachable : ConnectionTestResult
     data object NetworkError : ConnectionTestResult

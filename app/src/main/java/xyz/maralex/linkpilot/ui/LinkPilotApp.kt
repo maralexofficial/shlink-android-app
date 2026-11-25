@@ -226,6 +226,7 @@ private fun ConnectionProfileCard(
 private fun connectionResultText(result: ConnectionTestResult): String = when (result) {
     ConnectionTestResult.Connected -> stringResource(R.string.connection_connected)
     ConnectionTestResult.Unauthorized -> stringResource(R.string.connection_unauthorized)
+    ConnectionTestResult.CredentialUnavailable -> stringResource(R.string.connection_credential_unavailable)
     ConnectionTestResult.Forbidden -> stringResource(R.string.connection_forbidden)
     ConnectionTestResult.Unreachable -> stringResource(R.string.connection_unreachable)
     ConnectionTestResult.NetworkError -> stringResource(R.string.connection_network_error)

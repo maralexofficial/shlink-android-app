@@ -9,17 +9,19 @@ import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
+import xyz.maralex.linkpilot.domain.connection.CredentialUnavailableException
 
 internal class AndroidKeyStoreCredentialVault {
-    fun encrypt(value: String): String {
+    fun encrypt(profileId: String, value: String): String {
         require(value.isNotBlank()) { "API key must not be empty." }
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey())
+        cipher.updateAAD(profileId.toByteArray(StandardCharsets.UTF_8))
         val ciphertext = cipher.doFinal(value.toByteArray(StandardCharsets.UTF_8))
         return Base64.encodeToString(cipher.iv + ciphertext, Base64.NO_WRAP)
     }
 
-    fun decrypt(value: String): String {
+    fun decrypt(profileId: String, value: String): String {
         val payload = try {
             Base64.decode(value, Base64.NO_WRAP)
         } catch (_: IllegalArgumentException) {
@@ -27,12 +29,17 @@ internal class AndroidKeyStoreCredentialVault {
         }
         require(payload.size > GCM_IV_LENGTH_BYTES) { "Encrypted credential is invalid." }
 
-        val key = getExistingKey() ?: throw CredentialUnavailableException()
+        val key = try {
+            getExistingKey() ?: throw CredentialUnavailableException()
+        } catch (_: Exception) {
+            throw CredentialUnavailableException()
+        }
         val iv = payload.copyOfRange(0, GCM_IV_LENGTH_BYTES)
         val ciphertext = payload.copyOfRange(GCM_IV_LENGTH_BYTES, payload.size)
         return try {
             val cipher = Cipher.getInstance(TRANSFORMATION)
             cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(GCM_TAG_LENGTH_BITS, iv))
+            cipher.updateAAD(profileId.toByteArray(StandardCharsets.UTF_8))
             String(cipher.doFinal(ciphertext), StandardCharsets.UTF_8)
         } catch (_: Exception) {
             throw CredentialUnavailableException()
@@ -71,6 +78,3 @@ internal class AndroidKeyStoreCredentialVault {
     }
 }
 
-internal class CredentialUnavailableException : IllegalStateException(
-    "The saved API key cannot be decrypted. Please enter the API key again.",
-)
