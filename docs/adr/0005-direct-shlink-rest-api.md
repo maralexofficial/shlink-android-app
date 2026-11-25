@@ -1,6 +1,6 @@
 # ADR-0005: Direkte Integration über Shlinks REST API
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Datum:** 2026-11-25
 
 ## Kontext
@@ -28,6 +28,14 @@ QR-Codes werden nicht von einem Shlink-QR-Endpunkt abhängig gemacht; die QR-Erz
 - Kein eigener Betrieb oder zentrale Speicherung von API-Schlüsseln.
 - Direkte Nutzung des offiziellen Funktionsumfangs.
 - Weniger Infrastruktur und geringere Angriffsfläche.
+
+## Umsetzung in EP3
+
+- Retrofit und OkHttp bilden den HTTP-Transport.
+- API-Keys werden pro Profil über einen Request-Interceptor als `X-Api-Key` gesetzt.
+- Jede Anfrage akzeptiert `application/json`.
+- Der authentifizierte Verbindungstest verwendet `GET /rest/v3/short-urls?itemsPerPage=1`; `/rest/health` wird nur zur Erreichbarkeitsprüfung genutzt.
+- Fehlerantworten werden als Shlink-Problem-Details verarbeitet; API-Key-Inhalte werden vor Anzeige in Fehlerdetails redigiert.
 
 ## Konsequenzen
 
