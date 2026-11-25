@@ -29,11 +29,11 @@ class MainActivity : ComponentActivity() {
                     throw IllegalArgumentException("Unknown ViewModel class.")
                 }
                 return ConnectionProfilesViewModel(
-                    getProfiles = GetConnectionProfilesUseCase(repository),
-                    saveProfile = SaveConnectionProfileUseCase(repository),
-                    deleteProfile = DeleteConnectionProfileUseCase(repository),
-                    setActiveProfile = SetActiveConnectionProfileUseCase(repository),
-                    testConnection = TestConnectionUseCase(repository, connectionTester),
+                    getProfilesUseCase = GetConnectionProfilesUseCase(repository),
+                    saveProfileUseCase = SaveConnectionProfileUseCase(repository),
+                    deleteProfileUseCase = DeleteConnectionProfileUseCase(repository),
+                    setActiveProfileUseCase = SetActiveConnectionProfileUseCase(repository),
+                    testConnectionUseCase = TestConnectionUseCase(repository, connectionTester),
                 ) as T
             }
         }
