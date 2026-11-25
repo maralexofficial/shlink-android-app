@@ -1,4 +1,4 @@
-# Shlink Android – Architektur
+# LinkPilot – Architektur
 
 **Phase:** EP1 – Architektur und technische Spezifikation  
 **Status:** Architekturvorschlag für EP1, nach Review als verbindliche Basis für EP2  
@@ -6,13 +6,14 @@
 
 ## 1. Ziel und Leitlinien
 
-Shlink Android wird ein nativer Android-Client für selbst gehostete Shlink-Instanzen. Die App kommuniziert direkt mit deren REST-API. Es gibt keinen eigenen Vermittlungsserver und keine Pflicht zu einem Cloudkonto.
+LinkPilot wird ein nativer Android-Client für selbst gehostete Shlink-Instanzen. Die App kommuniziert direkt mit deren REST-API. Es gibt keinen eigenen Vermittlungsserver und keine Pflicht zu einem Cloudkonto.
 
 Leitlinien:
 
 - Native Android-App mit Kotlin und Jetpack Compose.
 - Klare Trennung von UI, Anwendungslogik, Domänenmodell und Netzwerk-/Persistenzdetails.
-- Mehrere unabhängige Shlink-Serverprofile.
+- Mehrere gespeicherte API-Zugangseinträge; jeder Eintrag bindet einen Namen, eine Server-Basis-URL und genau einen API-Key.
+- Mehrere API-Keys für denselben Server sowie mehrere Server werden unterstützt.
 - API- und versionsbewusst statt Annahmen über eine einzelne Serverinstallation.
 - API-Schlüssel lokal schützen; keine Zugangsdaten in Logs, Crashmeldungen oder Backups offenlegen.
 - Offline- und Fehlerzustände explizit darstellen; keine stillschweigend veralteten Daten als aktuell ausgeben.
@@ -56,7 +57,7 @@ Vorgeschlagene Gradle-Struktur:
 - Navigation und App-weite UI-Zustände.
 - Feature-Präsentation und ViewModels.
 - Dependency-Injection-Komposition.
-- Screens für Server, Short URLs, Analytics und Einstellungen.
+- Screens für Verbindungen, Short URLs, Analytics und Einstellungen.
 
 ### :core:domain
 
@@ -70,7 +71,7 @@ Vorgeschlagene Gradle-Struktur:
 - Shlink REST API Client und DTOs.
 - Mapping DTO ↔ Domain.
 - Repository-Implementierungen.
-- Serverprofil- und Credential-Persistenz.
+- Verbindungsprofil- und Credential-Persistenz.
 - Netzwerkfehler- und API-Kompatibilitätsbehandlung.
 
 ### :core:designsystem
@@ -100,27 +101,31 @@ Verbindliche Regel: Domain kennt Data und Android nicht. Data implementiert Doma
 1. Compose Screen sendet eine Benutzeraktion an ein ViewModel.
 2. ViewModel ruft einen Use Case auf.
 3. Use Case verwendet ein Domain-Repository-Interface.
-4. Data-Repository wählt das passende Serverprofil und ruft den Shlink-API-Client auf.
+4. Data-Repository löst das explizit ausgewählte Verbindungsprofil auf und ruft den Shlink-API-Client mit dessen URL und API-Key auf.
 5. DTOs werden in Domain-Modelle übersetzt.
 6. Ergebnis oder fachlicher Fehler fließt über StateFlow zurück in den UI-State.
 7. Compose rendert den neuen Zustand lifecycle-aware.
 
 UI-State ist unveränderlich und enthält mindestens Ladezustand, Inhalt und darstellbaren Fehlerzustand. Benutzeraktionen laufen unidirektional; Composables enthalten keine Netzwerklogik.
 
-## 6. Serverprofile und Multi-Server-Modell
+## 6. Verbindungsprofile und API-Key-Modell
 
-Die App unterstützt mehrere Shlink-Instanzen. Jedes Profil besitzt:
+LinkPilot verwaltet eine Liste unabhängiger Verbindungsprofile. **Ein Profil entspricht genau einem API-Key-Zugang** und enthält:
 
 - stabile lokale Profil-ID,
-- Anzeigename,
-- normalisierte Server-Basis-URL,
-- API-Key als separates, verschlüsseltes Secret,
-- optional gespeicherte Server-/API-Fähigkeiten und erkannte Version,
-- Zeitstempel für letzte erfolgreiche Verbindung.
+- frei wählbaren Anzeigenamen,
+- normalisierte Shlink-Server-Basis-URL,
+- genau einen API-Key als separates, verschlüsseltes Secret,
+- optional erkannte Server-/API-Version und Fähigkeiten,
+- Zeitstempel der letzten erfolgreichen Verbindung.
 
-Serverdaten und Geheimnisse werden logisch getrennt gespeichert. Ein Profil kann ohne API-Key nicht als verbunden gelten. API-Keys werden niemals in Klartext in DataStore, Logs, Exporten oder Diagnoseberichten abgelegt.
+Mehrere Profile dürfen dieselbe Server-Basis-URL besitzen, wenn unterschiedliche API-Keys oder Rollen genutzt werden. So sind beispielsweise getrennte Einträge für Admin-, Read-only- oder Testzugänge derselben Shlink-Instanz möglich.
 
-Der aktive Server ist ein UI-/App-Kontext und darf nicht versehentlich auf andere Profile übertragen werden. Jede Anfrage muss explizit einem Serverprofil zugeordnet sein.
+Der Nutzer wählt das aktive Profil explizit aus. Jede API-Anfrage, Listenansicht, Mutation und Statistikabfrage ist an die Profil-ID gebunden, nicht nur an die Server-URL. Das ist wichtig, weil verschiedene Keys desselben Servers unterschiedliche Berechtigungen besitzen können.
+
+Serverdaten und Geheimnisse werden logisch getrennt gespeichert. API-Keys werden niemals im Klartext in DataStore, Logs, Exporten oder Diagnoseberichten abgelegt. Profilnamen und Server-URLs sind keine Secrets, können aber sensible Infrastrukturinformationen sein und werden nicht unnötig protokolliert.
+
+Beim Löschen eines Profils werden nur lokale Profildaten und das zugehörige Secret gelöscht. Der API-Key auf dem Shlink-Server wird dadurch nicht widerrufen und serverseitige Short URLs werden nicht gelöscht.
 
 ## 7. Netzwerk- und API-Schicht
 
@@ -139,11 +144,11 @@ Der aktive Server ist ein UI-/App-Kontext und darf nicht versehentlich auf ander
 
 - HTTPS ist für die erste Version verpflichtend.
 - Normale TLS-Zertifikatsprüfung; kein Trust-all und keine deaktivierte Hostnamenprüfung.
-- API-Key-Speicherung nur mit einem Schlüssel aus Android Keystore und authentifizierter Verschlüsselung.
+- Jeder gespeicherte API-Key wird separat mit einem Schlüssel aus Android Keystore und authentifizierter Verschlüsselung geschützt.
 - Secrets werden nur bei Bedarf entschlüsselt und nicht in UI-State, SavedState, Logs oder Analytics gehalten.
 - Kein Clipboard-Zugriff ohne bewusste Benutzeraktion.
 - Keine App-Telemetrie standardmäßig.
-- Netzwerkzugriffe nur zur konfigurierten Shlink-Instanz und ggf. bewusst ausgelösten Link-/Share-Aktionen.
+- Netzwerkzugriffe nur zur Server-URL des ausgewählten Profils und ggf. bewusst ausgelösten Link-/Share-Aktionen.
 - App-Backups dürfen keine entschlüsselbaren API-Schlüssel enthalten.
 - Bei fehlender Keystore-Schlüsselverfügbarkeit (z. B. nach Geräte-/Sicherheitsänderungen) wird eine erneute Eingabe verlangt; keine schwache Fallback-Verschlüsselung.
 
@@ -152,7 +157,7 @@ Der aktive Server ist ein UI-/App-Kontext und darf nicht versehentlich auf ander
 - Domain: reine Unit-Tests für Use Cases und fachliche Regeln.
 - Data: Repository- und DTO-Mapping-Tests, HTTP-Vertragstests mit MockWebServer.
 - Security: Tests für Verschlüsselung, Rotation/Invalidierung und Secret-Redaction.
-- ViewModels: StateFlow-Zustände, Fehlerpfade, parallele Aktionen und Serverwechsel.
+- ViewModels: StateFlow-Zustände, Fehlerpfade, parallele Aktionen und Profilwechsel.
 - UI: Navigation, Formvalidierung, Lade-/Fehler-/Leerzustände und kritische Flows.
 - Integration: gegen eine definierte Shlink-Testinstanz, ohne echte Produktivschlüssel.
 - CI: Format/Lint, Unit-Tests, Android-Lint und Debug-Build; Geräte-/UI-Tests soweit in CI stabil ausführbar.
