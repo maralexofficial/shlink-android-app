@@ -24,7 +24,7 @@ Nicht enthalten sind Shlink-Netzwerkzugriff, Verbindungsprofil-CRUD, API-Key-Per
 | Gradle Wrapper | 8.14.8 |
 | Android Gradle Plugin | 8.13.2 |
 | Kotlin | 2.4.21 |
-| Compose BOM | 2026.09.00 |
+| Compose BOM | 2026.06.01 |
 | App-Version | 0.1.0 (versionCode 1) |
 
 Versionen sind fest gepinnt. Der Wrapper prüft die offizielle SHA-256-Prüfsumme der Distribution.
