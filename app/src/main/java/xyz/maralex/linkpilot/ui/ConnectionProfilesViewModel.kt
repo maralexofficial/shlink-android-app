@@ -27,11 +27,11 @@ data class ConnectionProfilesUiState(
 )
 
 class ConnectionProfilesViewModel(
-    private val getProfiles: GetConnectionProfilesUseCase,
-    private val saveProfile: SaveConnectionProfileUseCase,
-    private val deleteProfile: DeleteConnectionProfileUseCase,
-    private val setActiveProfile: SetActiveConnectionProfileUseCase,
-    private val testConnection: TestConnectionUseCase,
+    private val getProfilesUseCase: GetConnectionProfilesUseCase,
+    private val saveProfileUseCase: SaveConnectionProfileUseCase,
+    private val deleteProfileUseCase: DeleteConnectionProfileUseCase,
+    private val setActiveProfileUseCase: SetActiveConnectionProfileUseCase,
+    private val testConnectionUseCase: TestConnectionUseCase,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(ConnectionProfilesUiState())
     val state: StateFlow<ConnectionProfilesUiState> = mutableState.asStateFlow()
@@ -42,7 +42,7 @@ class ConnectionProfilesViewModel(
 
     fun refresh() {
         viewModelScope.launch {
-            runCatching { getProfiles() }
+            runCatching { getProfilesUseCase() }
                 .onSuccess { snapshot ->
                     mutableState.value = mutableState.value.copy(
                         profiles = snapshot.profiles,
@@ -61,7 +61,7 @@ class ConnectionProfilesViewModel(
         viewModelScope.launch {
             mutableState.value = mutableState.value.copy(saving = true, error = false)
             try {
-                val saved = saveProfile(
+                val saved = saveProfileUseCase(
                     name = name,
                     serverUrl = serverUrl,
                     apiKey = apiKey,
@@ -90,7 +90,7 @@ class ConnectionProfilesViewModel(
 
     fun setActive(profileId: String) {
         viewModelScope.launch {
-            runCatching { setActiveProfile(profileId) }
+            runCatching { setActiveProfileUseCase(profileId) }
                 .onSuccess { refresh() }
                 .onFailure {
                     if (it is CancellationException) throw it
@@ -101,7 +101,7 @@ class ConnectionProfilesViewModel(
 
     fun deleteProfile(profileId: String) {
         viewModelScope.launch {
-            runCatching { deleteProfile(profileId) }
+            runCatching { deleteProfileUseCase(profileId) }
                 .onSuccess {
                     mutableState.value = mutableState.value.copy(testResults = mutableState.value.testResults - profileId)
                     refresh()
@@ -117,7 +117,7 @@ class ConnectionProfilesViewModel(
         viewModelScope.launch {
             mutableState.value = mutableState.value.copy(testingProfileId = profileId)
             val result = try {
-                testConnection(profileId)
+                testConnectionUseCase(profileId)
             } catch (exception: CancellationException) {
                 throw exception
             } catch (_: Exception) {
