@@ -2,13 +2,14 @@
 
 Native Android client for self-hosted Shlink URL shortener instances.
 
-> **Project status:** Planning and architecture phase. No Android application implementation exists yet.
+> **Project status:** EP2 Android foundation is in place. Shlink feature implementation has not started.
 
 ## Project documentation
 
 - [EP0 – Repository baseline](docs/EP0-BASELINE.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Technical specification](docs/TECHNICAL-SPECIFICATION.md)
+- [EP2 – Android foundation](docs/EP2-IMPLEMENTATION-BASELINE.md)
 - [Architecture Decision Records](docs/adr/README.md)
 
 ## Planned capabilities
@@ -24,9 +25,7 @@ Each saved connection entry binds one API key to exactly one server URL and one 
 
 ## Development status
 
-The repository baseline was recorded in EP0. EP1 documents the proposed architecture, technical scope and decision records. The app name **LinkPilot** and the per-credential connection model have been confirmed. Other architecture proposals and product parameters remain subject to review.
-
-Implementation will start only after the relevant phase is explicitly approved.
+EP0 recorded the repository baseline, EP1 documented the architecture, and EP2 established the Android/Gradle foundation and initial Compose shell. The product name **LinkPilot**, per-API-key connection profiles and Application ID `xyz.maralex.linkpilot` are confirmed. Shlink API integration and product features are not implemented yet.
 
 ## Technology direction
 
@@ -35,7 +34,7 @@ Implementation will start only after the relevant phase is explicitly approved.
 - Gradle Kotlin DSL
 - Layered architecture with domain/data separation
 
-Exact toolchain and dependency versions will be selected when the Android project foundation is implemented.
+The pinned toolchain and build instructions are documented in [EP2](docs/EP2-IMPLEMENTATION-BASELINE.md).
 
 ## License
 
