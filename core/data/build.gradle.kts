@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "xyz.maralex.linkpilot.core.data"
-    compileSdk = 37
+    compileSdk = 36
     defaultConfig { minSdk = 26 }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
