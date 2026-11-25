@@ -1,0 +1,244 @@
+# Shlink Android – Technische Spezifikation
+
+**Phase:** EP1  
+**Status:** Spezifikation zur Freigabe  
+**Stand:** 2026-11-25
+
+## 1. Produktumfang
+
+Native Android-App zur Verwaltung einer oder mehrerer selbst gehosteter Shlink-Instanzen.
+
+### Kernumfang (MVP)
+
+1. Serverprofile anlegen, bearbeiten, verbinden, testen und entfernen.
+2. API-Key sicher speichern und Verbindung anhand der API prüfen.
+3. Short URLs serverseitig auflisten, suchen/filtern, erstellen, bearbeiten und löschen.
+4. Short-URL-Details mit Ziel-URL, Kurzcode, Domain, Tags und Gültigkeits-/Limit-Einstellungen anzeigen.
+5. Tags und verfügbare Domains abrufen und bei unterstützten Operationen verwalten.
+6. Basis-Analytics für Server, Short URL und Tag anzeigen.
+7. URLs kopieren und über Android Sharesheet teilen.
+8. Lade-, Leer-, Offline-, Authentifizierungs-, Berechtigungs- und Fehlerzustände verständlich behandeln.
+
+### Erweiterter Umfang nach MVP
+
+- QR-Code lokal aus der vollständigen Kurz-URL generieren.
+- Erweiterte Besuchsdetails und Filter.
+- Bulk-Aktionen, sofern API-Verträge und UX dies sicher erlauben.
+- Favoriten und lokale Anzeigepräferenzen.
+- Optionale dynamische Redirect-Regeln nur nach gesonderter API- und UX-Spezifikation.
+
+## 2. Plattform und Build-Vorgaben
+
+| Eigenschaft | Vorgabe |
+| --- | --- |
+| Plattform | Android |
+| Sprache | Kotlin |
+| UI Toolkit | Jetpack Compose |
+| Designsystem | Material 3 |
+| Architektur | Single Activity, MVVM/UDF |
+| minSdk | API 26 (Android 8.0) als Vorschlag |
+| compileSdk / targetSdk | Zum Implementierungszeitpunkt neueste stabile Android SDK-Version; Target nach aktueller Play-Policy |
+| Build | Gradle Kotlin DSL |
+| Dependency Management | Gradle Version Catalog |
+| JDK | JDK 21 als Ausgangspunkt; mit gewählter Gradle-/AGP-Version verifizieren |
+| Application ID | Vorschlag: `xyz.maralex.shlink`; vor EP2 endgültig bestätigen |
+| App-Anzeigename | Shlink |
+
+Keine konkrete Versionsnummer für Kotlin, AGP, Gradle, Compose oder Libraries wird in EP1 eingefroren. EP2 muss eine miteinander kompatible stabile Toolchain wählen und dokumentieren.
+
+## 3. Serverprofil
+
+### Eingabe
+
+- Anzeigename (Pflicht)
+- Basis-URL (Pflicht)
+- API-Key (Pflicht)
+- Verbindung testen (Aktion)
+
+### URL-Normalisierung
+
+- Eingabe muss eine absolute HTTPS-URL sein.
+- Hostname und optionaler Port bleiben erhalten.
+- abschließende Slashes werden entfernt.
+- Query- und Fragmentbestandteile sind nicht erlaubt.
+- Bereits eingetragene API-Pfade wie `/rest` oder `/rest/vX` werden erkannt und mit verständlicher Validierung behandelt, nicht blind doppelt angehängt.
+- Keine automatische URL-Umschreibung, die auf einen anderen Host führen könnte.
+
+### Verbindungstest
+
+1. Eingaben lokal validieren.
+2. Anfrage an einen geeigneten authentifizierten, nicht-destruktiven API-Endpunkt senden.
+3. HTTP-Status und Problem-Details auswerten.
+4. Serverprofil nur bei erfolgreicher Prüfung als verbunden markieren.
+5. Erkannte Server-/API-Fähigkeiten soweit zuverlässig verfügbar speichern.
+6. API-Key nie in Fehlermeldungen anzeigen.
+
+### Serverwechsel
+
+- Aktives Profil wird explizit ausgewählt.
+- Listen, Details, Cache und Mutationen sind an eine Profil-ID gebunden.
+- Beim Wechsel dürfen keine Daten des vorherigen Servers im neuen Kontext erscheinen.
+- Asynchrone Antworten eines alten Profils dürfen keinen neuen Screen überschreiben.
+
+## 4. REST-Kommunikation
+
+### Gemeinsame Header
+
+| Header | Wert |
+| --- | --- |
+| `X-Api-Key` | API-Key des aktiven Profils |
+| `Accept` | `application/json` |
+| `Content-Type` | `application/json` bei JSON-Request-Bodies |
+
+### Fehlervertrag
+
+Shlink dokumentiert Fehler nach Problem Details. Data-Layer muss mindestens folgende Felder verarbeiten:
+
+- `type`: maschinenlesbarer Fehler-Identifier
+- `title`: kurzer Fehlername
+- `detail`: Serverbeschreibung
+- `status`: HTTP-Status
+
+Zusätzliche Fehlerfelder bleiben verfügbar, wenn sie für feldbezogene Validierung relevant sind. Die UI zeigt nutzerfreundliche lokalisierte Meldungen und niemals ungefilterte Stacktraces oder Secrets.
+
+### Statusbehandlung
+
+| Status / Fall | Verhalten |
+| --- | --- |
+| 2xx | Antwort validieren und mappen |
+| 400 | Validierungs-/fachlichen Fehler anzeigen |
+| 401 | API-Key ungültig, deaktiviert oder abgelaufen; Profil als Auth-Problem markieren |
+| 403 | Fehlende API-Key-Rolle/Berechtigung; keine falsche Annahme eines Netzwerkfehlers |
+| 404 | Ressource nicht vorhanden oder Endpunkt nicht verfügbar; Kontext berücksichtigen |
+| 409 | Konflikt, z. B. bereits verwendeter Custom Slug |
+| 429 | Rate Limit; Retry-Information beachten, falls vorhanden |
+| 5xx | Serverfehler; Wiederholung nur bei sicherer Idempotenz |
+| Timeout / DNS / TLS | getrennte Verbindungsdiagnose, keine Secret-Ausgabe |
+
+## 5. Funktionale API-Bereiche
+
+Die exakten Pfade und Request-/Response-Schemas müssen in EP3 anhand der dann aktuellen offiziellen OpenAPI-Spezifikation festgelegt und als API-Vertragstests abgebildet werden. Die folgende Liste beschreibt die benötigten Fähigkeiten, nicht eine ungeprüfte Festschreibung einzelner JSON-Felder.
+
+| Bereich | Erforderliche Operationen |
+| --- | --- |
+| Health / Verbindung | Authentifizierter, nicht-destruktiver Verbindungstest |
+| Short URLs | Liste, Erstellen, Details/Parse, Bearbeiten, Löschen |
+| Tags | Liste, Erstellung und unterstützte Tag-Zuordnung |
+| Domains | Verfügbare Domains auflisten |
+| Visits | Allgemeine Statistiken, Statistiken je Kurz-URL und Tag |
+| Erweiterte Besuche | Filter/Pagination und Besuchsdetails soweit API-Version/Server dies unterstützen |
+
+### Short URL – Erstellen
+
+Vorgesehene Felder, abhängig von Serverfähigkeit und API-Schema:
+
+- Ziel-URL (Pflicht)
+- Custom Slug (optional)
+- Domain (optional)
+- Titel (optional)
+- Tags (optional)
+- Gültig ab / bis (optional)
+- Maximale Besuche (optional)
+- Weitere Shlink-Optionen nur, wenn sie im unterstützten API-Vertrag vorhanden sind.
+
+Die UI muss Eingaben serverseitig validieren lassen und Fehler wie nicht eindeutige Slugs gezielt darstellen.
+
+### Short URL – Bearbeiten und Löschen
+
+- Bearbeiten nur mit Feldern, die die API für die jeweilige Serverversion unterstützt.
+- Löschen erfordert Bestätigung mit erkennbarer Kurz-URL/Slug.
+- Keine automatische Wiederholung eines Lösch- oder Erstellungsrequests nach unklarem Netzwerkabbruch.
+- Nach erfolgreicher Mutation gezieltes Aktualisieren der betroffenen Listen/Details.
+
+## 6. Analytics
+
+- Zeiträume und Filter werden an die API übergeben, soweit unterstützt.
+- ISO-8601-Werte werden inklusive Offset geparst.
+- Zeitzonen werden nicht stillschweigend entfernt.
+- Summen, eindeutige Besuche und Besuchsdetails werden semantisch getrennt dargestellt.
+- Daten mit API-Rollenbeschränkung werden nicht als vollständige globale Statistik ausgegeben.
+- Leere Ergebnisse sind kein Fehler.
+- Die App erfindet keine Geo-/Browserdaten, die die Instanz nicht liefert.
+
+## 7. QR und Teilen
+
+Shlinks QR-Code-Generierung ist in der aktuellen Installationsdokumentation als deprecated gekennzeichnet. Daher wird die App nicht von einem Shlink-QR-Endpunkt abhängig sein. QR-Codes sollen lokal aus der finalen Kurz-URL erzeugt werden. Das konkrete QR-Paket wird in EP5 anhand Wartung, Lizenz, Offlinefähigkeit und Tests ausgewählt.
+
+Teilen nutzt Android Sharesheet. Kopieren/Teilen ist eine bewusste Nutzeraktion. Die App sendet keine URL an fremde Dienste, außer der Nutzer wählt explizit eine Ziel-App.
+
+## 8. Persistenz und Datenschutz
+
+- Serverprofil-Metadaten lokal speichern.
+- API-Keys separat verschlüsselt speichern.
+- Verschlüsselung mit Android Keystore-geschütztem AES-GCM-Schlüssel.
+- Kein Secret in Backup, Export, Logs, Crash Reports oder UI-State.
+- Lokale Daten werden beim Entfernen eines Profils gelöscht.
+- Entfernen eines Profils löscht keine Short URLs auf dem Shlink-Server.
+- Keine Telemetrie ohne gesonderte spätere Produktentscheidung.
+- Analytics-Daten werden standardmäßig nicht dauerhaft lokal archiviert.
+
+## 9. UI-Informationsarchitektur
+
+Primäre Navigation:
+
+- **Dashboard**: ausgewählter Server, Überblick und Schnellaktionen.
+- **Short URLs**: Suche, Filter, Liste, Erstellen und Details.
+- **Analytics**: globale und objektbezogene Statistiken.
+- **Tags**: Tag-Übersicht und Zuordnung.
+- **Server**: Profile und Verbindung.
+- **Einstellungen**: Darstellung, Verhalten, Datenschutz und App-Informationen.
+
+Die Navigation kann auf schmalen Displays als Navigation Bar und auf größeren Displays adaptiv dargestellt werden. Die konkrete Navigation-Komponente wird in EP2 mit der stabilen AndroidX-Version festgelegt.
+
+Jeder Screen berücksichtigt:
+- Initial Loading
+- Refreshing
+- Content
+- Empty
+- Recoverable Error
+- Permission/Auth Error
+- Offline/Connection Error
+
+## 10. Internationalisierung und Barrierefreiheit
+
+- UI-Strings über Android-Ressourcen, nicht hardcodiert in Composables.
+- Startsprache Deutsch; englische Übersetzungen als zweite Sprache.
+- Locale-aware Datum, Uhrzeit und Zahlen.
+- Semantische Labels für Icons und Aktionen.
+- Skalierbare Schrift, ausreichende Kontraste und Touch-Zielgrößen.
+- Dynamische Farben optional, aber mit konsistentem Fallback-Theme.
+
+## 11. Qualitäts- und Abnahmekriterien
+
+- API-Key wird nicht im Klartext persistiert oder protokolliert.
+- HTTPS/TLS wird korrekt validiert.
+- Mehrere Profile können unabhängig verwaltet werden.
+- Serverwechsel isoliert Daten und laufende Requests.
+- API-Fehler 400/401/403/404/409/429/5xx werden korrekt unterschieden.
+- Create/Edit/Delete-Flows behandeln Fehler und unklare Netzwerkzustände sicher.
+- Paging und Filter blockieren die UI nicht.
+- Unit- und Vertragstests decken Domain und Data ab.
+- UI-Tests decken Navigation und kritische Benutzerflüsse ab.
+- Dokumentation stimmt mit implementiertem Verhalten überein.
+
+## 12. Offene Entscheidungen für Review
+
+| Thema | EP1-Vorschlag | Status |
+| --- | --- | --- |
+| Multi-Server | Ja, mehrere Profile | Zur Bestätigung |
+| Application ID | `xyz.maralex.shlink` | Zur Bestätigung |
+| minSdk | API 26 | Zur Bestätigung |
+| HTTP | In MVP HTTPS-only | Zur Bestätigung |
+| Sprache | Deutsch + Englisch | Zur Bestätigung |
+| API-Kompatibilität | Aktuelle Shlink-API-Version; Vertrag in EP3 verifizieren | Festlegung der Implementierungsphase |
+| QR | Clientseitig | Vorgeschlagen |
+
+## 13. Referenzen
+
+- [Shlink API Overview](https://shlink.io/documentation/api-docs/)
+- [Authentication](https://shlink.io/documentation/api-docs/authentication/)
+- [Error Management](https://shlink.io/documentation/api-docs/error-management/)
+- [API Key Roles](https://shlink.io/documentation/api-docs/api-key-roles/)
+- [Shlink Install from dist file – QR deprecation](https://shlink.io/documentation/install-dist-file/)
+- [Shlink API Specification](https://api-spec.shlink.io/)
+- [Android Architecture Recommendations](https://developer.android.com/topic/architecture/recommendations)
