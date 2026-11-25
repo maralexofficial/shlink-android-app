@@ -19,10 +19,10 @@ Nicht enthalten sind Shlink-Netzwerkzugriff, Verbindungsprofil-CRUD, API-Key-Per
 | Produktname | LinkPilot |
 | Application ID / App-Namespace | `xyz.maralex.linkpilot` |
 | minSdk | 26 (Android 8.0) |
-| compileSdk / targetSdk | 37 / 37 |
+| compileSdk / targetSdk | 36 / 36 |
 | JDK | 21 |
-| Gradle Wrapper | 9.7.0 |
-| Android Gradle Plugin | 9.3.1 |
+| Gradle Wrapper | 8.14.8 |
+| Android Gradle Plugin | 8.13.2 |
 | Kotlin | 2.4.21 |
 | Compose BOM | 2026.09.00 |
 | App-Version | 0.1.0 (versionCode 1) |
@@ -63,7 +63,7 @@ Versionen sind fest gepinnt. Der Wrapper prüft die offizielle SHA-256-Prüfsumm
 `.github/workflows/ci.yml` validiert Pushes auf `main` und manuelle Starts:
 
 1. JDK 21 und Android SDK einrichten.
-2. Android-37-SDK-Komponenten installieren.
+2. Android-36-SDK-Komponenten installieren.
 3. `./gradlew --no-daemon test lint assembleDebug` ausführen.
 
 Ein erfolgreicher Build wird erst nach Auswertung des tatsächlichen GitHub-Actions-Runs behauptet.
