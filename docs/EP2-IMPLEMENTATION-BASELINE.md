@@ -21,13 +21,13 @@ Nicht enthalten sind Shlink-Netzwerkzugriff, Verbindungsprofil-CRUD, API-Key-Per
 | minSdk | 26 (Android 8.0) |
 | compileSdk / targetSdk | 36 / 36 |
 | JDK | 21 |
-| Gradle Wrapper | 8.14.8 |
-| Android Gradle Plugin | 8.13.2 |
-| Kotlin | 2.4.21 |
-| Compose BOM | 2026.06.01 |
+| Gradle Wrapper | 9.3.1 |
+| Android Gradle Plugin | 9.1.1 |
+| Kotlin | 2.2.10 |
+| Compose BOM | 2024.09.00 |
 | App-Version | 0.1.0 (versionCode 1) |
 
-Versionen sind fest gepinnt. Der Wrapper prüft die offizielle SHA-256-Prüfsumme der Distribution.
+Versionen sind fest gepinnt und folgen den in DashXO und Hearo verwendeten Referenzversionen. Der Wrapper prüft die offizielle SHA-256-Prüfsumme der Gradle-9.3.1-Distribution. AGP 9 stellt Kotlin für Android-Module nativ bereit; ein separates Kotlin-Android-Plugin wird nicht angewendet.
 
 ## 3. Modulstruktur
 
