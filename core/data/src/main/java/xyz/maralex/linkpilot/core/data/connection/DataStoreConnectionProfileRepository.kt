@@ -27,14 +27,14 @@ class DataStoreConnectionProfileRepository(
         getProfiles().firstOrNull { it.id == profileId }
 
     override suspend fun saveProfile(profile: ConnectionProfile, apiKey: String?) {
-        val existingProfile = getProfile(profile.id)
-        require(existingProfile != null || !apiKey.isNullOrBlank()) {
-            "API key is required for a new connection profile."
-        }
         val encryptedApiKey = apiKey?.takeIf(String::isNotBlank)?.let(credentialVault::encrypt)
 
         dataStore.edit { preferences ->
             val profiles = decodeProfiles(preferences[PROFILES_KEY].orEmpty())
+            val profileAlreadyExists = profiles.any { it.id == profile.id }
+            require(profileAlreadyExists || encryptedApiKey != null) {
+                "API key is required for a new connection profile."
+            }
             val updated = profiles.filterNot { it.id == profile.id } + profile
             preferences[PROFILES_KEY] = encodeProfiles(updated)
             if (encryptedApiKey != null) {
