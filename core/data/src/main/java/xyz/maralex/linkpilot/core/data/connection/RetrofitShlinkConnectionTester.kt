@@ -2,7 +2,6 @@ package xyz.maralex.linkpilot.core.data.connection
 
 import okhttp3.OkHttpClient
 import okhttp3.Interceptor
-import okhttp3.Response as OkHttpResponse
 import okhttp3.ResponseBody
 import org.json.JSONObject
 import retrofit2.Retrofit
@@ -13,6 +12,10 @@ import xyz.maralex.linkpilot.domain.connection.ConnectionProfile
 import xyz.maralex.linkpilot.domain.connection.ConnectionTestResult
 import xyz.maralex.linkpilot.domain.connection.ShlinkConnectionTester
 import java.io.IOException
+import java.net.UnknownHostException
+import java.net.SocketTimeoutException
+import javax.net.ssl.SSLException
+import kotlinx.coroutines.CancellationException
 import java.util.concurrent.TimeUnit
 
 private interface ShlinkConnectionApi {
@@ -30,6 +33,7 @@ class RetrofitShlinkConnectionTester : ShlinkConnectionTester {
         profile: ConnectionProfile,
         apiKey: String,
     ): ConnectionTestResult {
+        require(apiKey.isNotBlank()) { "API key must not be empty." }
         return try {
             val api = createApi(profile.serverUrl, apiKey)
             val health = api.health()
@@ -50,8 +54,16 @@ class RetrofitShlinkConnectionTester : ShlinkConnectionTester {
                     response.errorBody()?.close()
                     ConnectionTestResult.Forbidden
                 }
-                else -> response.toApiError()
+                else -> response.toApiError(apiKey)
             }
+        } catch (_: CancellationException) {
+            throw
+        } catch (_: SSLException) {
+            ConnectionTestResult.TlsError
+        } catch (_: UnknownHostException) {
+            ConnectionTestResult.DnsError
+        } catch (_: SocketTimeoutException) {
+            ConnectionTestResult.Timeout
         } catch (_: IOException) {
             ConnectionTestResult.NetworkError
         } catch (_: IllegalArgumentException) {
@@ -71,6 +83,8 @@ class RetrofitShlinkConnectionTester : ShlinkConnectionTester {
         }
         val client = OkHttpClient.Builder()
             .addInterceptor(authentication)
+            .followRedirects(false)
+            .followSslRedirects(false)
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(20, TimeUnit.SECONDS)
             .callTimeout(30, TimeUnit.SECONDS)
@@ -83,13 +97,13 @@ class RetrofitShlinkConnectionTester : ShlinkConnectionTester {
             .create(ShlinkConnectionApi::class.java)
     }
 
-    private fun Response<ResponseBody>.toApiError(): ConnectionTestResult {
+    private fun Response<ResponseBody>.toApiError(apiKey: String): ConnectionTestResult {
         val status = code()
         val payload = errorBody()?.use { it.string() }.orEmpty()
         val details = try {
             JSONObject(payload).let {
-                it.optString("title").takeIf(String::isNotBlank) to
-                    it.optString("detail").takeIf(String::isNotBlank)
+                it.optString("title").takeIf(String::isNotBlank)?.replace(apiKey, "[redacted]") to
+                    it.optString("detail").takeIf(String::isNotBlank)?.replace(apiKey, "[redacted]")
             }
         } catch (_: Exception) {
             null to null
