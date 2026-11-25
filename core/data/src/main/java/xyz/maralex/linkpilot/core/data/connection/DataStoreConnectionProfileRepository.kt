@@ -27,7 +27,7 @@ class DataStoreConnectionProfileRepository(
         getProfiles().firstOrNull { it.id == profileId }
 
     override suspend fun saveProfile(profile: ConnectionProfile, apiKey: String?) {
-        val encryptedApiKey = apiKey?.takeIf(String::isNotBlank)?.let(credentialVault::encrypt)
+        val encryptedApiKey = apiKey?.takeIf(String::isNotBlank)?.let { value -> credentialVault.encrypt(profile.id, value) }
 
         dataStore.edit { preferences ->
             val profiles = decodeProfiles(preferences[PROFILES_KEY].orEmpty())
