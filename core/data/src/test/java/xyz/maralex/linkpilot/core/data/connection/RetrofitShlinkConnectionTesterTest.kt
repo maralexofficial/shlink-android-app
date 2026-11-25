@@ -25,6 +25,7 @@ class RetrofitShlinkConnectionTesterTest {
             val healthRequest = server.takeRequest()
             val apiRequest = server.takeRequest()
             assertEquals("/rest/health", healthRequest.path)
+            assertEquals(null, healthRequest.getHeader("X-Api-Key"))
             assertEquals("/rest/v3/short-urls?itemsPerPage=1", apiRequest.path)
             assertEquals("test-api-key", apiRequest.getHeader("X-Api-Key"))
             assertEquals("application/json", apiRequest.getHeader("Accept"))

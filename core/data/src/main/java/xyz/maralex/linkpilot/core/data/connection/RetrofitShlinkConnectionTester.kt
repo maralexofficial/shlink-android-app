@@ -77,10 +77,13 @@ class RetrofitShlinkConnectionTester : ShlinkConnectionTester {
 
     private fun createApi(serverUrl: String, apiKey: String): ShlinkConnectionApi {
         val authentication = Interceptor { chain ->
-            val request = chain.request().newBuilder()
-                .header("X-Api-Key", apiKey)
+            val originalRequest = chain.request()
+            val requestBuilder = originalRequest.newBuilder()
                 .header("Accept", "application/json")
-                .build()
+            if (!originalRequest.url.encodedPath.endsWith("/rest/health")) {
+                requestBuilder.header("X-Api-Key", apiKey)
+            }
+            val request = requestBuilder.build()
             chain.proceed(request)
         }
         val client = OkHttpClient.Builder()

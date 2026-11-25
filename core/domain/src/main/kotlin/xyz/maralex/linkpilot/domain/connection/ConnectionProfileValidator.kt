@@ -38,7 +38,7 @@ object ConnectionProfileValidator {
 
         val path = uri.rawPath.orEmpty().trimEnd('/')
         require(!path.endsWith("/rest", ignoreCase = true) &&
-            !path.endsWith("/rest/v3", ignoreCase = true)
+            !Regex("/rest/v\\d+$", RegexOption.IGNORE_CASE).containsMatchIn(path)
         ) {
             "Enter the server base URL without the Shlink REST API path."
         }
