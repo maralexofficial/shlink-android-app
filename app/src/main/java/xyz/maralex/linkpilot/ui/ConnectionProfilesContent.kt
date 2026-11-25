@@ -14,7 +14,7 @@ import xyz.maralex.linkpilot.domain.connection.ConnectionProfile
 import xyz.maralex.linkpilot.domain.connection.ConnectionTestResult
 
 @Composable
-private fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
+fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
     val state by viewModel.state.collectAsState()
     var name by remember { mutableStateOf("") }
     var serverUrl by remember { mutableStateOf("") }
