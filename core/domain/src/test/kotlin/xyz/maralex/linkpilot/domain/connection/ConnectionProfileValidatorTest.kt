@@ -55,6 +55,13 @@ class ConnectionProfileValidatorTest {
     }
 
     @Test
+    fun rejectsVersionedRestApiBasePath() {
+        assertThrows(IllegalArgumentException::class.java) {
+            ConnectionProfileValidator.normalizeServerUrl("https://shlink.example.com/rest/v2")
+        }
+    }
+
+    @Test
     fun trimsProfileName() {
         val profile = ConnectionProfileValidator.create("  Production  ", "https://shlink.example.com")
         assertEquals("Production", profile.name)

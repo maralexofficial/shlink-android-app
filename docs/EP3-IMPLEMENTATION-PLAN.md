@@ -72,13 +72,13 @@ Ein Profil bindet genau eine stabile lokale Profil-ID, einen Anzeigenamen, eine 
 - Jede Änderung muss die Dokumentation aktuell halten.
 
 ## API-Vertragsgrundlage
-Die Shlink-Dokumentation bestätigt `X-Api-Key`, `Accept: application/json` und Problem-Details-Fehler. `/rest/health` ist nicht authentifiziert und gilt deshalb nicht als Nachweis eines gültigen API-Keys. Die API-Key-Verwaltung selbst erfolgt serverseitig über die Shlink-CLI. Der konkrete Request für den authentifizierten Verbindungstest wird anhand der offiziellen OpenAPI-Spezifikation und der benötigten Read-Rolle festgelegt.
+Die Shlink-Dokumentation bestätigt `X-Api-Key`, `Accept: application/json` und Problem-Details-Fehler. `/rest/health` ist nicht authentifiziert und gilt deshalb nicht als Nachweis eines gültigen API-Keys. Die API-Key-Verwaltung selbst erfolgt serverseitig über die Shlink-CLI. Der authentifizierte Verbindungstest verwendet `GET /rest/v3/short-urls?itemsPerPage=1`, das in der offiziellen OpenAPI-Spezifikation als API-Key-geschützter Leseendpunkt definiert ist. Shlinks API-Key-Rollen sind Einschränkungen für Sichtbarkeit und bestimmte Daten/Operationen, keine generischen Read-only-Rollen.
 
 ## Abnahmekriterien
 - Mehrere Profile inklusive mehrfacher Profile für denselben Server können gespeichert und getrennt ausgewählt werden.
 - API-Keys sind ausschließlich Keystore-geschützt verschlüsselt gespeichert.
 - Ein falscher API-Key wird als Authentifizierungsfehler erkannt.
-- Ein gültiger Schlüssel mit unzureichender Rolle wird als Berechtigungsfehler erkannt.
+- Ein HTTP-403-Ergebnis wird als verweigerter Zugriff auf die geprüfte Operation dargestellt; es wird nicht als allgemeiner Read-only-/Admin-Rollencheck interpretiert.
 - Kein Request kann versehentlich den API-Key eines anderen Profils verwenden.
 - HTTPS/TLS bleibt strikt aktiviert.
 - Secrets erscheinen weder in Logs noch in Fehlermeldungen.

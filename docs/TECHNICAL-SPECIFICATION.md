@@ -125,7 +125,7 @@ Zusätzliche Fehlerfelder bleiben verfügbar, wenn sie für feldbezogene Validie
 | 2xx | Antwort validieren und mappen |
 | 400 | Validierungs-/fachlichen Fehler anzeigen |
 | 401 | API-Key ungültig, deaktiviert oder abgelaufen; Profil als Auth-Problem markieren |
-| 403 | Fehlende API-Key-Rolle/Berechtigung; keine falsche Annahme eines Netzwerkfehlers |
+| 403 | Zugriff auf die angefragte Operation verweigert; Shlink-API-Key-Rollen sind Daten-/Operationsbeschränkungen und keine generischen Read-only-Rollen |
 | 404 | Ressource nicht vorhanden oder Endpunkt nicht verfügbar; Kontext berücksichtigen |
 | 409 | Konflikt, z. B. bereits verwendeter Custom Slug |
 | 429 | Rate Limit; Retry-Information beachten, falls vorhanden |
@@ -256,6 +256,7 @@ Jeder Screen berücksichtigt:
 - [Authentication](https://shlink.io/documentation/api-docs/authentication/)
 - [Error Management](https://shlink.io/documentation/api-docs/error-management/)
 - [API Key Roles](https://shlink.io/documentation/api-docs/api-key-roles/)
+- [API Key Role Semantics](https://shlink.io/documentation/api-docs/api-key-roles/)
 - [Shlink Install from dist file – QR deprecation](https://shlink.io/documentation/install-dist-file/)
 - [Shlink API Specification](https://api-spec.shlink.io/)
 - [Android Architecture Recommendations](https://developer.android.com/topic/architecture/recommendations)
