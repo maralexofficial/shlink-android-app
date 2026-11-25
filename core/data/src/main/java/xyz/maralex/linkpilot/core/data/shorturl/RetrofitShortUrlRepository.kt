@@ -1,0 +1,272 @@
+package xyz.maralex.linkpilot.core.data.shorturl
+
+import okhttp3.Interceptor
+import okhttp3.OkHttpClient
+import okhttp3.ResponseBody
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONArray
+import org.json.JSONObject
+import retrofit2.Response
+import retrofit2.Retrofit
+import retrofit2.http.Body
+import retrofit2.http.DELETE
+import retrofit2.http.GET
+import retrofit2.http.PATCH
+import retrofit2.http.POST
+import retrofit2.http.Path
+import retrofit2.http.Query
+import xyz.maralex.linkpilot.domain.connection.ConnectionProfileRepository
+import xyz.maralex.linkpilot.domain.shorturl.ShlinkDomain
+import xyz.maralex.linkpilot.domain.shorturl.ShortUrl
+import xyz.maralex.linkpilot.domain.shorturl.ShortUrlDraft
+import xyz.maralex.linkpilot.domain.shorturl.ShortUrlPage
+import xyz.maralex.linkpilot.domain.shorturl.ShortUrlPagination
+import xyz.maralex.linkpilot.domain.shorturl.ShortUrlQuery
+import xyz.maralex.linkpilot.domain.shorturl.ShortUrlRepository
+import xyz.maralex.linkpilot.domain.shorturl.ShortUrlUpdate
+import java.util.concurrent.TimeUnit
+
+private const val API_VERSION = "v3"
+private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
+
+private interface ShlinkShortUrlApi {
+    @GET("rest/$API_VERSION/short-urls")
+    suspend fun list(
+        @Query("page") page: Int,
+        @Query("itemsPerPage") itemsPerPage: Int,
+        @Query("searchTerm") searchTerm: String?,
+        @Query("tags[]") tags: List<String>?,
+        @Query("tagsMode") tagsMode: String?,
+        @Query("domain") domain: String?,
+        @Query("orderBy") orderBy: String,
+    ): Response<ResponseBody>
+
+    @GET("rest/$API_VERSION/short-urls/{shortCode}")
+    suspend fun get(
+        @Path("shortCode") shortCode: String,
+        @Query("domain") domain: String?,
+    ): Response<ResponseBody>
+
+    @POST("rest/$API_VERSION/short-urls")
+    suspend fun create(@Body body: okhttp3.RequestBody): Response<ResponseBody>
+
+    @PATCH("rest/$API_VERSION/short-urls/{shortCode}")
+    suspend fun update(
+        @Path("shortCode") shortCode: String,
+        @Query("domain") domain: String?,
+        @Body body: okhttp3.RequestBody,
+    ): Response<ResponseBody>
+
+    @DELETE("rest/$API_VERSION/short-urls/{shortCode}")
+    suspend fun delete(
+        @Path("shortCode") shortCode: String,
+        @Query("domain") domain: String?,
+    ): Response<ResponseBody>
+
+    @GET("rest/$API_VERSION/domains")
+    suspend fun domains(): Response<ResponseBody>
+
+    @GET("rest/$API_VERSION/tags")
+    suspend fun tags(): Response<ResponseBody>
+}
+
+class ShlinkApiException(
+    val status: Int,
+    val problemType: String?,
+    val title: String?,
+    val detail: String?,
+    val invalidElements: List<String>,
+) : Exception(title ?: "Shlink request failed with HTTP $status.")
+
+class RetrofitShortUrlRepository(
+    private val profiles: ConnectionProfileRepository,
+) : ShortUrlRepository {
+    override suspend fun list(profileId: String, query: ShortUrlQuery): ShortUrlPage {
+        require(query.page >= 1) { "Page must be greater than zero." }
+        require(query.itemsPerPage in 1..100) { "Items per page must be between 1 and 100." }
+        val api = apiFor(profileId)
+        val response = api.list(
+            page = query.page,
+            itemsPerPage = query.itemsPerPage,
+            searchTerm = query.searchTerm?.takeIf(String::isNotBlank),
+            tags = query.tags.takeIf(List<String>::isNotEmpty),
+            tagsMode = if (query.tags.isEmpty()) null else query.tagsMode.name.lowercase(),
+            domain = query.domain,
+            orderBy = query.orderBy,
+        )
+        val json = response.requireJson(profileId)
+        val root = json.getJSONObject("shortUrls")
+        val pagination = root.getJSONObject("pagination")
+        ShortUrlPage(
+            items = root.getJSONArray("data").toShortUrls(),
+            pagination = ShortUrlPagination(
+                currentPage = pagination.optInt("currentPage", query.page),
+                pagesCount = pagination.optInt("pagesCount", 0),
+                itemsPerPage = pagination.optInt("itemsPerPage", query.itemsPerPage),
+                itemsInCurrentPage = pagination.optInt("itemsInCurrentPage", 0),
+                totalItems = pagination.optInt("totalItems", 0),
+            ),
+        )
+    }
+
+    override suspend fun get(profileId: String, shortCode: String, domain: String?): ShortUrl {
+        val response = apiFor(profileId).get(shortCode, domain)
+        return response.requireJson(profileId).toShortUrl()
+    }
+
+    override suspend fun create(profileId: String, draft: ShortUrlDraft): ShortUrl {
+        val body = JSONObject()
+            .put("longUrl", draft.longUrl.trim())
+            .apply {
+                draft.customSlug?.takeIf(String::isNotBlank)?.let { put("customSlug", it.trim()) }
+                draft.domain?.takeIf(String::isNotBlank)?.let { put("domain", it) }
+                draft.title?.takeIf(String::isNotBlank)?.let { put("title", it.trim()) }
+                if (draft.tags.isNotEmpty()) put("tags", JSONArray(draft.tags.distinct()))
+            }
+        return apiFor(profileId).create(body.toString().toRequestBody(JSON_MEDIA_TYPE))
+            .requireJson(profileId).toShortUrl()
+    }
+
+    override suspend fun update(
+        profileId: String,
+        shortCode: String,
+        update: ShortUrlUpdate,
+        domain: String?,
+    ): ShortUrl {
+        val body = JSONObject().apply {
+            update.longUrl?.let { put("longUrl", it) }
+            update.title?.let { put("title", it) }
+            update.tags?.let { put("tags", JSONArray(it.distinct())) }
+            update.validSince?.let { put("validSince", it) }
+            update.validUntil?.let { put("validUntil", it) }
+            update.maxVisits?.let { put("maxVisits", it) }
+            update.crawlable?.let { put("crawlable", it) }
+            update.forwardQuery?.let { put("forwardQuery", it) }
+        }
+        require(body.length() > 0) { "At least one editable field is required." }
+        return apiFor(profileId).update(
+            shortCode,
+            domain,
+            body.toString().toRequestBody(JSON_MEDIA_TYPE),
+        ).requireJson(profileId).toShortUrl()
+    }
+
+    override suspend fun delete(profileId: String, shortCode: String, domain: String?) {
+        apiFor(profileId).delete(shortCode, domain).requireSuccess(profileId)
+    }
+
+    override suspend fun getDomains(profileId: String): List<ShlinkDomain> {
+        val data = apiFor(profileId).domains().requireJson(profileId)
+            .getJSONObject("domains").getJSONArray("data")
+        return List(data.length()) { index ->
+            data.getJSONObject(index).let {
+                ShlinkDomain(
+                    domain = it.getString("domain"),
+                    isDefault = it.optBoolean("isDefault"),
+                )
+            }
+        }
+    }
+
+    override suspend fun getTags(profileId: String): List<String> {
+        val data = apiFor(profileId).tags().requireJson(profileId)
+            .getJSONObject("tags").getJSONArray("data")
+        return List(data.length()) { index -> data.getString(index) }
+    }
+
+    private suspend fun apiFor(profileId: String): ShlinkShortUrlApi {
+        val profile = profiles.getProfile(profileId)
+            ?: throw IllegalArgumentException("Connection profile does not exist.")
+        val apiKey = profiles.getApiKey(profileId)
+            ?.takeIf(String::isNotBlank)
+            ?: throw IllegalStateException("Connection credentials are unavailable.")
+        val auth = Interceptor { chain ->
+            val request = chain.request().newBuilder()
+                .header("X-Api-Key", apiKey)
+                .header("Accept", "application/json")
+                .build()
+            chain.proceed(request)
+        }
+        val client = OkHttpClient.Builder()
+            .addInterceptor(auth)
+            .followRedirects(false)
+            .followSslRedirects(false)
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(20, TimeUnit.SECONDS)
+            .callTimeout(30, TimeUnit.SECONDS)
+            .build()
+        return Retrofit.Builder()
+            .baseUrl(profile.serverUrl.trimEnd('/') + "/")
+            .client(client)
+            .build()
+            .create(ShlinkShortUrlApi::class.java)
+    }
+
+    private suspend fun Response<ResponseBody>.requireJson(profileId: String): JSONObject {
+        val payload = body()?.use { it.string() }.orEmpty()
+        if (!isSuccessful) throw toShlinkException(payload)
+        return try {
+            JSONObject(payload)
+        } catch (_: Exception) {
+            throw IllegalStateException("Shlink returned an invalid JSON response.")
+        }
+    }
+
+    private suspend fun Response<ResponseBody>.requireSuccess(profileId: String) {
+        if (isSuccessful) {
+            body()?.close()
+            return
+        }
+        val payload = errorBody()?.use { it.string() }.orEmpty()
+        throw toShlinkException(payload)
+    }
+
+    private fun Response<ResponseBody>.toShlinkException(payload: String): ShlinkApiException {
+        val problem = try { JSONObject(payload) } catch (_: Exception) { JSONObject() }
+        return ShlinkApiException(
+            status = code(),
+            problemType = problem.optString("type").takeIf(String::isNotBlank),
+            title = problem.optString("title").takeIf(String::isNotBlank),
+            detail = problem.optString("detail").takeIf(String::isNotBlank),
+            invalidElements = problem.optJSONArray("invalidElements").toStringList(),
+        )
+    }
+}
+
+private fun JSONArray?.toStringList(): List<String> {
+    if (this == null) return emptyList()
+    return List(length()) { index -> optString(index) }
+}
+
+private fun JSONArray.toShortUrls(): List<ShortUrl> =
+    List(length()) { index -> getJSONObject(index).toShortUrl() }
+
+private fun JSONObject.toShortUrl(): ShortUrl {
+    val visits = optJSONObject("visitsSummary") ?: JSONObject()
+    val meta = optJSONObject("meta") ?: JSONObject()
+    return ShortUrl(
+        shortCode = getString("shortCode"),
+        shortUrl = getString("shortUrl"),
+        longUrl = getString("longUrl"),
+        dateCreated = getString("dateCreated"),
+        totalVisits = visits.optLong("total"),
+        nonBotVisits = visits.optLong("nonBots"),
+        botVisits = visits.optLong("bots"),
+        tags = optJSONArray("tags").toStringList(),
+        validSince = meta.optNullableString("validSince"),
+        validUntil = meta.optNullableString("validUntil"),
+        maxVisits = meta.optNullableLong("maxVisits"),
+        domain = optNullableString("domain"),
+        title = optNullableString("title"),
+        crawlable = optBoolean("crawlable"),
+        forwardQuery = optBoolean("forwardQuery"),
+        hasRedirectRules = optBoolean("hasRedirectRules"),
+    )
+}
+
+private fun JSONObject.optNullableString(name: String): String? =
+    if (!has(name) || isNull(name)) null else optString(name)
+
+private fun JSONObject.optNullableLong(name: String): Long? =
+    if (!has(name) || isNull(name)) null else optLong(name)
