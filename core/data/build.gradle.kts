@@ -19,3 +19,11 @@ kotlin {
         jvmTarget = JvmTarget.JVM_21
     }
 }
+
+dependencies {
+    implementation(project(":core:domain"))
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.okhttp)
+    implementation(libs.retrofit)
+    testImplementation(libs.junit)
+}
