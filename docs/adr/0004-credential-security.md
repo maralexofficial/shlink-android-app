@@ -1,6 +1,6 @@
 # ADR-0004: API-Key-Schutz und HTTPS
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Datum:** 2026-11-25
 
 ## Kontext
@@ -9,7 +9,7 @@ Jede Shlink-API-Anfrage benötigt einen API-Key. Dieser Schlüssel ermöglicht A
 
 ## Entscheidung
 
-Vorgeschlagen werden:
+Verbindlich festgelegt:
 
 - HTTPS als Pflicht für die erste Version.
 - Normale Android-/TLS-Zertifikatsvalidierung ohne Ausnahmen.
@@ -21,6 +21,13 @@ Vorgeschlagen werden:
 ## Begründung
 
 API-Keys sind Zugangsdaten mit potenziell weitreichenden Berechtigungen. Eine einfache Klartextablage oder HTTP-Übertragung wäre nicht akzeptabel.
+
+## Umsetzung in EP3
+
+- Profilmetadaten und verschlüsselte API-Key-Ciphertexte werden getrennt behandelt.
+- AES-GCM nutzt einen dedizierten, nicht exportierbaren Android-Keystore-Schlüssel.
+- HTTP-Redirects werden nicht automatisch verfolgt, damit der API-Key nicht an einen anderen Host weitergereicht wird.
+- Bei fehlender oder ungültiger Keystore-Schlüsselverfügbarkeit gibt es keinen Klartext-Fallback; der API-Key muss erneut eingegeben werden.
 
 ## Konsequenzen
 
