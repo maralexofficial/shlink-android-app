@@ -35,10 +35,10 @@ Leitlinien:
 | Lokale Einstellungen | DataStore vorgesehen; noch nicht integriert |
 | Geheimnisschutz | Android Keystore, AES-GCM-Verschlüsselung für gespeicherte API-Schlüssel |
 | Navigation | Noch nicht integriert; Auswahl in der Feature-/Navigationsphase |
-| Build | Gradle Kotlin DSL, Version Catalog, Gradle Wrapper 9.7.0 |
+| Build | Gradle Kotlin DSL, Version Catalog, Gradle Wrapper 8.14.8 |
 | Tests | JUnit, Coroutine-Test, MockWebServer/Fakes, Compose UI Tests |
 
-Die EP2-Buildbasis pinnt JDK 21, Gradle 9.7.0, AGP 9.3.1, Kotlin 2.4.21 und Compose BOM 2026.09.00 zentral im Version Catalog. Weitere Laufzeitbibliotheken werden erst mit ihrem jeweiligen Feature eingeführt.
+Die EP2-Buildbasis pinnt JDK 21, Gradle 8.14.8, AGP 8.13.2, Kotlin 2.4.21 und Compose BOM 2026.09.00 zentral im Version Catalog. Weitere Laufzeitbibliotheken werden erst mit ihrem jeweiligen Feature eingeführt.
 
 ## 3. Modulgrenzen
 
@@ -175,7 +175,7 @@ Beim Löschen eines Profils werden nur lokale Profildaten und das zugehörige Se
 ## 11. EP2-Buildbasis
 
 - Application ID: `xyz.maralex.linkpilot`.
-- `minSdk = 26`, `compileSdk = 37`, `targetSdk = 37`.
+- `minSdk = 26`, `compileSdk = 36`, `targetSdk = 36`.
 - JDK 21, Gradle 9.7.0, AGP 9.3.1, Kotlin 2.4.21, Compose BOM 2026.09.00.
 - Klartext-HTTP ist deaktiviert; App-Backups bleiben deaktiviert, bis ein Secret-sicheres Konzept vorliegt.
 - Die Startoberfläche ist ein nicht-funktionaler Platzhalter. API- und Verbindungsfunktionen folgen in späteren Phasen.
