@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "xyz.maralex.linkpilot.core.designsystem"
-    compileSdk = 37
+    compileSdk = 36
     defaultConfig { minSdk = 26 }
     buildFeatures { compose = true }
     compileOptions {
