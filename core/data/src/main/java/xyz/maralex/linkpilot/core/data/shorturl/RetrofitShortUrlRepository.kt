@@ -98,7 +98,7 @@ class RetrofitShortUrlRepository(
         val json = response.requireJson(profileId)
         val root = json.getJSONObject("shortUrls")
         val pagination = root.getJSONObject("pagination")
-        ShortUrlPage(
+        return ShortUrlPage(
             items = root.getJSONArray("data").toShortUrls(),
             pagination = ShortUrlPagination(
                 currentPage = pagination.optInt("currentPage", query.page),
