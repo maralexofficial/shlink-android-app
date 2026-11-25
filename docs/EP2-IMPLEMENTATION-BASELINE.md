@@ -65,6 +65,7 @@ Versionen sind fest gepinnt. Der Wrapper prüft die offizielle SHA-256-Prüfsumm
 1. JDK 21 und Android SDK einrichten.
 2. Android-36-SDK-Komponenten installieren.
 3. `./gradlew --no-daemon test lint assembleDebug` ausführen.
+4. Compose-Instrumentierungstest auf einem Android-36-Emulator über `connectedDebugAndroidTest` ausführen.
 
 Ein erfolgreicher Build wird erst nach Auswertung des tatsächlichen GitHub-Actions-Runs behauptet.
 
