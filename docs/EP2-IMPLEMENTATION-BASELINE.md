@@ -1,0 +1,77 @@
+# EP2 – Android-Projektbasis und Designsystem
+
+**Projekt:** LinkPilot  
+**Repository:** [maralexofficial/shlink-android-app](https://github.com/maralexofficial/shlink-android-app)  
+**Branch:** `main`  
+**Datum:** 2026-11-25  
+**Freigabe:** EP2 erteilt; Application ID anschließend explizit bestätigt
+
+## 1. Umfang
+
+EP2 baut die technische Android-Grundlage auf: Gradle Wrapper und Version Catalog, App- und Core-Module, Compose-/Material-3-Theme, erste App-Hülle, Lokalisierungsressourcen, UI-Smoke-Test und CI-Workflow.
+
+Nicht enthalten sind Shlink-Netzwerkzugriff, Verbindungsprofil-CRUD, API-Key-Persistenz, Short-URL-Funktionen, Analytics und produktive Datenmodelle. Diese gehören in spätere freizugebende Phasen.
+
+## 2. Projektidentität und Toolchain
+
+| Eigenschaft | Wert |
+| --- | --- |
+| Produktname | LinkPilot |
+| Application ID / App-Namespace | `xyz.maralex.linkpilot` |
+| minSdk | 26 (Android 8.0) |
+| compileSdk / targetSdk | 37 / 37 |
+| JDK | 21 |
+| Gradle Wrapper | 9.7.0 |
+| Android Gradle Plugin | 9.3.1 |
+| Kotlin | 2.4.21 |
+| Compose BOM | 2026.09.00 |
+| App-Version | 0.1.0 (versionCode 1) |
+
+Versionen sind fest gepinnt. Der Wrapper prüft die offizielle SHA-256-Prüfsumme der Distribution.
+
+## 3. Modulstruktur
+
+```text
+:app
+:core:domain
+:core:data
+:core:designsystem
+```
+
+- `:app`: Android-Einstieg, Activity und erste Compose-Oberfläche.
+- `:core:domain`: plattformunabhängige Domänenbasis, noch ohne fachliche Implementierung.
+- `:core:data`: Android-fähige Daten-/Integrationsschicht, noch ohne Shlink-Client.
+- `:core:designsystem`: Material-3-Theme und wiederverwendbare UI-Basis.
+
+## 4. Sicherheitsgrundlagen
+
+- Internet-Berechtigung ist deklariert; API-Kommunikation ist noch nicht implementiert.
+- Klartext-HTTP ist mit `usesCleartextTraffic=false` deaktiviert.
+- Android-App-Backups sind bis zu einem expliziten Secret-sicheren Backup-Konzept deaktiviert.
+- Keine API-Keys, Serverzugangsdaten oder Testschlüssel im Repository.
+
+## 5. UI-Baseline
+
+- Single Activity mit Jetpack Compose.
+- Material-3-Theme mit systemabhängigem Hell-/Dunkelmodus.
+- Deutsche Standardtexte und englische Ressourcen.
+- Neutrale Startoberfläche als Platzhalter; noch keine Navigation oder produktiven Funktionen.
+- Compose UI-Smoke-Test prüft den initialen Screen.
+
+## 6. CI
+
+`.github/workflows/ci.yml` validiert Pushes auf `main` und manuelle Starts:
+
+1. JDK 21 und Android SDK einrichten.
+2. Android-37-SDK-Komponenten installieren.
+3. `./gradlew --no-daemon test lint assembleDebug` ausführen.
+
+Ein erfolgreicher Build wird erst nach Auswertung des tatsächlichen GitHub-Actions-Runs behauptet.
+
+## 7. Grenzen
+
+- Keine Shlink-API-Aufrufe oder Netzwerkclients.
+- Keine Verbindungsprofile oder verschlüsselte API-Key-Speicherung.
+- Keine produktive Navigation.
+- Keine Release-/Signing-Konfiguration.
+- Keine Pull Requests; Änderungen erfolgen direkt auf `main`.
