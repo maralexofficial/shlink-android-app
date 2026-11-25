@@ -14,22 +14,21 @@ Die initiale Buildbasis verwendet:
 | Komponente | Version |
 | --- | --- |
 | JDK | 21 |
-| Gradle Wrapper | 8.14.8 |
-| Android Gradle Plugin | 8.13.2 |
-| Kotlin | 2.4.21 |
-| Jetpack Compose BOM | 2026.06.01 |
+| Gradle Wrapper | 9.3.1 |
+| Android Gradle Plugin | 9.1.1 |
+| Kotlin | 2.2.10 |
+| Jetpack Compose BOM | 2024.09.00 |
 | compileSdk / targetSdk | 36 |
 | minSdk | 26 |
 
-Abhängigkeiten werden zentral über `gradle/libs.versions.toml` verwaltet. Der Wrapper pinnt die offizielle Distribution mit SHA-256-Prüfsumme. Nur stabile Releases werden eingesetzt.
+Abhängigkeiten werden zentral über `gradle/libs.versions.toml` verwaltet. Der Wrapper pinnt die offizielle Gradle-9.3.1-Distribution mit SHA-256-Prüfsumme. Die Versionen entsprechen der aktuell verwendeten Build-Basis der Referenzprojekte DashXO und Hearo. AGP 9 stellt Kotlin für Android-Module nativ bereit; daher wird `org.jetbrains.kotlin.android` nicht zusätzlich angewendet. Nur stabile Releases werden eingesetzt.
 
 ## Begründung
 
-- Die offizielle Kotlin-Kompatibilitätsmatrix führt Kotlin 2.4.21 als kompatibel mit AGP 8.13.2 und Gradle 8.14.8.
-- AGP 8.13 benötigt mindestens Gradle 8.13; Gradle 8.14.8 ist ein gepatchtes Wartungsrelease.
-- Compose-Abhängigkeiten werden über das offizielle stabile BOM 2026.06.01 gebündelt; es richtet die Compose-Kernbibliotheken auf Version 1.11.4 aus.
-- Compose 1.12.x (ab BOM 2026.08.00) verlangt compileSdk 37 und AGP 9.1 oder höher. Das passt nicht zur bewusst gewählten AGP-8.13.2-Buildbasis, die maximal API 36.1 unterstützt.
-- Daher bleibt LinkPilot vorerst bei Compose 1.11.4, compileSdk/targetSdk 36 und AGP 8.13.2. Ein Upgrade auf API 37 erfolgt als zusammenhängende, separat validierte Toolchain-Migration.
+- Die Versionen entsprechen den aktuell verwendeten Referenz-Builds von DashXO und Hearo und sorgen für eine einheitliche Toolchain über die Android-Projekte hinweg.
+- Das Compose BOM 2024.09.00 bindet die Compose-Bibliotheken auf eine ältere, mit compileSdk 36 kompatible stabile Linie zurück. Damit wird vermieden, dass ein neueres BOM unbemerkt Compose-Artefakte mit Mindestanforderungen an AGP 9.1 und API 37 einzieht.
+- AGP 9.1.1 und Gradle 9.3.1 werden gemeinsam wie in den Referenzprojekten verwendet; Kotlin 2.2.10 und das Compose-Compiler-Plugin folgen derselben Versionierung.
+- compileSdk/targetSdk bleiben auf API 36 und minSdk auf API 26. Ein API-37-Upgrade ist für diesen Fehler nicht erforderlich.
 
 ## Konsequenzen
 
@@ -44,4 +43,4 @@ Abhängigkeiten werden zentral über `gradle/libs.versions.toml` verwaltet. Der 
 - https://developer.android.com/develop/ui/compose/setup-compose-dependencies-and-compiler
 - https://developer.android.com/blog/posts/what-s-new-in-the-jetpack-compose-august-26-release
 - https://gradle.org/release-checksums/
-- https://docs.gradle.org/8.14.8/release-notes.html
+- https://docs.gradle.org/9.3.1/release-notes.html
