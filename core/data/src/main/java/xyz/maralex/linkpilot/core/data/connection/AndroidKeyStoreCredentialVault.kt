@@ -39,6 +39,7 @@ internal class AndroidKeyStoreCredentialVault {
         }
     }
 
+    @Synchronized
     private fun getOrCreateKey(): SecretKey {
         getExistingKey()?.let { return it }
         val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE)

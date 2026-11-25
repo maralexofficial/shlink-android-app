@@ -7,7 +7,10 @@ plugins {
 android {
     namespace = "xyz.maralex.linkpilot.core.data"
     compileSdk = 36
-    defaultConfig { minSdk = 26 }
+    defaultConfig {
+        minSdk = 26
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
@@ -27,4 +30,5 @@ dependencies {
     implementation(libs.retrofit)
     testImplementation(libs.junit)
     testImplementation(libs.mockwebserver)
+    androidTestImplementation(libs.androidx.junit)
 }
