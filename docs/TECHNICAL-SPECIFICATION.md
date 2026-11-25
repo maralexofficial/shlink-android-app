@@ -1,4 +1,4 @@
-# Shlink Android – Technische Spezifikation
+# LinkPilot – Technische Spezifikation
 
 **Phase:** EP1  
 **Status:** Spezifikation zur Freigabe  
@@ -6,18 +6,20 @@
 
 ## 1. Produktumfang
 
-Native Android-App zur Verwaltung einer oder mehrerer selbst gehosteter Shlink-Instanzen.
+LinkPilot ist eine native Android-App zur Verwaltung einer oder mehrerer selbst gehosteter Shlink-Instanzen. Nutzer können mehrere benannte Verbindungsprofile speichern. Jedes Profil enthält einen eigenen API-Key und eine eigene Server-URL.
 
 ### Kernumfang (MVP)
 
-1. Serverprofile anlegen, bearbeiten, verbinden, testen und entfernen.
-2. API-Key sicher speichern und Verbindung anhand der API prüfen.
-3. Short URLs serverseitig auflisten, suchen/filtern, erstellen, bearbeiten und löschen.
-4. Short-URL-Details mit Ziel-URL, Kurzcode, Domain, Tags und Gültigkeits-/Limit-Einstellungen anzeigen.
-5. Tags und verfügbare Domains abrufen und bei unterstützten Operationen verwalten.
-6. Basis-Analytics für Server, Short URL und Tag anzeigen.
-7. URLs kopieren und über Android Sharesheet teilen.
-8. Lade-, Leer-, Offline-, Authentifizierungs-, Berechtigungs- und Fehlerzustände verständlich behandeln.
+1. Mehrere Verbindungsprofile anlegen, bearbeiten, testen, aktivieren und lokal entfernen.
+2. Pro Profil einen frei wählbaren Namen, eine Server-Basis-URL und genau einen API-Key speichern.
+3. Mehrere API-Keys für dieselbe Shlink-Instanz unterstützen, beispielsweise für unterschiedliche Rollen.
+4. API-Keys sicher speichern und Verbindungen anhand der API testen.
+5. Short URLs serverseitig auflisten, suchen/filtern, erstellen, bearbeiten und löschen.
+6. Short-URL-Details mit Ziel-URL, Kurzcode, Domain, Tags und Gültigkeits-/Limit-Einstellungen anzeigen.
+7. Tags und verfügbare Domains abrufen und bei unterstützten Operationen verwalten.
+8. Basis-Analytics für Server, Short URL und Tag anzeigen.
+9. URLs kopieren und über Android Sharesheet teilen.
+10. Lade-, Leer-, Offline-, Authentifizierungs-, Berechtigungs- und Fehlerzustände verständlich behandeln.
 
 ### Erweiterter Umfang nach MVP
 
@@ -42,18 +44,31 @@ Native Android-App zur Verwaltung einer oder mehrerer selbst gehosteter Shlink-I
 | Dependency Management | Gradle Version Catalog |
 | JDK | JDK 21 als Ausgangspunkt; mit gewählter Gradle-/AGP-Version verifizieren |
 | Application ID | Vorschlag: `xyz.maralex.shlink`; vor EP2 endgültig bestätigen |
-| App-Anzeigename | Shlink |
+| App-Anzeigename | LinkPilot |
 
 Keine konkrete Versionsnummer für Kotlin, AGP, Gradle, Compose oder Libraries wird in EP1 eingefroren. EP2 muss eine miteinander kompatible stabile Toolchain wählen und dokumentieren.
 
-## 3. Serverprofil
+## 3. Verbindungsprofile und API-Key-Verwaltung
 
-### Eingabe
+### Profilmodell
 
-- Anzeigename (Pflicht)
-- Basis-URL (Pflicht)
-- API-Key (Pflicht)
-- Verbindung testen (Aktion)
+Ein gespeicherter Eintrag entspricht genau einem API-Key und enthält:
+
+- Anzeigename (Pflicht, frei wählbar)
+- Shlink-Server-Basis-URL (Pflicht)
+- API-Key (Pflicht, verschlüsselt gespeichert)
+- lokale, stabile Profil-ID
+- optional ermittelte Server-/API-Fähigkeiten und letzte erfolgreiche Verbindung
+
+Mehrere Profile dürfen dieselbe Server-URL haben. So kann derselbe Server beispielsweise mit einem Admin-Key und einem Read-only-Key separat hinterlegt werden. Profile werden anhand ihrer lokalen Profil-ID unterschieden.
+
+### Aktionen
+
+- Profil hinzufügen
+- Profil bearbeiten (Name und Server-URL; API-Key bei Bedarf ersetzen)
+- Verbindung testen
+- Profil aktivieren/wechseln
+- Profil lokal löschen
 
 ### URL-Normalisierung
 
@@ -73,12 +88,14 @@ Keine konkrete Versionsnummer für Kotlin, AGP, Gradle, Compose oder Libraries w
 5. Erkannte Server-/API-Fähigkeiten soweit zuverlässig verfügbar speichern.
 6. API-Key nie in Fehlermeldungen anzeigen.
 
-### Serverwechsel
+### Profilwechsel und Berechtigungsisolation
 
 - Aktives Profil wird explizit ausgewählt.
-- Listen, Details, Cache und Mutationen sind an eine Profil-ID gebunden.
-- Beim Wechsel dürfen keine Daten des vorherigen Servers im neuen Kontext erscheinen.
+- Listen, Details, Cache, Analytics und Mutationen sind an eine Profil-ID gebunden, nicht nur an eine Server-URL.
+- Profile mit identischer Server-URL, aber unterschiedlichen API-Keys behalten vollständig getrennte Berechtigungs- und Datenkontexte.
+- Beim Wechsel dürfen keine Daten des vorherigen Profils im neuen Kontext erscheinen.
 - Asynchrone Antworten eines alten Profils dürfen keinen neuen Screen überschreiben.
+- Bei 401/403 wird nur das betroffene Profil als Authentifizierungs-/Berechtigungsproblem markiert.
 
 ## 4. REST-Kommunikation
 
@@ -168,12 +185,11 @@ Teilen nutzt Android Sharesheet. Kopieren/Teilen ist eine bewusste Nutzeraktion.
 
 ## 8. Persistenz und Datenschutz
 
-- Serverprofil-Metadaten lokal speichern.
-- API-Keys separat verschlüsselt speichern.
+- Verbindungsprofil-Metadaten lokal speichern.
+- Jeden API-Key separat verschlüsselt speichern.
 - Verschlüsselung mit Android Keystore-geschütztem AES-GCM-Schlüssel.
 - Kein Secret in Backup, Export, Logs, Crash Reports oder UI-State.
-- Lokale Daten werden beim Entfernen eines Profils gelöscht.
-- Entfernen eines Profils löscht keine Short URLs auf dem Shlink-Server.
+- Lokales Löschen eines Profils löscht nur dessen lokale Metadaten und Secret; kein automatischer Widerruf des API-Keys auf dem Server und keine Löschung serverseitiger Short URLs.
 - Keine Telemetrie ohne gesonderte spätere Produktentscheidung.
 - Analytics-Daten werden standardmäßig nicht dauerhaft lokal archiviert.
 
@@ -181,11 +197,11 @@ Teilen nutzt Android Sharesheet. Kopieren/Teilen ist eine bewusste Nutzeraktion.
 
 Primäre Navigation:
 
-- **Dashboard**: ausgewählter Server, Überblick und Schnellaktionen.
+- **Dashboard**: ausgewähltes Verbindungsprofil, Überblick und Schnellaktionen.
 - **Short URLs**: Suche, Filter, Liste, Erstellen und Details.
-- **Analytics**: globale und objektbezogene Statistiken.
+- **Analytics**: globale und objektbezogene Statistiken des aktiven Profils.
 - **Tags**: Tag-Übersicht und Zuordnung.
-- **Server**: Profile und Verbindung.
+- **Verbindungen**: Profile und API-Key-Zugänge.
 - **Einstellungen**: Darstellung, Verhalten, Datenschutz und App-Informationen.
 
 Die Navigation kann auf schmalen Displays als Navigation Bar und auf größeren Displays adaptiv dargestellt werden. Die konkrete Navigation-Komponente wird in EP2 mit der stabilen AndroidX-Version festgelegt.
@@ -212,8 +228,9 @@ Jeder Screen berücksichtigt:
 
 - API-Key wird nicht im Klartext persistiert oder protokolliert.
 - HTTPS/TLS wird korrekt validiert.
-- Mehrere Profile können unabhängig verwaltet werden.
-- Serverwechsel isoliert Daten und laufende Requests.
+- Mehrere Verbindungsprofile können unabhängig verwaltet werden.
+- Mehrere Profile mit identischer Server-URL, aber unterschiedlichen API-Keys funktionieren unabhängig.
+- Profilwechsel isoliert Daten, Berechtigungen und laufende Requests.
 - API-Fehler 400/401/403/404/409/429/5xx werden korrekt unterschieden.
 - Create/Edit/Delete-Flows behandeln Fehler und unklare Netzwerkzustände sicher.
 - Paging und Filter blockieren die UI nicht.
