@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-Dieses Verzeichnis dokumentiert dauerhafte Architekturentscheidungen für Shlink Android.
+Dieses Verzeichnis dokumentiert dauerhafte Architekturentscheidungen für LinkPilot.
 
 ## Statuswerte
 
@@ -20,5 +20,7 @@ ADRs werden fortlaufend nummeriert und nachträglich nicht inhaltlich umgeschrie
 | [0003](0003-multi-server-profiles.md) | Mehrere Shlink-Serverprofile | Proposed |
 | [0004](0004-credential-security.md) | API-Key-Schutz und HTTPS | Proposed |
 | [0005](0005-direct-shlink-rest-api.md) | Direkte Shlink REST API Integration | Proposed |
+| [0006](0006-linkpilot-product-name.md) | Produktname LinkPilot | Accepted |
+| [0007](0007-api-key-connection-profiles.md) | Ein Verbindungsprofil pro API-Key | Accepted |
 
-Alle ADRs aus EP1 sind Vorschläge und warten auf die Bestätigung des Auftraggebers. Die technische Spezifikation enthält die zugehörigen offenen Produktparameter.
+ADRs 0006 und 0007 dokumentieren explizit bestätigte Produktentscheidungen. Die übrigen EP1-Architekturvorschläge warten weiterhin auf Review.
