@@ -1,7 +1,7 @@
 # LinkPilot – Architektur
 
 **Phase:** EP1 – Architektur und technische Spezifikation  
-**Status:** Architekturvorschlag für EP1, nach Review als verbindliche Basis für EP2  
+**Status:** Architektur-Basis für die Implementierung; Entscheidungen siehe ADRs  
 **Stand:** 2026-11-25
 
 ## 1. Ziel und Leitlinien
@@ -29,20 +29,20 @@ Leitlinien:
 | Design | Material 3 |
 | Architektur | Single Activity, MVVM/UDF |
 | Asynchrone Arbeit | Kotlin Coroutines und Flow |
-| Dependency Injection | Hilt, sofern der modulare Umfang in EP2 bestätigt wird |
-| HTTP | OkHttp |
-| REST-Serialisierung | Kotlinx Serialization |
-| Lokale Einstellungen | DataStore |
+| Dependency Injection | Für EP2 noch nicht eingeführt; erneute Prüfung bei wachsendem Featureumfang |
+| HTTP | Wird in EP3 ausgewählt; noch kein HTTP-Client im EP2-Scope |
+| REST-Serialisierung | Wird in EP3 passend zum Shlink-API-Vertrag ausgewählt |
+| Lokale Einstellungen | DataStore vorgesehen; noch nicht integriert |
 | Geheimnisschutz | Android Keystore, AES-GCM-Verschlüsselung für gespeicherte API-Schlüssel |
-| Navigation | Navigation 3 oder aktuelle stabile AndroidX-Navigation; endgültige Versionsprüfung in EP2 |
-| Build | Gradle Kotlin DSL, Version Catalog, Wrapper |
+| Navigation | Noch nicht integriert; Auswahl in der Feature-/Navigationsphase |
+| Build | Gradle Kotlin DSL, Version Catalog, Gradle Wrapper 9.7.0 |
 | Tests | JUnit, Coroutine-Test, MockWebServer/Fakes, Compose UI Tests |
 
-Versionsnummern werden nicht in EP1 festgeschrieben. Sie werden beim Aufbau der Buildbasis anhand stabiler, kompatibler Releases ausgewählt und zentral im Version Catalog gepflegt.
+Die EP2-Buildbasis pinnt JDK 21, Gradle 9.7.0, AGP 9.3.1, Kotlin 2.4.21 und Compose BOM 2026.09.00 zentral im Version Catalog. Weitere Laufzeitbibliotheken werden erst mit ihrem jeweiligen Feature eingeführt.
 
 ## 3. Modulgrenzen
 
-Vorgeschlagene Gradle-Struktur:
+Eingerichtete Gradle-Struktur:
 
 ```text
 :app
@@ -172,7 +172,15 @@ Beim Löschen eines Profils werden nur lokale Profildaten und das zugehörige Se
 - Keine WebView-basierte Hauptoberfläche.
 - Keine direkte QR-Code-API-Abhängigkeit von Shlink; QR-Erzeugung wird clientseitig geprüft und umgesetzt.
 
-## 11. Referenzen
+## 11. EP2-Buildbasis
+
+- Application ID: `xyz.maralex.linkpilot`.
+- `minSdk = 26`, `compileSdk = 37`, `targetSdk = 37`.
+- JDK 21, Gradle 9.7.0, AGP 9.3.1, Kotlin 2.4.21, Compose BOM 2026.09.00.
+- Klartext-HTTP ist deaktiviert; App-Backups bleiben deaktiviert, bis ein Secret-sicheres Konzept vorliegt.
+- Die Startoberfläche ist ein nicht-funktionaler Platzhalter. API- und Verbindungsfunktionen folgen in späteren Phasen.
+
+## 12. Referenzen
 
 - [Shlink REST API – Übersicht](https://shlink.io/documentation/api-docs/)
 - [Shlink API Authentication](https://shlink.io/documentation/api-docs/authentication/)
