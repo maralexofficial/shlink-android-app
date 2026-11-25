@@ -6,6 +6,9 @@ sealed interface ConnectionTestResult {
     data object Forbidden : ConnectionTestResult
     data object Unreachable : ConnectionTestResult
     data object NetworkError : ConnectionTestResult
+    data object DnsError : ConnectionTestResult
+    data object TlsError : ConnectionTestResult
+    data object Timeout : ConnectionTestResult
     data class ApiError(
         val status: Int,
         val title: String?,
