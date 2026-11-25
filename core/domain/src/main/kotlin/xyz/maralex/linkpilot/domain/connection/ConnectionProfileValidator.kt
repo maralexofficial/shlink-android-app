@@ -5,15 +5,24 @@ import java.util.UUID
 
 object ConnectionProfileValidator {
     fun create(name: String, serverUrl: String): ConnectionProfile {
-        val normalizedName = name.trim()
-        require(normalizedName.isNotEmpty()) { "Profile name must not be empty." }
-        require(normalizedName.length <= 80) { "Profile name must not exceed 80 characters." }
-
         return ConnectionProfile(
             id = UUID.randomUUID().toString(),
-            name = normalizedName,
+            name = normalizeName(name),
             serverUrl = normalizeServerUrl(serverUrl),
         )
+    }
+
+    fun update(existing: ConnectionProfile, name: String, serverUrl: String): ConnectionProfile =
+        existing.copy(
+            name = normalizeName(name),
+            serverUrl = normalizeServerUrl(serverUrl),
+        )
+
+    fun normalizeName(value: String): String {
+        val normalized = value.trim()
+        require(normalized.isNotEmpty()) { "Profile name must not be empty." }
+        require(normalized.length <= 80) { "Profile name must not exceed 80 characters." }
+        return normalized
     }
 
     fun normalizeServerUrl(value: String): String {

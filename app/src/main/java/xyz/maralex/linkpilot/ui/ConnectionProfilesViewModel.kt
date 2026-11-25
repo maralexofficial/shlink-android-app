@@ -2,15 +2,17 @@ package xyz.maralex.linkpilot.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.CancellationException
 import xyz.maralex.linkpilot.domain.connection.ConnectionProfile
-import xyz.maralex.linkpilot.domain.connection.ConnectionProfileRepository
-import xyz.maralex.linkpilot.domain.connection.ConnectionProfileValidator
 import xyz.maralex.linkpilot.domain.connection.ConnectionTestResult
+import xyz.maralex.linkpilot.domain.connection.DeleteConnectionProfileUseCase
+import xyz.maralex.linkpilot.domain.connection.GetConnectionProfilesUseCase
+import xyz.maralex.linkpilot.domain.connection.SaveConnectionProfileUseCase
+import xyz.maralex.linkpilot.domain.connection.SetActiveConnectionProfileUseCase
 import xyz.maralex.linkpilot.domain.connection.TestConnectionUseCase
 
 data class ConnectionProfilesUiState(
@@ -25,7 +27,10 @@ data class ConnectionProfilesUiState(
 )
 
 class ConnectionProfilesViewModel(
-    private val repository: ConnectionProfileRepository,
+    private val getProfiles: GetConnectionProfilesUseCase,
+    private val saveProfile: SaveConnectionProfileUseCase,
+    private val deleteProfile: DeleteConnectionProfileUseCase,
+    private val setActiveProfile: SetActiveConnectionProfileUseCase,
     private val testConnection: TestConnectionUseCase,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(ConnectionProfilesUiState())
@@ -37,19 +42,18 @@ class ConnectionProfilesViewModel(
 
     fun refresh() {
         viewModelScope.launch {
-            runCatching {
-                repository.getProfiles() to repository.getActiveProfileId()
-            }.onSuccess { (profiles, activeId) ->
-                mutableState.value = mutableState.value.copy(
-                    profiles = profiles,
-                    activeProfileId = activeId,
-                    isLoading = false,
-                    error = false,
-                )
-            }.onFailure {
-                if (it is CancellationException) throw it
-                mutableState.value = mutableState.value.copy(isLoading = false, error = true)
-            }
+            runCatching { getProfiles() }
+                .onSuccess { snapshot ->
+                    mutableState.value = mutableState.value.copy(
+                        profiles = snapshot.profiles,
+                        activeProfileId = snapshot.activeProfileId,
+                        isLoading = false,
+                        error = false,
+                    )
+                }.onFailure {
+                    if (it is CancellationException) throw it
+                    mutableState.value = mutableState.value.copy(isLoading = false, error = true)
+                }
         }
     }
 
@@ -57,24 +61,16 @@ class ConnectionProfilesViewModel(
         viewModelScope.launch {
             mutableState.value = mutableState.value.copy(saving = true, error = false)
             try {
-                val editingId = mutableState.value.editingProfileId
-                val profile = if (editingId == null) {
-                    ConnectionProfileValidator.create(name, serverUrl)
-                } else {
-                    val existing = repository.getProfile(editingId)
-                        ?: throw IllegalArgumentException("Connection profile no longer exists.")
-                    existing.copy(
-                        name = name.trim().also {
-                            require(it.isNotEmpty() && it.length <= 80)
-                        },
-                        serverUrl = ConnectionProfileValidator.normalizeServerUrl(serverUrl),
-                    )
-                }
-                repository.saveProfile(profile, apiKey.takeIf(String::isNotBlank))
+                val saved = saveProfile(
+                    name = name,
+                    serverUrl = serverUrl,
+                    apiKey = apiKey,
+                    existingProfileId = mutableState.value.editingProfileId,
+                )
                 mutableState.value = mutableState.value.copy(
                     saving = false,
                     editingProfileId = null,
-                    testResults = mutableState.value.testResults - profile.id,
+                    testResults = mutableState.value.testResults - saved.id,
                 )
                 refresh()
             } catch (exception: Exception) {
@@ -94,7 +90,7 @@ class ConnectionProfilesViewModel(
 
     fun setActive(profileId: String) {
         viewModelScope.launch {
-            runCatching { repository.setActiveProfile(profileId) }
+            runCatching { setActiveProfile(profileId) }
                 .onSuccess { refresh() }
                 .onFailure {
                     if (it is CancellationException) throw it
@@ -105,7 +101,7 @@ class ConnectionProfilesViewModel(
 
     fun deleteProfile(profileId: String) {
         viewModelScope.launch {
-            runCatching { repository.deleteProfile(profileId) }
+            runCatching { deleteProfile(profileId) }
                 .onSuccess {
                     mutableState.value = mutableState.value.copy(testResults = mutableState.value.testResults - profileId)
                     refresh()

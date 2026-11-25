@@ -8,6 +8,10 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelProvider.Factory
 import xyz.maralex.linkpilot.core.data.connection.DataStoreConnectionProfileRepository
 import xyz.maralex.linkpilot.core.data.connection.RetrofitShlinkConnectionTester
+import xyz.maralex.linkpilot.domain.connection.DeleteConnectionProfileUseCase
+import xyz.maralex.linkpilot.domain.connection.GetConnectionProfilesUseCase
+import xyz.maralex.linkpilot.domain.connection.SaveConnectionProfileUseCase
+import xyz.maralex.linkpilot.domain.connection.SetActiveConnectionProfileUseCase
 import xyz.maralex.linkpilot.domain.connection.TestConnectionUseCase
 import xyz.maralex.linkpilot.ui.ConnectionProfilesViewModel
 import xyz.maralex.linkpilot.ui.LinkPilotApp
@@ -25,7 +29,10 @@ class MainActivity : ComponentActivity() {
                     throw IllegalArgumentException("Unknown ViewModel class.")
                 }
                 return ConnectionProfilesViewModel(
-                    repository = repository,
+                    getProfiles = GetConnectionProfilesUseCase(repository),
+                    saveProfile = SaveConnectionProfileUseCase(repository),
+                    deleteProfile = DeleteConnectionProfileUseCase(repository),
+                    setActiveProfile = SetActiveConnectionProfileUseCase(repository),
                     testConnection = TestConnectionUseCase(repository, connectionTester),
                 ) as T
             }
