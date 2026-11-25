@@ -1,6 +1,6 @@
 # ADR-0001: Native Android-App mit Kotlin und Jetpack Compose
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Datum:** 2026-11-25
 
 ## Kontext
@@ -9,7 +9,7 @@ Das Repository enthält noch keine App-Implementierung. Das Projekt soll eine mo
 
 ## Entscheidung
 
-Vorgeschlagen werden Kotlin, Jetpack Compose, Material 3, Single Activity und unidirektionaler Datenfluss (UDF) mit ViewModels.
+Entschieden sind Kotlin, Jetpack Compose, Material 3, Single Activity und unidirektionaler Datenfluss (UDF) mit ViewModels.
 
 ## Begründung
 
