@@ -145,7 +145,6 @@ class RetrofitShortUrlRepository(
             update.forwardQuery?.let { put("forwardQuery", it) }
         }
         require(body.length() > 0) { "At least one editable field is required." }
-        return 
         return apiFor(profileId).update(
             shortCode,
             domain,
