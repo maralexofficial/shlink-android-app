@@ -6,7 +6,6 @@ import androidx.activity.compose.setContent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelProvider.Factory
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory
 import xyz.maralex.linkpilot.core.data.connection.DataStoreConnectionProfileRepository
 import xyz.maralex.linkpilot.core.data.connection.RetrofitShlinkConnectionTester
 import xyz.maralex.linkpilot.domain.connection.TestConnectionUseCase
