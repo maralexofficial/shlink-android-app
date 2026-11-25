@@ -26,4 +26,5 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.retrofit)
     testImplementation(libs.junit)
+    testImplementation(libs.mockwebserver)
 }
