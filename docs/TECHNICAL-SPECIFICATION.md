@@ -39,14 +39,14 @@ LinkPilot ist eine native Android-App zur Verwaltung einer oder mehrerer selbst 
 | Designsystem | Material 3 |
 | Architektur | Single Activity, MVVM/UDF |
 | minSdk | API 26 (Android 8.0) |
-| compileSdk / targetSdk | API 37 / API 37 |
+| compileSdk / targetSdk | API 36 / API 36 |
 | Build | Gradle Kotlin DSL |
 | Dependency Management | Gradle Version Catalog |
 | JDK | 21 |
 | Application ID | `xyz.maralex.linkpilot` |
 | App-Anzeigename | LinkPilot |
 
-Toolchain: Gradle 9.7.0, AGP 9.3.1, Kotlin 2.4.21 und Compose BOM 2026.09.00. Die Versionen sind zentral gepinnt und in ADR-0009 dokumentiert.
+Toolchain: Gradle 8.14.8, AGP 8.13.2, Kotlin 2.4.21 und Compose BOM 2026.09.00. Die Versionen sind zentral gepinnt und in ADR-0009 dokumentiert.
 
 ## 3. Verbindungsprofile und API-Key-Verwaltung
 
