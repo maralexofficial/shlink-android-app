@@ -48,7 +48,12 @@ class DataStoreConnectionProfileRepository(
             preferences[PROFILES_KEY] = encodeProfiles(remaining)
             preferences.remove(secretKey(profileId))
             if (preferences[ACTIVE_PROFILE_KEY] == profileId) {
-                preferences[ACTIVE_PROFILE_KEY] = remaining.firstOrNull()?.id
+                val nextActiveProfileId = remaining.firstOrNull()?.id
+                if (nextActiveProfileId == null) {
+                    preferences.remove(ACTIVE_PROFILE_KEY)
+                } else {
+                    preferences[ACTIVE_PROFILE_KEY] = nextActiveProfileId
+                }
             }
         }
     }
