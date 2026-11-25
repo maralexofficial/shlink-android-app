@@ -59,7 +59,7 @@ Folgende Bestandteile sind nicht vorhanden:
 
 - `settings.gradle.kts` und Root-`build.gradle.kts`
 - Gradle Wrapper (`gradlew`, Wrapper-JAR und Wrapper-Properties)
-- `gradle/libs.versions.toml)
+- `gradle/libs.versions.toml`
 - Android-App-Modul und AndroidManifest
 - Kotlin-Quellcode und Package-Struktur
 - Android-Ressourcen
