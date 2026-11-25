@@ -23,7 +23,7 @@ Damit gibt es keine bestehende Implementierung, die bei der Architekturplanung b
 | Branches | Nur `main` gefunden |
 | Branch-Schutz | GitHub-Branch-Metadatum meldet `protected: false` |
 | Repository-Größe | 0 KB (GitHub-Metadatum) |
-| Commits | 1 |
+| Commits zum Erhebungszeitpunkt | 1 |
 | Releases | Keine Releases gefunden |
 | Pull Requests | Keine gefunden |
 | Issues | Keine gefunden |
@@ -31,7 +31,7 @@ Damit gibt es keine bestehende Implementierung, die bei der Architekturplanung b
 | Lizenz | MIT |
 | Letzter Push | 2026-11-25 |
 
-### Aktueller HEAD
+### HEAD zum Erhebungszeitpunkt
 
 - Branch: `main`
 - Commit: `f7b7881f9db9a4cb3dd5e8c957461b114a6625a5`
@@ -40,18 +40,18 @@ Damit gibt es keine bestehende Implementierung, die bei der Architekturplanung b
 - Commit-Signatur: von GitHub als gültig verifiziert
 - Parent-Commits: keine (Initial Commit)
 
-Es wurden keine zusätzlichen Branches oder Pull Requests angelegt. Der EP0-Bericht wurde direkt auf `main` committet.
+Es wurden keine zusätzlichen Branches oder Pull Requests angelegt. Der EP0-Bericht wurde anschließend direkt auf `main` committet. Der aktuelle HEAD ist dadurch der EP0-Dokumentationscommit.
 
 ## 3. Vollständiger Dateibestand
 
-Der rekursive Git-Tree des aktuellen HEAD enthält genau zwei Dateien:
+Der rekursive Git-Tree des Initial-Commits (Baseline vor EP0-Dokumentation) enthielt genau zwei Dateien:
 
 | Pfad | Typ | Größe | Bewertung |
 | --- | --- | ---: | --- |
 | `LICENSE` | Datei | 1.073 Bytes | MIT License, Copyright 2026 Alexander Brgmnn |
 | `README.md` | Datei | 20 Bytes | Nur Projektüberschrift `# shlink-android-app` |
 
-Es existieren keine weiteren Dateien oder Verzeichnisse im aktuellen Git-Tree.
+Zum Erhebungszeitpunkt existierten keine weiteren Dateien oder Verzeichnisse. Der EP0-Bericht wurde anschließend als einzige neue Datei ergänzt.
 
 ## 4. Android- und Build-Baseline
 
