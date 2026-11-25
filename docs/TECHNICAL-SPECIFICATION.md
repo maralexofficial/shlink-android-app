@@ -1,7 +1,7 @@
 # LinkPilot – Technische Spezifikation
 
 **Phase:** EP1  
-**Status:** Spezifikation zur Freigabe  
+**Status:** Umsetzungsgrundlage; EP2-Buildwerte sind festgelegt  
 **Stand:** 2026-11-25
 
 ## 1. Produktumfang
@@ -38,15 +38,15 @@ LinkPilot ist eine native Android-App zur Verwaltung einer oder mehrerer selbst 
 | UI Toolkit | Jetpack Compose |
 | Designsystem | Material 3 |
 | Architektur | Single Activity, MVVM/UDF |
-| minSdk | API 26 (Android 8.0) als Vorschlag |
-| compileSdk / targetSdk | Zum Implementierungszeitpunkt neueste stabile Android SDK-Version; Target nach aktueller Play-Policy |
+| minSdk | API 26 (Android 8.0) |
+| compileSdk / targetSdk | API 37 / API 37 |
 | Build | Gradle Kotlin DSL |
 | Dependency Management | Gradle Version Catalog |
-| JDK | JDK 21 als Ausgangspunkt; mit gewählter Gradle-/AGP-Version verifizieren |
-| Application ID | Vorschlag: `xyz.maralex.shlink`; vor EP2 endgültig bestätigen |
+| JDK | 21 |
+| Application ID | `xyz.maralex.linkpilot` |
 | App-Anzeigename | LinkPilot |
 
-Keine konkrete Versionsnummer für Kotlin, AGP, Gradle, Compose oder Libraries wird in EP1 eingefroren. EP2 muss eine miteinander kompatible stabile Toolchain wählen und dokumentieren.
+Toolchain: Gradle 9.7.0, AGP 9.3.1, Kotlin 2.4.21 und Compose BOM 2026.09.00. Die Versionen sind zentral gepinnt und in ADR-0009 dokumentiert.
 
 ## 3. Verbindungsprofile und API-Key-Verwaltung
 
@@ -238,17 +238,17 @@ Jeder Screen berücksichtigt:
 - UI-Tests decken Navigation und kritische Benutzerflüsse ab.
 - Dokumentation stimmt mit implementiertem Verhalten überein.
 
-## 12. Offene Entscheidungen für Review
+## 12. Festlegungen und verbleibende Entscheidungen
 
 | Thema | EP1-Vorschlag | Status |
 | --- | --- | --- |
-| Multi-Server | Ja, mehrere Profile | Zur Bestätigung |
-| Application ID | `xyz.maralex.shlink` | Zur Bestätigung |
-| minSdk | API 26 | Zur Bestätigung |
-| HTTP | In MVP HTTPS-only | Zur Bestätigung |
-| Sprache | Deutsch + Englisch | Zur Bestätigung |
+| Multi-Server | Ja, mehrere Profile | Bestätigt |
+| Application ID | `xyz.maralex.linkpilot` | Bestätigt |
+| minSdk | API 26 | Für EP2 festgelegt |
+| HTTP | Klartext-HTTP deaktiviert | Für EP2 festgelegt |
+| Sprache | Deutsch + Englisch | Ressourcen angelegt |
 | API-Kompatibilität | Aktuelle Shlink-API-Version; Vertrag in EP3 verifizieren | Festlegung der Implementierungsphase |
-| QR | Clientseitig | Vorgeschlagen |
+| QR | Clientseitig | Für spätere Phase vorgesehen |
 
 ## 13. Referenzen
 
