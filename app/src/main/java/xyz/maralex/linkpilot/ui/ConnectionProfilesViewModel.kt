@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
 import xyz.maralex.linkpilot.domain.connection.ConnectionProfile
 import xyz.maralex.linkpilot.domain.connection.ConnectionProfileRepository
 import xyz.maralex.linkpilot.domain.connection.ConnectionProfileValidator
@@ -46,6 +47,7 @@ class ConnectionProfilesViewModel(
                     error = false,
                 )
             }.onFailure {
+                if (it is CancellationException) throw it
                 mutableState.value = mutableState.value.copy(isLoading = false, error = true)
             }
         }
@@ -75,7 +77,8 @@ class ConnectionProfilesViewModel(
                     testResults = mutableState.value.testResults - profile.id,
                 )
                 refresh()
-            } catch (_: Exception) {
+            } catch (exception: Exception) {
+                if (exception is CancellationException) throw exception
                 mutableState.value = mutableState.value.copy(saving = false, error = true)
             }
         }
@@ -93,7 +96,10 @@ class ConnectionProfilesViewModel(
         viewModelScope.launch {
             runCatching { repository.setActiveProfile(profileId) }
                 .onSuccess { refresh() }
-                .onFailure { mutableState.value = mutableState.value.copy(error = true) }
+                .onFailure {
+                    if (it is CancellationException) throw it
+                    mutableState.value = mutableState.value.copy(error = true)
+                }
         }
     }
 
@@ -104,15 +110,23 @@ class ConnectionProfilesViewModel(
                     mutableState.value = mutableState.value.copy(testResults = mutableState.value.testResults - profileId)
                     refresh()
                 }
-                .onFailure { mutableState.value = mutableState.value.copy(error = true) }
+                .onFailure {
+                    if (it is CancellationException) throw it
+                    mutableState.value = mutableState.value.copy(error = true)
+                }
         }
     }
 
     fun testProfile(profileId: String) {
         viewModelScope.launch {
             mutableState.value = mutableState.value.copy(testingProfileId = profileId)
-            val result = runCatching { testConnection(profileId) }
-                .getOrElse { ConnectionTestResult.NetworkError }
+            val result = try {
+                testConnection(profileId)
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (_: Exception) {
+                ConnectionTestResult.NetworkError
+            }
             mutableState.value = mutableState.value.copy(
                 testingProfileId = null,
                 testResults = mutableState.value.testResults + (profileId to result),
