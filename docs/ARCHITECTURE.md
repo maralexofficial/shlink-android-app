@@ -1,0 +1,180 @@
+# Shlink Android – Architektur
+
+**Phase:** EP1 – Architektur und technische Spezifikation  
+**Status:** Architekturvorschlag für EP1, nach Review als verbindliche Basis für EP2  
+**Stand:** 2026-11-25
+
+## 1. Ziel und Leitlinien
+
+Shlink Android wird ein nativer Android-Client für selbst gehostete Shlink-Instanzen. Die App kommuniziert direkt mit deren REST-API. Es gibt keinen eigenen Vermittlungsserver und keine Pflicht zu einem Cloudkonto.
+
+Leitlinien:
+
+- Native Android-App mit Kotlin und Jetpack Compose.
+- Klare Trennung von UI, Anwendungslogik, Domänenmodell und Netzwerk-/Persistenzdetails.
+- Mehrere unabhängige Shlink-Serverprofile.
+- API- und versionsbewusst statt Annahmen über eine einzelne Serverinstallation.
+- API-Schlüssel lokal schützen; keine Zugangsdaten in Logs, Crashmeldungen oder Backups offenlegen.
+- Offline- und Fehlerzustände explizit darstellen; keine stillschweigend veralteten Daten als aktuell ausgeben.
+- Kleine, testbare Features und dokumentierte Architekturentscheidungen.
+- Keine Telemetrie und kein Tracking durch die App standardmäßig.
+
+## 2. Vorgeschlagener Technologie-Stack
+
+| Bereich | Festlegung |
+| --- | --- |
+| Sprache | Kotlin |
+| UI | Jetpack Compose |
+| Design | Material 3 |
+| Architektur | Single Activity, MVVM/UDF |
+| Asynchrone Arbeit | Kotlin Coroutines und Flow |
+| Dependency Injection | Hilt, sofern der modulare Umfang in EP2 bestätigt wird |
+| HTTP | OkHttp |
+| REST-Serialisierung | Kotlinx Serialization |
+| Lokale Einstellungen | DataStore |
+| Geheimnisschutz | Android Keystore, AES-GCM-Verschlüsselung für gespeicherte API-Schlüssel |
+| Navigation | Navigation 3 oder aktuelle stabile AndroidX-Navigation; endgültige Versionsprüfung in EP2 |
+| Build | Gradle Kotlin DSL, Version Catalog, Wrapper |
+| Tests | JUnit, Coroutine-Test, MockWebServer/Fakes, Compose UI Tests |
+
+Versionsnummern werden nicht in EP1 festgeschrieben. Sie werden beim Aufbau der Buildbasis anhand stabiler, kompatibler Releases ausgewählt und zentral im Version Catalog gepflegt.
+
+## 3. Modulgrenzen
+
+Vorgeschlagene Gradle-Struktur:
+
+```text
+:app
+:core:domain
+:core:data
+:core:designsystem
+```
+
+### :app
+
+- Android Application, Manifest und App-Einstieg.
+- Navigation und App-weite UI-Zustände.
+- Feature-Präsentation und ViewModels.
+- Dependency-Injection-Komposition.
+- Screens für Server, Short URLs, Analytics und Einstellungen.
+
+### :core:domain
+
+- Plattformunabhängige Domänenmodelle.
+- Repository-Interfaces.
+- Use Cases und fachliche Regeln.
+- Keine Android-, HTTP- oder Datenbankabhängigkeiten.
+
+### :core:data
+
+- Shlink REST API Client und DTOs.
+- Mapping DTO ↔ Domain.
+- Repository-Implementierungen.
+- Serverprofil- und Credential-Persistenz.
+- Netzwerkfehler- und API-Kompatibilitätsbehandlung.
+
+### :core:designsystem
+
+- Material-3-Theme, Farben, Typografie und Shapes.
+- Wiederverwendbare UI-Komponenten.
+- Einheitliche Lade-, Leer-, Fehler- und Bestätigungszustände.
+
+Die Feature-Bereiche bleiben zunächst als fachlich getrennte Packages in :app organisiert. Zusätzliche Gradle-Module werden erst bei tatsächlichem Bedarf eingeführt; keine vorschnelle Modulzersplitterung.
+
+## 4. Abhängigkeitsrichtung
+
+```text
+                 :app
+                /  |  \
+               v   v   v
+       :core:domain  :core:data  :core:designsystem
+              ^          |
+              |__________|
+       data implements domain ports
+```
+
+Verbindliche Regel: Domain kennt Data und Android nicht. Data implementiert Domain-Interfaces. UI greift nicht direkt auf Retrofit/OkHttp oder DataStore zu, sondern auf ViewModels und Use Cases.
+
+## 5. Laufzeit-Datenfluss
+
+1. Compose Screen sendet eine Benutzeraktion an ein ViewModel.
+2. ViewModel ruft einen Use Case auf.
+3. Use Case verwendet ein Domain-Repository-Interface.
+4. Data-Repository wählt das passende Serverprofil und ruft den Shlink-API-Client auf.
+5. DTOs werden in Domain-Modelle übersetzt.
+6. Ergebnis oder fachlicher Fehler fließt über StateFlow zurück in den UI-State.
+7. Compose rendert den neuen Zustand lifecycle-aware.
+
+UI-State ist unveränderlich und enthält mindestens Ladezustand, Inhalt und darstellbaren Fehlerzustand. Benutzeraktionen laufen unidirektional; Composables enthalten keine Netzwerklogik.
+
+## 6. Serverprofile und Multi-Server-Modell
+
+Die App unterstützt mehrere Shlink-Instanzen. Jedes Profil besitzt:
+
+- stabile lokale Profil-ID,
+- Anzeigename,
+- normalisierte Server-Basis-URL,
+- API-Key als separates, verschlüsseltes Secret,
+- optional gespeicherte Server-/API-Fähigkeiten und erkannte Version,
+- Zeitstempel für letzte erfolgreiche Verbindung.
+
+Serverdaten und Geheimnisse werden logisch getrennt gespeichert. Ein Profil kann ohne API-Key nicht als verbunden gelten. API-Keys werden niemals in Klartext in DataStore, Logs, Exporten oder Diagnoseberichten abgelegt.
+
+Der aktive Server ist ein UI-/App-Kontext und darf nicht versehentlich auf andere Profile übertragen werden. Jede Anfrage muss explizit einem Serverprofil zugeordnet sein.
+
+## 7. Netzwerk- und API-Schicht
+
+- Ausschließlich Shlinks REST API; keine direkte Datenbankverbindung.
+- Authentifizierung über `X-Api-Key`.
+- Jede API-Anfrage setzt `Accept: application/json`.
+- Fehlerantworten nach `application/problem+json` werden strukturiert geparst.
+- ISO-8601-Daten inklusive Offset werden als Zeitpunkt mit Zeitzoneninformation verarbeitet.
+- API-Version und Endpunktpfade sind zentral gekapselt.
+- Paging, Filter und Sortierung werden serverseitig genutzt, soweit der Endpunkt dies unterstützt.
+- Zeitlimits, Verbindungsfehler und Serverfehler werden unterschieden.
+- Keine automatischen Wiederholungen bei nicht-idempotenten Schreiboperationen.
+- Mutationen erhalten klare Erfolgs-/Fehler-Rückmeldungen und gegebenenfalls eine Bestätigung.
+
+## 8. Sicherheitsmodell
+
+- HTTPS ist für die erste Version verpflichtend.
+- Normale TLS-Zertifikatsprüfung; kein Trust-all und keine deaktivierte Hostnamenprüfung.
+- API-Key-Speicherung nur mit einem Schlüssel aus Android Keystore und authentifizierter Verschlüsselung.
+- Secrets werden nur bei Bedarf entschlüsselt und nicht in UI-State, SavedState, Logs oder Analytics gehalten.
+- Kein Clipboard-Zugriff ohne bewusste Benutzeraktion.
+- Keine App-Telemetrie standardmäßig.
+- Netzwerkzugriffe nur zur konfigurierten Shlink-Instanz und ggf. bewusst ausgelösten Link-/Share-Aktionen.
+- App-Backups dürfen keine entschlüsselbaren API-Schlüssel enthalten.
+- Bei fehlender Keystore-Schlüsselverfügbarkeit (z. B. nach Geräte-/Sicherheitsänderungen) wird eine erneute Eingabe verlangt; keine schwache Fallback-Verschlüsselung.
+
+## 9. Teststrategie
+
+- Domain: reine Unit-Tests für Use Cases und fachliche Regeln.
+- Data: Repository- und DTO-Mapping-Tests, HTTP-Vertragstests mit MockWebServer.
+- Security: Tests für Verschlüsselung, Rotation/Invalidierung und Secret-Redaction.
+- ViewModels: StateFlow-Zustände, Fehlerpfade, parallele Aktionen und Serverwechsel.
+- UI: Navigation, Formvalidierung, Lade-/Fehler-/Leerzustände und kritische Flows.
+- Integration: gegen eine definierte Shlink-Testinstanz, ohne echte Produktivschlüssel.
+- CI: Format/Lint, Unit-Tests, Android-Lint und Debug-Build; Geräte-/UI-Tests soweit in CI stabil ausführbar.
+
+## 10. Bewusst nicht Teil der Architektur-Basis
+
+- Kein eigener Backenddienst.
+- Kein Account-/OAuth-System.
+- Keine automatische API-Key-Erstellung oder -Verwaltung (Shlink verwaltet API-Keys serverseitig per CLI).
+- Keine Echtzeit-Push-Infrastruktur als Voraussetzung.
+- Keine automatische Synchronisation zwischen Geräten.
+- Keine WebView-basierte Hauptoberfläche.
+- Keine direkte QR-Code-API-Abhängigkeit von Shlink; QR-Erzeugung wird clientseitig geprüft und umgesetzt.
+
+## 11. Referenzen
+
+- [Shlink REST API – Übersicht](https://shlink.io/documentation/api-docs/)
+- [Shlink API Authentication](https://shlink.io/documentation/api-docs/authentication/)
+- [Shlink API Error Management](https://shlink.io/documentation/api-docs/error-management/)
+- [Shlink API Key Roles](https://shlink.io/documentation/api-docs/api-key-roles/)
+- [Android Architecture Recommendations](https://developer.android.com/topic/architecture/recommendations)
+- [Jetpack Compose BOM](https://developer.android.com/develop/ui/compose/bom)
+- [EP0 Baseline](EP0-BASELINE.md)
+- [Technische Spezifikation](TECHNICAL-SPECIFICATION.md)
+- [Architecture Decision Records](adr/README.md)
