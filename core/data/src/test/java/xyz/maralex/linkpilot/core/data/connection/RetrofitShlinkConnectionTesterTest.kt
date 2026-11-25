@@ -4,6 +4,7 @@ import kotlinx.coroutines.runBlocking
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 import xyz.maralex.linkpilot.domain.connection.ConnectionProfile
 import xyz.maralex.linkpilot.domain.connection.ConnectionTestResult
@@ -44,7 +45,7 @@ class RetrofitShlinkConnectionTesterTest {
             val result = RetrofitShlinkConnectionTester().test(profile(server), "private-key")
 
             assertEquals(ConnectionTestResult.Unauthorized, result)
-            assertTrue(!result.toString().contains("private-key"))
+            assertFalse(result.toString().contains("private-key"))
         }
     }
 
