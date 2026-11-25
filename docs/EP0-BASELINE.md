@@ -40,7 +40,7 @@ Damit gibt es keine bestehende Implementierung, die bei der Architekturplanung b
 - Commit-Signatur: von GitHub als gültig verifiziert
 - Parent-Commits: keine (Initial Commit)
 
-Der Branch wurde nicht verändert. Es wurden keine Branches oder Pull Requests angelegt.
+Es wurden keine zusätzlichen Branches oder Pull Requests angelegt. Der EP0-Bericht wurde direkt auf `main` committet.
 
 ## 3. Vollständiger Dateibestand
 
