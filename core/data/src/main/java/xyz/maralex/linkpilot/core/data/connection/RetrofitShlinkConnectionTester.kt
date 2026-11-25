@@ -56,8 +56,8 @@ class RetrofitShlinkConnectionTester : ShlinkConnectionTester {
                 }
                 else -> response.toApiError(apiKey)
             }
-        } catch (_: CancellationException) {
-            throw
+        } catch (exception: CancellationException) {
+            throw exception
         } catch (_: SSLException) {
             ConnectionTestResult.TlsError
         } catch (_: UnknownHostException) {
