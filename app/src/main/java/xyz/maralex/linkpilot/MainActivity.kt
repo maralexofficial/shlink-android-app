@@ -8,38 +8,53 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelProvider.Factory
 import xyz.maralex.linkpilot.core.data.connection.DataStoreConnectionProfileRepository
 import xyz.maralex.linkpilot.core.data.connection.RetrofitShlinkConnectionTester
-import xyz.maralex.linkpilot.domain.connection.DeleteConnectionProfileUseCase
-import xyz.maralex.linkpilot.domain.connection.GetConnectionProfilesUseCase
-import xyz.maralex.linkpilot.domain.connection.SaveConnectionProfileUseCase
-import xyz.maralex.linkpilot.domain.connection.SetActiveConnectionProfileUseCase
-import xyz.maralex.linkpilot.domain.connection.TestConnectionUseCase
+import xyz.maralex.linkpilot.core.data.shorturl.RetrofitShortUrlRepository
+import xyz.maralex.linkpilot.domain.connection.*
+import xyz.maralex.linkpilot.domain.shorturl.*
 import xyz.maralex.linkpilot.ui.ConnectionProfilesViewModel
 import xyz.maralex.linkpilot.ui.LinkPilotApp
+import xyz.maralex.linkpilot.ui.ShortUrlsViewModel
 import xyz.maralex.linkpilot.core.designsystem.LinkPilotTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val repository = DataStoreConnectionProfileRepository(applicationContext)
+        val profiles = DataStoreConnectionProfileRepository(applicationContext)
         val connectionTester = RetrofitShlinkConnectionTester()
-        val viewModelFactory = object : Factory {
+        val shortUrls = RetrofitShortUrlRepository(profiles)
+        val getProfiles = GetConnectionProfilesUseCase(profiles)
+        val factory = object : Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                if (!modelClass.isAssignableFrom(ConnectionProfilesViewModel::class.java)) {
-                    throw IllegalArgumentException("Unknown ViewModel class.")
+                val instance: ViewModel = when {
+                    modelClass.isAssignableFrom(ConnectionProfilesViewModel::class.java) ->
+                        ConnectionProfilesViewModel(
+                            getProfilesUseCase = getProfiles,
+                            saveProfileUseCase = SaveConnectionProfileUseCase(profiles),
+                            deleteProfileUseCase = DeleteConnectionProfileUseCase(profiles),
+                            setActiveProfileUseCase = SetActiveConnectionProfileUseCase(profiles),
+                            testConnectionUseCase = TestConnectionUseCase(profiles, connectionTester),
+                        )
+                    modelClass.isAssignableFrom(ShortUrlsViewModel::class.java) ->
+                        ShortUrlsViewModel(
+                            getProfiles = getProfiles,
+                            listShortUrls = ListShortUrlsUseCase(shortUrls),
+                            getShortUrl = GetShortUrlUseCase(shortUrls),
+                            createShortUrl = CreateShortUrlUseCase(shortUrls),
+                            updateShortUrl = UpdateShortUrlUseCase(shortUrls),
+                            deleteShortUrl = DeleteShortUrlUseCase(shortUrls),
+                            metadata = GetShortUrlMetadataUseCase(shortUrls),
+                        )
+                    else -> throw IllegalArgumentException("Unknown ViewModel class.")
                 }
-                return ConnectionProfilesViewModel(
-                    getProfilesUseCase = GetConnectionProfilesUseCase(repository),
-                    saveProfileUseCase = SaveConnectionProfileUseCase(repository),
-                    deleteProfileUseCase = DeleteConnectionProfileUseCase(repository),
-                    setActiveProfileUseCase = SetActiveConnectionProfileUseCase(repository),
-                    testConnectionUseCase = TestConnectionUseCase(repository, connectionTester),
-                ) as T
+                return instance as T
             }
         }
-        val viewModel = ViewModelProvider(this, viewModelFactory)[ConnectionProfilesViewModel::class.java]
+        val provider = ViewModelProvider(this, factory)
+        val connectionViewModel = provider[ConnectionProfilesViewModel::class.java]
+        val shortUrlsViewModel = provider[ShortUrlsViewModel::class.java]
         setContent {
-            LinkPilotTheme { LinkPilotApp(viewModel) }
+            LinkPilotTheme { LinkPilotApp(connectionViewModel, shortUrlsViewModel) }
         }
     }
 }
