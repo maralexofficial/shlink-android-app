@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LinkPilot</string>
+    <string name="welcome_title">Your links. Your control.</string>
+    <string name="welcome_subtitle">Manage your self-hosted Shlink instances in one place.</string>
+    <string name="connections_section_title">Connections</string>
+    <string name="connections_empty_title">No connection configured yet</string>
+    <string name="connections_empty_body">You will be able to add a connection profile with a server address and API key. Multiple profiles, including profiles for the same server, are supported.</string>
+</resources>
