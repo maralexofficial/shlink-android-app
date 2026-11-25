@@ -90,7 +90,7 @@ class RetrofitShortUrlRepository(
             page = query.page,
             itemsPerPage = query.itemsPerPage,
             searchTerm = query.searchTerm?.takeIf(String::isNotBlank),
-            tags = query.tags.takeIf(List<String>::isNotEmpty),
+            tags = query.tags.takeIf { it.isNotEmpty() },
             tagsMode = if (query.tags.isEmpty()) null else query.tagsMode.name.lowercase(),
             domain = query.domain,
             orderBy = query.orderBy,
@@ -205,7 +205,7 @@ class RetrofitShortUrlRepository(
 
     private suspend fun Response<ResponseBody>.requireJson(profileId: String): JSONObject {
         val payload = body()?.use { it.string() }.orEmpty()
-        if (!isSuccessful) throw toShlinkException(payload)
+        if (!isSuccessful) throw toShlinkException(payload, profiles.getApiKey(profileId).orEmpty())
         return try {
             JSONObject(payload)
         } catch (_: Exception) {
@@ -219,16 +219,16 @@ class RetrofitShortUrlRepository(
             return
         }
         val payload = errorBody()?.use { it.string() }.orEmpty()
-        throw toShlinkException(payload)
+        throw toShlinkException(payload, profiles.getApiKey(profileId).orEmpty())
     }
 
-    private fun Response<ResponseBody>.toShlinkException(payload: String): ShlinkApiException {
+    private fun Response<ResponseBody>.toShlinkException(payload: String, apiKey: String): ShlinkApiException {
         val problem = try { JSONObject(payload) } catch (_: Exception) { JSONObject() }
         return ShlinkApiException(
             status = code(),
             problemType = problem.optString("type").takeIf(String::isNotBlank),
-            title = problem.optString("title").takeIf(String::isNotBlank),
-            detail = problem.optString("detail").takeIf(String::isNotBlank),
+            title = problem.optString("title").takeIf(String::isNotBlank)?.replace(apiKey, "[redacted]"),
+            detail = problem.optString("detail").takeIf(String::isNotBlank)?.replace(apiKey, "[redacted]"),
             invalidElements = problem.optJSONArray("invalidElements").toStringList(),
         )
     }
