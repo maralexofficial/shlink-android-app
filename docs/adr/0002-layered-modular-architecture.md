@@ -1,6 +1,6 @@
 # ADR-0002: Modulare Schichtenarchitektur
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Datum:** 2026-11-25
 
 ## Kontext
@@ -9,7 +9,7 @@ Es gibt keine bestehende Struktur. Die App benötigt Netzwerkzugriff, lokale sic
 
 ## Entscheidung
 
-Vorgeschlagene Gradle-Module:
+Die initialen Gradle-Module sind:
 
 - `:app`
 - `:core:domain`
