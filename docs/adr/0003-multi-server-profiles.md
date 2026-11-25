@@ -1,6 +1,6 @@
 # ADR-0003: Mehrere unabhängige Shlink-Serverprofile
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Datum:** 2026-11-25
 
 ## Kontext
@@ -9,7 +9,7 @@ Shlink ist selbst gehostet und kann in mehreren Instanzen betrieben werden. Ein 
 
 ## Entscheidung
 
-Vorgeschlagen wird die Unterstützung mehrerer Serverprofile. Jedes Profil speichert eine Basis-URL, Anzeigenamen und einen eigenen API-Key. Das aktive Profil wird explizit ausgewählt.
+LinkPilot unterstützt mehrere unabhängige Verbindungsprofile. Jedes Profil bindet einen frei wählbaren Namen, eine Server-Basis-URL und genau einen API-Key. Mehrere Profile dürfen dieselbe Server-URL verwenden. Jedes Profil speichert eine Basis-URL, Anzeigenamen und einen eigenen API-Key. Das aktive Profil wird explizit ausgewählt.
 
 ## Begründung
 
