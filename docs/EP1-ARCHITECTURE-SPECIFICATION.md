@@ -4,7 +4,7 @@
 **Repository:** [maralexofficial/shlink-android-app](https://github.com/maralexofficial/shlink-android-app)  
 **Branch:** `main`  
 **Datum:** 2026-11-25  
-**Status:** Dokumentation erstellt; Architekturvorschläge warten auf fachliche Bestätigung  
+**Status:** EP1 abgeschlossen; EP2 baut auf der dokumentierten Architektur auf  
 **Umfang:** Analyse und Dokumentation; keine Implementierung
 
 ## 1. Ergebnis
@@ -28,6 +28,7 @@ Vorgeschlagen wird eine native Kotlin-/Jetpack-Compose-App mit Material 3, mehre
 | [ADR-0006](adr/0006-linkpilot-product-name.md) | Produktname LinkPilot |
 | [ADR-0007](adr/0007-api-key-connection-profiles.md) | Ein Verbindungsprofil pro API-Key |
 | [README.md](../README.md) | Projektübersicht und Dokumentationseinstieg |
+| [EP2-Baseline](EP2-IMPLEMENTATION-BASELINE.md) | Android-Projektbasis, Toolchain und CI |
 
 ## 3. Bestätigte Produktentscheidungen
 
@@ -55,10 +56,10 @@ Diese Werte sind ausdrücklich Vorschläge und wurden nicht als endgültige Nutz
 
 | Parameter | Vorschlag | Status |
 | --- | --- | --- |
-| Application ID | `xyz.maralex.shlink` | Offen |
-| minSdk | API 26 (Android 8.0) | Offen |
-| HTTP | Im MVP nicht unterstützen; HTTPS erforderlich | Offen |
-| UI-Sprachen | Deutsch und Englisch | Offen |
+| Application ID | `xyz.maralex.linkpilot` | Accepted (ADR-0008) |
+| minSdk | API 26 (Android 8.0) | Für EP2 festgelegt |
+| HTTP | Klartext-HTTP deaktiviert | Für EP2 festgelegt |
+| UI-Sprachen | Deutsch und Englisch | Ressourcen angelegt |
 | QR-Code | Lokale Generierung | Vorgeschlagen |
 
 Die konkreten Toolchain-Versionen (JDK, Gradle, Android Gradle Plugin, Kotlin, Compose und Libraries) werden erst bei der Implementierung in EP2 anhand kompatibler stabiler Releases festgelegt.
@@ -97,10 +98,8 @@ Quellen:
 | CI-Workflows angelegt | Nein |
 | CI-/Build-Ausführung | Nicht möglich, da keine Buildbasis existiert |
 
-## 8. Review und nächste Phase
+## 8. EP1-Abschluss und Folgephase
 
-ADR-0006 (App-Name) und ADR-0007 (Verbindungsmodell) sind **Accepted**. ADR-0001 bis ADR-0005 bleiben Vorschläge und warten auf Review. Application ID, minSdk, HTTP-Unterstützung und UI-Sprachen sind weiterhin offen.
+Die Produktentscheidungen LinkPilot und ein Verbindungsprofil pro API-Key sind in ADR-0006 und ADR-0007 Accepted. Die Application ID `xyz.maralex.linkpilot` wurde nach EP1 durch den Auftraggeber bestätigt und in ADR-0008 festgehalten. Die technische Android-Basis wurde in EP2 umgesetzt und ist in [EP2-IMPLEMENTATION-BASELINE.md](EP2-IMPLEMENTATION-BASELINE.md) dokumentiert.
 
-Nach Bestätigung der übrigen Architekturvorschläge und Produktparameter kann EP2 die Android-Projektbasis und das Designsystem aufbauen. Ohne ausdrückliche Freigabe beginnt keine Implementierung.
-
-**EP1-Ergebnis:** Architektur und technische Spezifikation dokumentiert und um die bestätigten Produktentscheidungen ergänzt. Implementierung weiterhin unverändert nicht vorhanden.
+**EP1-Ergebnis:** Architektur und technische Spezifikation wurden erstellt. Die nachfolgende EP2-Implementierung ist separat freigegeben.
