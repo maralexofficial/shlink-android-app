@@ -29,6 +29,6 @@
     <string name="connection_timeout">Request timed out</string>
     <string name="connection_api_error">Shlink API error: HTTP %1$d</string>
     <string name="profile_save_error">Could not save profile. Please check the input.</string>
-    <string name="confirm_delete_profile">Delete this profile locally?</string>
+    <string name="confirm_delete_profile">Delete profile “%1$s” locally?</string>
     <string name="profiles_title">Saved connections</string>
 </resources>

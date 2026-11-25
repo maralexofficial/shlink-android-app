@@ -18,11 +18,13 @@ import javax.net.ssl.SSLException
 import kotlinx.coroutines.CancellationException
 import java.util.concurrent.TimeUnit
 
+private const val SHLINK_API_VERSION = "v3"
+
 private interface ShlinkConnectionApi {
     @GET("rest/health")
     suspend fun health(): Response<ResponseBody>
 
-    @GET("rest/v3/short-urls")
+    @GET("rest/$SHLINK_API_VERSION/short-urls")
     suspend fun verifyApiKey(
         @Query("itemsPerPage") itemsPerPage: Int = 1,
     ): Response<ResponseBody>

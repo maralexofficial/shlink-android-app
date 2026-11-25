@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
@@ -39,6 +40,7 @@ fun LinkPilotApp(viewModel: ConnectionProfilesViewModel) {
     var name by remember { mutableStateOf("") }
     var serverUrl by remember { mutableStateOf("") }
     var apiKey by remember { mutableStateOf("") }
+    var profilePendingDelete by remember { mutableStateOf<ConnectionProfile?>(null) }
 
     LaunchedEffect(state.editingProfileId, state.profiles) {
         val profile = state.profiles.firstOrNull { it.id == state.editingProfileId }
@@ -156,13 +158,32 @@ fun LinkPilotApp(viewModel: ConnectionProfilesViewModel) {
                         result = state.testResults[profile.id],
                         onActivate = { viewModel.setActive(profile.id) },
                         onEdit = { viewModel.editProfile(profile) },
-                        onDelete = { viewModel.deleteProfile(profile.id) },
+                        onDelete = { profilePendingDelete = profile },
                         onTest = { viewModel.testProfile(profile.id) },
                     )
                 }
             }
             item { Spacer(Modifier.height(8.dp)) }
         }
+    }
+
+    profilePendingDelete?.let { profile ->
+        AlertDialog(
+            onDismissRequest = { profilePendingDelete = null },
+            title = { Text(stringResource(R.string.delete_profile)) },
+            text = { Text(stringResource(R.string.confirm_delete_profile, profile.name)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.deleteProfile(profile.id)
+                    profilePendingDelete = null
+                }) { Text(stringResource(R.string.delete_profile)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { profilePendingDelete = null }) {
+                    Text(stringResource(R.string.cancel_edit))
+                }
+            },
+        )
     }
 }
 

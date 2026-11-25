@@ -29,6 +29,6 @@
     <string name="connection_timeout">Zeitüberschreitung</string>
     <string name="connection_api_error">Shlink API-Fehler: HTTP %1$d</string>
     <string name="profile_save_error">Profil konnte nicht gespeichert werden. Bitte Eingaben prüfen.</string>
-    <string name="confirm_delete_profile">Profil wirklich lokal löschen?</string>
+    <string name="confirm_delete_profile">Profil „%1$s“ wirklich lokal löschen?</string>
     <string name="profiles_title">Gespeicherte Verbindungen</string>
 </resources>
