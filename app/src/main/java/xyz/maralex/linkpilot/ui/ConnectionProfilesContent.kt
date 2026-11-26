@@ -92,7 +92,7 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
             LinearProgressIndicator(Modifier.fillMaxWidth())
         }
         if (state.error) item(span = { GridItemSpan(maxLineSpan) }) {
-            Text("Eine Aktion ist fehlgeschlagen. Bitte prüfe deine Eingaben und versuche es erneut.", color = MaterialTheme.colorScheme.error)
+            StatusBanner("Eine Aktion ist fehlgeschlagen. Bitte prüfe deine Eingaben und versuche es erneut.", success = false)
         }
         if (state.profiles.isEmpty() && !state.isLoading) {
             item(span = { GridItemSpan(maxLineSpan) }) {
@@ -152,7 +152,7 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showEditor = false; saveRequested = false; viewModel.cancelEdit() }, enabled = !state.saving) {
+                SecondaryActionButton(onClick = { showEditor = false; saveRequested = false; viewModel.cancelEdit() }, enabled = !state.saving) {
                     Text(stringResource(R.string.cancel_edit))
                 }
             },
@@ -164,8 +164,8 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
             onDismissRequest = { profilePendingDelete = null },
             title = { Text(stringResource(R.string.delete_profile)) },
             text = { Text(stringResource(R.string.confirm_delete_profile, profile.name)) },
-            confirmButton = { TextButton(onClick = { viewModel.deleteProfile(profile.id); profilePendingDelete = null }) { Text(stringResource(R.string.delete_profile)) } },
-            dismissButton = { TextButton(onClick = { profilePendingDelete = null }) { Text(stringResource(R.string.cancel_edit)) } },
+            confirmButton = { DestructiveActionButton(onClick = { viewModel.deleteProfile(profile.id); profilePendingDelete = null }) { Text(stringResource(R.string.delete_profile)) } },
+            dismissButton = { SecondaryActionButton(onClick = { profilePendingDelete = null }) { Text(stringResource(R.string.cancel_edit)) } },
         )
     }
 }
@@ -191,7 +191,7 @@ private fun InstanceProfileCard(
             }
             Text(profile.serverUrl, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             testResult?.let {
-                Text(connectionResultText(it), color = if (it == ConnectionTestResult.Connected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                StatusBanner(connectionResultText(it), success = it == ConnectionTestResult.Connected)
             }
             if (testing) Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
@@ -199,12 +199,12 @@ private fun InstanceProfileCard(
                 Text(stringResource(R.string.connection_testing), style = MaterialTheme.typography.bodySmall)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (!active) TextButton(onClick = onActivate) { Text(stringResource(R.string.set_active_profile)) }
-                TextButton(onClick = onTest, enabled = !testing) { Text(stringResource(R.string.test_connection)) }
+                if (!active) SecondaryActionButton(onClick = onActivate) { Text(stringResource(R.string.set_active_profile)) }
+                SecondaryActionButton(onClick = onTest, enabled = !testing) { Text(stringResource(R.string.test_connection)) }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                TextButton(onClick = onEdit) { Text(stringResource(R.string.edit_profile)) }
-                TextButton(onClick = onDelete) { Text(stringResource(R.string.delete_profile), color = MaterialTheme.colorScheme.error) }
+                SecondaryActionButton(onClick = onEdit) { Text(stringResource(R.string.edit_profile)) }
+                DestructiveActionButton(onClick = onDelete) { Text(stringResource(R.string.delete_profile)) }
             }
         }
     }
