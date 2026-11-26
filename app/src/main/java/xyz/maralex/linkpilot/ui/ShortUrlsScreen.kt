@@ -128,25 +128,55 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
                     }
                 }
                 if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-                state.error?.let {
-                    StatusBanner(
-                        message = when (it) {
-                                "NO_ACTIVE_PROFILE" -> stringResource(R.string.short_urls_no_profile)
-                                "DETAIL_FAILED" -> stringResource(R.string.short_urls_detail_error)
-                                "DELETE_FAILED" -> stringResource(R.string.short_urls_delete_error)
-                                "SAVE_FAILED" -> stringResource(R.string.short_urls_save_error)
-                                "AUTH_FAILED" -> stringResource(R.string.short_urls_auth_error)
-                                "PERMISSION_DENIED" -> stringResource(R.string.short_urls_permission_error)
-                                "RESOURCE_NOT_FOUND" -> stringResource(R.string.short_urls_not_found_error)
-                                "CONFLICT" -> stringResource(R.string.short_urls_conflict_error)
-                                "OPERATION_REJECTED" -> stringResource(R.string.short_urls_rejected_error)
-                                "RATE_LIMITED" -> stringResource(R.string.short_urls_rate_limit_error)
-                                "SERVER_ERROR" -> stringResource(R.string.short_urls_server_error)
-                                "VALIDATION_FAILED" -> stringResource(R.string.short_urls_validation_error)
-                                else -> stringResource(R.string.short_urls_load_error)
-                            },
-                        success = false,
-                    )
+                state.error?.let { error ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Kurzlinks konnten nicht geladen werden", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onErrorContainer)
+                            Text(
+                                when (error) {
+                                    "NO_ACTIVE_PROFILE" -> stringResource(R.string.short_urls_no_profile)
+                                    "DETAIL_FAILED" -> stringResource(R.string.short_urls_detail_error)
+                                    "DELETE_FAILED" -> stringResource(R.string.short_urls_delete_error)
+                                    "SAVE_FAILED" -> stringResource(R.string.short_urls_save_error)
+                                    "AUTH_FAILED" -> stringResource(R.string.short_urls_auth_error)
+                                    "PERMISSION_DENIED" -> stringResource(R.string.short_urls_permission_error)
+                                    "RESOURCE_NOT_FOUND" -> stringResource(R.string.short_urls_not_found_error)
+                                    "CONFLICT" -> stringResource(R.string.short_urls_conflict_error)
+                                    "OPERATION_REJECTED" -> stringResource(R.string.short_urls_rejected_error)
+                                    "RATE_LIMITED" -> stringResource(R.string.short_urls_rate_limit_error)
+                                    "SERVER_ERROR" -> stringResource(R.string.short_urls_server_error)
+                                    "VALIDATION_FAILED" -> stringResource(R.string.short_urls_validation_error)
+                                    else -> stringResource(R.string.short_urls_load_error)
+                                },
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                            )
+                            OutlinedButton(onClick = { viewModel.load(state.page) }) { Text("Erneut versuchen") }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (state.loading && state.items.isEmpty()) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Card(
+                    Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(22.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("Kurzlinks werden geladen", style = MaterialTheme.typography.titleMedium)
+                            Text("LinkPilot fragt deine ausgewählte Shlink-Instanz ab.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
                 }
             }
         }

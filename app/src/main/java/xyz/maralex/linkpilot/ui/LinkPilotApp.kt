@@ -25,9 +25,18 @@ fun LinkPilotApp(
     val connectionState by connectionViewModel.state.collectAsState()
     val isOnline = rememberNetworkAvailability()
     when {
-        connectionState.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
-            CircularProgressIndicator()
-        }
+        connectionState.isLoading -> StartupStatusScreen(
+            title = "LinkPilot wird gestartet",
+            message = "Gespeicherte Shlink-Instanzen werden geladen.",
+            loading = true,
+            onRetry = {},
+        )
+        connectionState.error && connectionState.profiles.isEmpty() -> StartupStatusScreen(
+            title = "Instanzen konnten nicht geladen werden",
+            message = "Der lokale Profilspeicher ist momentan nicht erreichbar. Bitte versuche es erneut.",
+            loading = false,
+            onRetry = connectionViewModel::refresh,
+        )
         connectionState.profiles.isEmpty() || connectionState.firstRunRequired -> FirstRunSetupScreen(
             viewModel = connectionViewModel,
             onComplete = connectionViewModel::completeFirstRun,
@@ -39,6 +48,33 @@ fun LinkPilotApp(
             onRetry = { connectionViewModel.refresh(); shortUrlsViewModel.load() },
             activeProfile = connectionState.profiles.firstOrNull { it.id == connectionState.activeProfileId },
         )
+    }
+}
+
+@Composable
+private fun StartupStatusScreen(
+    title: String,
+    message: String,
+    loading: Boolean,
+    onRetry: () -> Unit,
+) {
+    Box(Modifier.fillMaxSize().padding(28.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(24.dp),
+                horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                if (loading) CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                else Text("!", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.error)
+                Text(title, style = MaterialTheme.typography.titleLarge)
+                Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (!loading) OutlinedButton(onClick = onRetry) { Text("Erneut versuchen") }
+            }
+        }
     }
 }
 

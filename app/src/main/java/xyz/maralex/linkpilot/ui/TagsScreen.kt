@@ -48,7 +48,20 @@ fun TagsScreen(viewModel: ShortUrlsViewModel, onSelectTag: (String) -> Unit) {
                 )
                 if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
                 if (state.error != null) {
-                    StatusBanner("Tags konnten nicht geladen werden. Prüfe Verbindung und API-Berechtigungen.", success = false)
+                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Tags konnten nicht geladen werden", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onErrorContainer)
+                            Text("Prüfe die Verbindung zur Shlink-Instanz und die API-Berechtigungen.", color = MaterialTheme.colorScheme.onErrorContainer)
+                            OutlinedButton(onClick = viewModel::loadMetadata) { Text("Erneut versuchen") }
+                        }
+                    }
+                } else if (state.loading && state.availableTags.isEmpty()) {
+                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                        Row(Modifier.fillMaxWidth().padding(18.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
+                            Column { Text("Tags werden geladen", style = MaterialTheme.typography.titleMedium); Text("Daten werden von Shlink abgerufen.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        }
+                    }
                 }
             }
         }
