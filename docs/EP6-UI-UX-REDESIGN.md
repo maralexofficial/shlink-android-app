@@ -46,6 +46,9 @@ Die bisherigen Screens werden in eine moderne, konsistente und responsive Androi
 - [x] Instanz-Formular aus der Manager-Übersicht herausgelöst.
 - [x] Instanz hinzufügen und bearbeiten in einem fokussierten Dialog.
 - [x] Instanz-Cards mit Aktivstatus, Verbindungstest und Aktionen.
+- [x] Einheitliche, klar erkennbare Secondary- und Destructive-Buttons – auch innerhalb von Cards und Dialogen.
+- [x] Einheitliche Status-Banner für Erfolgs- und Fehlermeldungen; Verbindungstest als visuelle Referenz.
+- [x] Short-URL-, Domain-, Tag- und Dashboard-Aktionen auf sichtbare Button-Komponenten umgestellt.
 - [x] Short-URL-Übersicht mit responsiven Cards, Suche, Filterstatus und Pagination.
 - [x] Domains als eigener responsiver Screen.
 - [x] Tags als eigener responsiver Screen.
