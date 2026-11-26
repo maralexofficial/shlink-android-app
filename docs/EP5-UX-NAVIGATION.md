@@ -1,7 +1,7 @@
 # EP5 – First-Run, HEARO Dark Theme und fachliche Navigation
 
 **Stand:** 2026-11-26  
-**Status:** Korrektur in Umsetzung; CI-Abnahme ausstehend
+**Status:** Navigations-Back-Verhalten implementiert; CI- und Geräteabnahme ausstehend
 
 ## Verbindliche Designrichtung
 
@@ -35,7 +35,7 @@ Domains und Tags erhalten eigene Screens und sind nicht länger lediglich Dropdo
 - [x] Domain- und Tag-Dropdowns aus der Short-URL-Hauptansicht entfernt.
 - [x] Neue Tags direkt beim Erstellen/Bearbeiten einer Short URL erfassbar.
 - [x] Dashboard mit klaren Einstiegen in die drei Hauptbereiche.
-- [ ] Compose-UI-Tests für Dark Theme und Navigation.
+- [x] Unit-Tests für Navigation-Back-Stack (Root, Push/Pop, Duplikate und Profil-Einstieg).\n- [x] Compose-Instrumentierungstest: Android-Back schließt zuerst den Drawer und navigiert anschließend zum vorherigen Screen.\n- [ ] Manuelle Prüfung der System-Zurück-Geste auf echtem Android-Gerät.
 - [ ] Unit-/Lint-/Debug-Build erfolgreich.
 - [ ] Manuelle Prüfung auf echtem Android-Gerät.
 

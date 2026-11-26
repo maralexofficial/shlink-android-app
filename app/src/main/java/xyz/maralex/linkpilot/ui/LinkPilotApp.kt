@@ -1,6 +1,5 @@
 package xyz.maralex.linkpilot.ui
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -35,10 +34,6 @@ fun LinkPilotApp(
     }
 }
 
-private enum class AppDestination {
-    DASHBOARD, SHORT_URLS, DOMAINS, TAGS, INSTANCE_MANAGER, INSTANCE_SETTINGS, SETTINGS,
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MainNavigationShell(
@@ -46,29 +41,18 @@ private fun MainNavigationShell(
     shortUrlsViewModel: ShortUrlsViewModel,
     activeProfile: ConnectionProfile?,
 ) {
-    var backStack by remember(activeProfile?.id) {
-        mutableStateOf(
-            listOf(if (activeProfile == null) AppDestination.INSTANCE_MANAGER else AppDestination.DASHBOARD),
-        )
+    var navigationState by remember(activeProfile?.id) {
+        mutableStateOf(AppNavigationState.root(hasActiveProfile = activeProfile != null))
     }
-    val destination = backStack.last()
+    val destination = navigationState.current
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
-    // Keep an in-app back destination available even if a screen was reached
-    // through a state-restoring or deep-navigation path that did not populate
-    // the local stack. Only the actual root destination is allowed to finish
-    // the Activity through the platform back dispatcher.
-    val hasInAppBackTarget = backStack.size > 1 ||
-        (activeProfile != null && destination != AppDestination.DASHBOARD)
-    BackHandler(enabled = drawerState.isOpen || hasInAppBackTarget) {
-        when {
-            drawerState.isOpen -> scope.launch { drawerState.close() }
-            backStack.size > 1 -> backStack = backStack.dropLast(1)
-            activeProfile != null && destination != AppDestination.DASHBOARD ->
-                backStack = listOf(AppDestination.DASHBOARD)
-        }
-    }
+    LinkPilotBackHandler(
+        drawerState = drawerState,
+        canNavigateBack = navigationState.canGoBack,
+        onNavigateBack = { navigationState = navigationState.pop() },
+    )
     val titles = mapOf(
         AppDestination.DASHBOARD to "Dashboard",
         AppDestination.SHORT_URLS to "Short URLs",
@@ -79,8 +63,8 @@ private fun MainNavigationShell(
         AppDestination.SETTINGS to "Einstellungen",
     )
     fun navigate(target: AppDestination) {
-        if (backStack.lastOrNull() != target) {
-            backStack = backStack + target
+        if (navigationState.current != target) {
+            navigationState = navigationState.navigate(target)
         }
         scope.launch { drawerState.close() }
     }
