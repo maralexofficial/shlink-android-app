@@ -48,3 +48,30 @@ For every CI failure:
 - Update affected phase documentation and acceptance status.
 - Re-run the smallest relevant check, then the complete required validation.
 - Never report success based only on a queued or in-progress run.
+
+
+## 2026-11-26 – Manual DEBUG workflow requests the retired Android SDK package `tools`
+
+**Affected workflow:** Manual DEBUG APK, run #1  
+**Failing step:** Set up Android SDK (`android-actions/setup-android@v3`)
+
+**Observed failure:**
+```text
+sdkmanager tools
+Warning: Failed to find package 'tools'
+Error: ... sdkmanager ... failed with exit code 1
+```
+
+**Root cause:** The setup-android action was invoked without an explicit `packages` input. Its default behavior attempted to install the legacy Android SDK package `tools`, which is no longer available in the configured SDK repository. The failure happened before Gradle, secret validation, keystore restoration, or APK signing; therefore this run says nothing about the correctness of the GitHub signing secrets.
+
+**Incorrect configuration:** Omitting the `packages` input and relying on the action's legacy default.
+
+**Corrective action:** Explicitly set `packages: platform-tools` in the setup-android step. Install the required Android platform and build-tools versions separately with the subsequent `sdkmanager` command.
+
+**Prevention rules:**
+1. Always specify an explicit, currently supported `packages` input when using `android-actions/setup-android@v3`.
+2. Never rely on the retired default package `tools`.
+3. Keep SDK setup, signing-secret validation, keystore restoration, Gradle build, signature verification, and artifact upload as separately observable steps.
+4. Classify this failure as SDK provisioning; do not rotate or modify signing secrets because they were never read.
+
+**Status:** Workflow corrected on `main`; rerun required to validate SDK provisioning and proceed to signing-secret validation.
