@@ -117,3 +117,24 @@ undefined
 | Phase 5 | Wiederholtes Öffnen/Schließen von Preview-Karten | Keine anwachsenden WebView-/Bitmap-Ressourcen | Android Device/Profiler |
 | Phase 5 | Netzwerkwechsel/Offline während API-Request | Timeout/Fehlerzustand bleibt kontrolliert; Retry möglich | MockWebServer/Device |
 | Phase 5 | Profilwechsel während Request/Mutation | Kein Cross-Profile-State oder Credential-Leak | Coroutine/MockWebServer |
+
+
+## Phase 6 – Tests & CI/CD
+
+| Finding / Bereich | Testfall | Erwartetes Ergebnis | Testebene |
+| --- | --- | --- | --- |
+| TEST-001 | Standard-CI Push | JVM-Tests, Lint und Debug-Build laufen erfolgreich | GitHub Actions |
+| TEST-001 | Android Instrumentation Job | app- und core:data-Instrumentationstests laufen auf festgelegtem Emulator | GitHub Actions/Emulator |
+| TEST-001 | Instrumentation-Test absichtlich fehlschlagen lassen | CI markiert den Job als fehlgeschlagen | Pipeline verification |
+| TEST-002 | ConnectionProfilesViewModel parallele Save-/Refresh-/Delete-Aufrufe | Keine doppelte Mutation und keine stale UI-State-Veröffentlichung | Coroutine Unit |
+| TEST-002 | Shlink Response Mapping und Paging Edge Cases | Fehlende/ungültige Felder und Paging-Ränder werden kontrolliert behandelt | MockWebServer |
+| TEST-002 | URL-Preview Timeout/Cancellation/Cache-Pruning | WebView wird zerstört, Semaphore freigegeben und Cache begrenzt | Instrumentation/Unit |
+| TEST-002 | Kritische Compose-Dialoge und Formulare | Validierung, Abbruch, Bestätigung, Fehler und Success-State korrekt | Compose Instrumentation |
+| TEST-003 | Release assemble/package task | Release-Artefakt wird ohne Veröffentlichung gebaut | GitHub Actions |
+| TEST-003 | Release-Artefakt prüfen | Package-ID und erwartete Signatur/Artefaktart stimmen | Pipeline |
+| TEST-004 | Manueller DEBUG-Workflow mit Secrets | Signierter DEBUG-APK-Build ist erfolgreich | workflow_dispatch |
+| TEST-004 | DEBUG-APK auf Testgerät installieren | Paket lässt sich installieren und starten | Android Device |
+| TEST-004 | Signing-Fehlerfall / fehlendes Secret | Workflow bricht früh mit verständlicher Fehlermeldung ab; keine Secret-Werte im Log | Pipeline verification |
+| TEST-005 | Coverage-Bericht erzeugen | Modulbezogener Bericht wird als CI-Artefakt bereitgestellt | Gradle/GitHub Actions |
+| Phase 6 | Gradle Wrapper / JDK / Android SDK | Versionen und Wrapper-Prüfsumme sind festgelegt | Static |
+| Phase 6 | Workflow-Berechtigungen und Keystore-Cleanup | Minimale Berechtigungen, temporäre Schlüsseldatei wird immer entfernt | Static/Actions |

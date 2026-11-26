@@ -120,3 +120,16 @@ Umsetzung erst nach separater Freigabe. UI-001 bis UI-004 bleiben bis zur Umsetz
 | 6 | STAB-006 | URL-Preview-Renderer/Cache testbar machen und Lifecycle regressionssichern | Timeout, Cancellation, Semaphore und Cache-Limit getestet |
 
 Die Umsetzung benötigt eine separate Freigabe. STAB-003 und STAB-005 sind Performance-Aspekte bereits dokumentierter Findings und sollen in deren Umsetzung integriert werden, nicht als doppelte unabhängige Fehlerbehebungen laufen. Laufzeit-/Speicherwerte sind nach Umsetzung auf einem realen Android-Zielgerät zu messen.
+
+
+## Behebungsplan Phase 6 – Tests & CI/CD
+
+| Reihenfolge | Findings | Maßnahme | Abnahmekriterium |
+| --- | --- | --- | --- |
+| 1 | TEST-001 | Separaten Android-Emulator-/Instrumentation-Job ergänzen | Keystore-, DataStore- und Compose-Instrumentation laufen in CI erfolgreich |
+| 2 | TEST-002 | Kritische Lücken aus Phase 1/3/5 sowie UI-Dialoge systematisch testen | Priorisierte Testmatrix ist automatisiert abgedeckt |
+| 3 | TEST-003 | Release-Build-Validierung ohne Veröffentlichung ergänzen | Release-Artefakt, Package-ID und Signaturprüfung erfolgreich |
+| 4 | TEST-004 | Manuellen DEBUG-Signing-Pfad kontrolliert ausführen und Installation abnehmen | Signierter DEBUG-APK-Workflow und Geräteinstallation dokumentiert |
+| 5 | TEST-005 | Coverage-Berichte als Baseline einführen | Modulbezogener Coverage-Bericht als CI-Artefakt verfügbar |
+
+Abhängigkeiten: TEST-001 und TEST-002 vor dem finalen Release-Readiness-Gate; TEST-003 vor einer Release-Freigabe. TEST-004 benötigt konfigurierte Repository-Secrets und eine manuelle Ausführung. TEST-005 ist zunächst messend, ohne sofortige harte Mindestschwelle. Umsetzung erst nach separater Freigabe.

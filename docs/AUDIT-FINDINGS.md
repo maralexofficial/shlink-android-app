@@ -285,3 +285,56 @@
 - **Risiko:** Regressionen können zu hängenbleibenden WebViews, unnötiger Renderlast oder wachsendem Cache führen, ohne durch bestehende Tests erkannt zu werden.
 - **Behebungsplan:** Preview-Renderer und Cache-Zugriff testbar kapseln; Tests für Semaphore-Limit, Timeout, Cancellation/Dispose, Cache-Hit/TTL und Größenbegrenzung ergänzen. UI-/WebView-spezifische Tests auf Android-Gerät separat halten.
 - **Verifikation:** Unit-/Instrumentationsfälle für alle genannten Pfade; wiederholtes Öffnen/Schließen von Preview-Karten auf Gerät und Kontrolle, dass WebViews freigegeben und Cache-Gesamtgröße begrenzt bleiben.
+
+
+## Tests & CI/CD (Phase 6)
+
+### TEST-001 – Instrumentation-Tests laufen nicht im Standard-CI
+
+- **Status:** Offen – Audit-Finding, Umsetzung nicht freigegeben
+- **Priorität:** Hoch
+- **Dateien:** .github/workflows/ci.yml; app/src/androidTest/**; core/data/src/androidTest/**
+- **Befund:** Der Standardworkflow führt ./gradlew --no-daemon test lint assembleDebug aus. Der Gradle-Task test deckt JVM-Tests ab; Android-Instrumentation-Tests benötigen einen separaten connected...AndroidTest-Task und Emulator/Gerät. Ein Emulator-/Gerätejob ist im Workflow nicht definiert.
+- **Risiko:** AndroidKeyStore-, DataStore- und Compose-Instrumentation-Tests können regressieren, ohne dass Push-CI dies erkennt.
+- **Behebungsplan:** Einen dedizierten Emulator-Job oder eine passende separate Gerätepipeline ergänzen; Android-API-Level und Systemimage festlegen; Instrumentation-Tests getrennt vom schnellen JVM-CI ausführen und Ergebnisse/Artefakte sichtbar machen. Falls Emulator-Tests einzelne reale Gerätebedingungen nicht abdecken, manuelle Geräteabnahme beibehalten.
+- **Verifikation:** CI zeigt erfolgreichen Instrumentation-Job; Testreports enthalten alle app/core:data androidTest-Klassen; ein absichtlich fehlschlagender Test lässt den Job rot werden.
+
+### TEST-002 – Kritische Logik- und UI-Pfade sind nicht ausreichend getestet
+
+- **Status:** Offen – Testlücke
+- **Priorität:** Mittel
+- **Dateien:** app/src/test/**; app/src/androidTest/**; core/domain/src/test/**; core/data/src/test/**
+- **Befund:** Acht JVM-Testdateien und vier Instrumentation-Testdateien sind vorhanden. Die vorhandenen Tests decken unter anderem ShortUrlsViewModel-Grundverhalten, Repository-HTTP-Fälle, Domain-Use-Cases, Navigation und Credential-Vault ab. Lücken bestehen insbesondere bei ConnectionProfilesViewModel-Concurrency, URL-Preview/WebView-Lifecycle, umfassenden Compose-Dialog-/Formularabläufen und den in Phase 1/3/5 dokumentierten Race-, Pagination- und Response-Mapping-Szenarien.
+- **Risiko:** Regressionen in kritischen Nutzerabläufen und asynchroner Zustandsverwaltung bleiben unentdeckt.
+- **Behebungsplan:** Testfälle aus AUDIT-TEST-MATRIX priorisieren; ViewModel-Races mit kotlinx-coroutines-test abdecken; MockWebServer-Szenarien für Pagination, malformed/partial payloads und parallele Profilrequests ergänzen; Compose-Instrumentation für Dialoge, Formulare und Fehlerzustände ergänzen. Testbarkeit des Preview-Renderers/Cache durch gezielte Abstraktion herstellen.
+- **Verifikation:** Jede priorisierte Lücke erhält einen reproduzierbaren Test; Testfälle laufen lokal und in CI; keine geräteabhängigen Tests fälschlich als JVM-Tests deklarieren.
+
+### TEST-003 – Standard-CI prüft keine Release-Variante und keine Release-Artefaktkette
+
+- **Status:** Offen – Audit-Finding, Release-Readiness
+- **Priorität:** Mittel
+- **Dateien:** .github/workflows/ci.yml; app/build.gradle.kts; build configuration
+- **Befund:** Der Standardworkflow führt assembleDebug aus. Es gibt keinen Release-Build-/Signatur-/Bundle-/Installationsschritt im Standard-CI. Der aktuelle Build ist daher ein Debug-Build-Nachweis, kein Release-Readiness-Nachweis.
+- **Risiko:** Fehler in Release-spezifischer Konfiguration, Shrinking/Packaging oder Signierung können erst spät im Veröffentlichungsprozess auffallen.
+- **Behebungsplan:** Release-Ziel und Signierungsstrategie festlegen; zunächst einen sicheren Release-Konfigurations-Build ohne Veröffentlichung ergänzen; erforderliche Secrets nur in geschützten Workflows bereitstellen; APK/AAB-Signatur und Package-ID prüfen. Veröffentlichung bleibt ein separater, explizit freigegebener Prozess.
+- **Verifikation:** Release-Build erzeugt erwartetes Artefakt; Signatur und Application ID werden geprüft; keine Secrets werden geloggt; keine Veröffentlichung durch reguläre Push-CI.
+
+### TEST-004 – Manueller DEBUG-Signing-Workflow ist nicht durch Standard-CI nachgewiesen
+
+- **Status:** Offen – Verifikationspunkt
+- **Priorität:** Niedrig
+- **Dateien:** .github/workflows/debug-build.yml; docs/DEBUG-BUILD.md
+- **Befund:** Der Workflow benötigt LINKPILOT_KEYSTORE_BASE64, LINKPILOT_KEYSTORE_PASSWORD, LINKPILOT_KEY_ALIAS und LINKPILOT_KEY_PASSWORD, baut ein signiertes DEBUG-APK, prüft Signatur und Application ID und lädt das Artefakt hoch. Standard-CI führt diesen manuellen Workflow nicht aus.
+- **Risiko:** Fehlerhafte/missing Repository-Secrets oder Signing-Konfiguration werden erst beim manuellen Start entdeckt. Der erfolgreiche Standard-CI-Lauf bestätigt diesen Pfad nicht.
+- **Behebungsplan:** Einmaligen kontrollierten manuellen Workflow-Test mit korrekt konfigurierten Secrets dokumentieren; Artefaktinstallation und Signatur auf Zielgerät prüfen; keine Secrets oder Keystore-Inhalte in Logs/Artefakten veröffentlichen.
+- **Verifikation:** Workflow-Run erfolgreich; APK-Signatur und Package-ID verifiziert; Artifact heruntergeladen und auf Testgerät installiert; temporärer Keystore wurde entfernt.
+
+### TEST-005 – Code-Coverage wird nicht erfasst
+
+- **Status:** Offen – Verbesserungsvorschlag
+- **Priorität:** Niedrig
+- **Dateien:** Gradle-Konfiguration; .github/workflows/ci.yml
+- **Befund:** Im geprüften Gradle-/Workflow-Setup ist keine Coverage-Erfassung oder Coverage-Schwelle konfiguriert.
+- **Risiko:** Lücken in kritischen Pfaden sind schwerer über Zeit sichtbar; reine Testanzahl sagt wenig über tatsächlich ausgeführte Logik aus.
+- **Behebungsplan:** Coverage-Tooling und Modulaggregation evaluieren; zunächst Berichte als CI-Artefakte bereitstellen; eine Schwelle erst nach Baseline und risikobasierter Abstimmung festlegen, nicht pauschal erzwingen.
+- **Verifikation:** Coverage-Bericht wird reproduzierbar erzeugt und in CI veröffentlicht; Schwellenwerte – falls später beschlossen – sind dokumentiert und auf relevante Module begrenzt.

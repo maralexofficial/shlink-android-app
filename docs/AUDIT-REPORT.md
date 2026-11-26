@@ -3,7 +3,7 @@
 **Audit-Basis:** `main`  
 **Baseline-Commit:** `79c61e8654866f781993b30ab807aced6b2fc298`  
 **Stand:** 2026-11-26  
-**Status:** Phase 0 und Phase 1 abgeschlossen; Phase 2 implementiert mit Geräteverifikation ausstehend; Phase 3 bis Phase 5 dokumentiert, Umsetzung ausstehend  
+**Status:** Phase 0 und Phase 1 abgeschlossen; Phase 2 implementiert mit Geräteverifikation ausstehend; Phase 3 bis Phase 6 dokumentiert, Umsetzung ausstehend  
 **Änderungsregel:** Auditphasen sind zunächst read-only. Produktivcode wird erst nach separater Freigabe geändert.
 
 ## Ziel und Vorgehen
@@ -174,3 +174,40 @@ Vollständige Befunde, Risiken, Behebungspläne und Akzeptanzkriterien stehen in
 - Es wurde keine Laufzeit- oder Speicherprofilierung auf einem Gerät durchgeführt. Aussagen zu Performance sind daher aus dem Codepfad abgeleitete Risiken, keine gemessenen Latenz- oder Speicherwerte.
 - WebView-Rendering, Cacheverhalten und Lifecycle müssen auf dem Zielgerät mit Netzwerkwechsel, Navigation und Abbruch geprüft werden.
 - STAB-003 und STAB-005 verweisen auf bereits erfasste API-/Architekturprobleme; diese werden nicht als unabhängige zusätzliche Root Causes gezählt.
+
+
+## Phase 6 – Tests & CI/CD (Audit dokumentiert)
+
+**Status:** Findings TEST-001 bis TEST-005 dokumentiert; keine Workflow-, Build- oder Testcodeänderungen. Umsetzung benötigt eine separate Freigabe.
+
+### Aktueller Prüfstand
+
+- CI-Workflow .github/workflows/ci.yml läuft bei Push auf main und manuell. Er führt ./gradlew --no-daemon test lint assembleDebug auf Ubuntu mit JDK 21 und Android SDK 36 aus.
+- Der letzte Lauf für den geprüften Stand 39e5c326c9b9bf5dc2e13910c5b6534a4759a747 ist Run #212 – success. Der Job und alle aufgeführten Schritte wurden erfolgreich abgeschlossen.
+- Manueller Workflow .github/workflows/debug-build.yml baut und signiert ein DEBUG-APK nach Validierung der vier Signing-Secrets, prüft APK-Signatur und Application ID und lädt das APK als Artifact für 14 Tage hoch.
+- Im Repository liegen derzeit acht JVM-Testdateien und vier Instrumentation-Testdateien.
+- Instrumentation-Tests sind vorhanden, werden durch den normalen CI-Workflow aber nicht ausgeführt; es gibt dort keinen Emulator-/Gerätejob.
+- Das Projekt hat vier Gradle-Module: app, core:domain, core:data und core:designsystem.
+
+### Findings TEST-001 bis TEST-005
+
+- **TEST-001 (Hoch):** Kritische Android-Instrumentationstests für Keystore, DataStore und Compose werden im Standard-CI nicht ausgeführt.
+- **TEST-002 (Mittel):** Testabdeckung ist ungleich verteilt; für ConnectionProfilesViewModel, URL-Preview/WebView, viele Compose-Dialoge sowie die in Phasen 1, 3 und 5 identifizierten Race-/Paging-/Mapping-Fälle fehlen gezielte Tests.
+- **TEST-003 (Mittel):** CI validiert test, lint und assembleDebug, aber keine Release-Variante, kein signiertes Release-Artefakt und keine explizite Artefakt-/Installationsprüfung im Standardworkflow.
+- **TEST-004 (Niedrig):** Der manuelle DEBUG-Build ist als eigener Workflow sinnvoll getrennt; seine Ausführung und Secret-Konfiguration sind jedoch nicht durch den normalen Push-CI-Lauf nachgewiesen. Ein erfolgreicher CI-Run bestätigt nicht die Funktion des manuellen Signing-Pfads.
+- **TEST-005 (Niedrig):** Keine automatisierte Code-Coverage-Erfassung oder verbindliche Coverage-Schwelle ist im geprüften Build-/Workflow-Setup konfiguriert. Dadurch bleibt die Entwicklung der Testabdeckung nur begrenzt messbar.
+
+Vollständige Befunde, Risiken, Behebungspläne und Akzeptanzkriterien stehen in AUDIT-FINDINGS.md. Reihenfolge und Abhängigkeiten stehen in AUDIT-ROADMAP.md; die Testfälle in AUDIT-TEST-MATRIX.md.
+
+### Positive Kontrollen
+
+- JDK-/SDK-Versionen sind im CI explizit festgelegt; Gradle Wrapper enthält eine Distribution-SHA-256-Prüfsumme.
+- Gradle Actions Setup wird verwendet; CI ist auf main begrenzt und nutzt Concurrency-Cancellation.
+- Workflows besitzen minimale contents: read-Berechtigung.
+- Der DEBUG-Signing-Workflow validiert alle vier benötigten Secrets, prüft das APK und entfernt den temporären Keystore mit if: always().
+- Der aktuelle Standard-CI-Lauf #212 ist erfolgreich; frühere abgebrochene Runs sind nicht als fehlgeschlagene Builds zu interpretieren.
+
+### Abgrenzung
+
+- Der erfolgreiche Run #212 belegt ausschließlich die tatsächlich ausgeführten Schritte des Standard-CI-Workflows. Er belegt keine Instrumentation-/Emulator-/Geräteausführung und keinen manuellen signierten DEBUG-Build.
+- Keine lokale Gradle-Ausführung oder Gerätemessung wurde im Rahmen dieses read-only Audits gestartet.
