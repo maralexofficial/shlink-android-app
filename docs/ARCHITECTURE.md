@@ -178,7 +178,17 @@ Beim Löschen eines Profils werden nur lokale Profildaten und das zugehörige Se
 - Löschen erfordert eine UI-Bestätigung.
 - ViewModel-Requests und Mutationen sind an die aktive Profil-ID gebunden.
 
-## 13. Bewusst nicht Teil der Architektur-Basis
+## 13. Zielseiten-Vorschauen
+
+- Short-URL-Cards können eine echte Miniaturansicht der Zielseite anzeigen. Die Vorschau wird lokal mit einer kleinen Android-WebView gerendert; sie ist kein Open-Graph-Bild.
+- Vorschauen werden erst angefordert, wenn die jeweilige Card in der Lazy-Liste komponiert wird. Das Laden der Shlink-Short-URL-Daten wartet nicht auf die Vorschau.
+- Die Renderwarteschlange ist global auf einen parallelen WebView-Render begrenzt. Jeder Render hat ein Zeitlimit; Fehler oder nicht unterstützte URLs führen zu einem neutralen Fallback und beeinflussen weder Short-URL-State noch Navigation.
+- JavaScript, DOM Storage, Datei-/Content-Zugriff und Mixed Content sind deaktiviert. Nur HTTP(S)-Zieladressen werden geladen.
+- Fertige Vorschaubilder werden unter dem App-Cache-Verzeichnis lokal anhand eines SHA-256-URL-Schlüssels gespeichert. Cache-Gültigkeit: sieben Tage; maximale Cachegröße: 40 MiB, ältere Einträge werden zuerst entfernt.
+- Ein Tipp auf die Miniaturansicht öffnet die Zieladresse über den System-URI-Handler. Das Bild selbst ist keine interaktive WebView.
+- Die Vorschau ist ein best-effort Feature: Seiten, die JavaScript für ihre Darstellung benötigen, können unvollständig oder gar nicht erscheinen. Der eigentliche Link bleibt unabhängig davon verwendbar.
+
+## 14. Bewusst nicht Teil der Architektur-Basis
 
 - Kein eigener Backenddienst, Account-/OAuth-System oder automatische API-Key-Erstellung.
 - Keine automatische Synchronisation zwischen Geräten.
@@ -186,7 +196,7 @@ Beim Löschen eines Profils werden nur lokale Profildaten und das zugehörige Se
 - Keine automatische Domain-Verwaltung entgegen den Shlink-API-Fähigkeiten.
 - Kein unabhängiger Tag-Speicher außerhalb der Short-URL-Zuordnung.
 
-## 14. Referenzen
+## 15. Referenzen
 
 - [Shlink REST API](https://shlink.io/documentation/api-docs/)
 - [Shlink API Authentication](https://shlink.io/documentation/api-docs/authentication/)
