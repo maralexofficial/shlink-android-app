@@ -4,7 +4,6 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -22,7 +21,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.CircularProgressIndicator
 import kotlinx.coroutines.Dispatchers
@@ -394,7 +392,7 @@ private object UrlPreviewCache {
             withContext(Dispatchers.IO) {
                 file.parentFile?.mkdirs()
                 runCatching {
-                    file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.WEBP_LOSSY, 76, it) }
+                    file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.WEBP, 76, it) }
                     pruneCache(file.parentFile)
                 }
             }
