@@ -11,7 +11,7 @@
 - Sämtliche Arbeiten erfolgen direkt auf `main`.
 - Keine Feature-, Fix- oder sonstigen Arbeitsbranches.
 - Keine Pull Requests.
-- Jeder Commit basiert auf dem zuvor gelesenen aktuellen `main)-Head und wird mit Expected-SHA-Prüfung veröffentlicht.
+- Jeder Commit basiert auf dem zuvor gelesenen aktuellen `main`-Head und wird mit Expected-SHA-Prüfung veröffentlicht.
 
 ## Ziele
 
@@ -37,14 +37,14 @@
 
 - [x] EP7-Umfang und Abnahmekriterien dokumentiert.
 - [x] Dialog-Farbpalette im Design System auf LinkPilot-Navy ausgerichtet.
-- [ ] Gemeinsame Dialog-/Form-Komponenten und IME-sicheres Scrollverhalten.
-- [ ] Short-URL-Erstellungsassistent (3 Schritte).
-- [ ] Verbindungstest für noch nicht gespeicherte Instanzdaten.
-- [ ] Speichern neuer Instanzen ausschließlich nach erfolgreichem Test.
-- [ ] Erneuter Test bei geänderter URL oder geändertem API-Key.
-- [ ] First-Run-Setup auf Test-vor-Speichern umstellen.
-- [ ] Zentraler Network-Monitor mit `ACCESS_NETWORK_STATE`.
-- [ ] Einheitlicher Offline-Zustand mit Retry und Reload.
+- [x] Scrollbare Dialoginhalte mit begrenzter Höhe; weitere Dialogvereinheitlichung bleibt offen.
+- [x] Short-URL-Erstellungsassistent (3 Schritte).
+- [x] Verbindungstest für noch nicht gespeicherte Instanzdaten.
+- [x] Speichern neuer Instanzen ausschließlich nach erfolgreichem Test.
+- [x] Erneuter Test bei geänderter URL oder geändertem API-Key.
+- [x] First-Run-Setup auf Test-vor-Speichern umstellen.
+- [x] Zentraler Network-Monitor mit `ACCESS_NETWORK_STATE`.
+- [x] Globaler Offline-Banner mit Retry/Reload für Profil- und Short-URL-Daten.
 - [ ] Fehlerklassifizierung und verständliche deutsche Meldungen.
 - [ ] Unit-Tests für Validierung, Test-vor-Speichern und Offline-Zustände.
 - [ ] Architektur- und Projekt-Dokumentation aktualisieren.

@@ -15,6 +15,7 @@ import xyz.maralex.linkpilot.domain.connection.SaveConnectionProfileUseCase
 import xyz.maralex.linkpilot.domain.connection.SetActiveConnectionProfileUseCase
 import xyz.maralex.linkpilot.domain.connection.TestConnectionUseCase
 import xyz.maralex.linkpilot.domain.connection.TestConnectionCandidateUseCase
+import xyz.maralex.linkpilot.domain.connection.TestConnectionCandidateUseCase
 
 data class ConnectionProfilesUiState(
     val profiles: List<ConnectionProfile> = emptyList(),
@@ -24,6 +25,8 @@ data class ConnectionProfilesUiState(
     val saving: Boolean = false,
     val testingProfileId: String? = null,
     val testResults: Map<String, ConnectionTestResult> = emptyMap(),
+    val draftTestResult: ConnectionTestResult? = null,
+    val saveCompleted: Boolean = false,
     val draftTestResult: ConnectionTestResult? = null,
     val saveCompleted: Boolean = false,
     val editingProfileId: String? = null,
@@ -36,6 +39,7 @@ class ConnectionProfilesViewModel(
     private val deleteProfileUseCase: DeleteConnectionProfileUseCase,
     private val setActiveProfileUseCase: SetActiveConnectionProfileUseCase,
     private val testConnectionUseCase: TestConnectionUseCase,
+    private val testConnectionCandidateUseCase: TestConnectionCandidateUseCase,
     private val testConnectionCandidateUseCase: TestConnectionCandidateUseCase,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(ConnectionProfilesUiState())
@@ -72,9 +76,7 @@ class ConnectionProfilesViewModel(
         if (mutableState.value.saving) return
         val editingId = mutableState.value.editingProfileId
         viewModelScope.launch {
-            mutableState.value = mutableState.value.copy(
-                saving = true, error = false, draftTestResult = null, saveCompleted = false,
-            )
+            mutableState.value = mutableState.value.copy(saving = true, error = false, draftTestResult = null, saveCompleted = false)
             try {
                 val result = testConnectionCandidateUseCase(name, serverUrl, apiKey, editingId)
                 mutableState.value = mutableState.value.copy(draftTestResult = result)
@@ -84,9 +86,7 @@ class ConnectionProfilesViewModel(
                 }
                 val saved = saveProfileUseCase(name, serverUrl, apiKey, editingId)
                 mutableState.value = mutableState.value.copy(
-                    saving = false,
-                    editingProfileId = null,
-                    saveCompleted = true,
+                    saving = false, editingProfileId = null, saveCompleted = true,
                     testResults = mutableState.value.testResults + (saved.id to ConnectionTestResult.Connected),
                 )
                 refresh()

@@ -12,6 +12,11 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import androidx.compose.ui.platform.LocalContext
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
@@ -23,6 +28,7 @@ fun LinkPilotApp(
     shortUrlsViewModel: ShortUrlsViewModel,
 ) {
     val connectionState by connectionViewModel.state.collectAsState()
+    val isOnline = rememberNetworkAvailability()
     val isOnline = rememberNetworkAvailability()
     when {
         connectionState.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
@@ -281,4 +287,38 @@ private fun InstanceSettingsScreen(profile: ConnectionProfile?, onManageInstance
         }
         OutlinedButton(onClick = onManageInstances) { Text("Profile im Instanz-Manager bearbeiten") }
     }
+}
+
+@Composable
+private fun OfflineStatusBanner(onRetry: () -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Keine Internetverbindung", style = MaterialTheme.typography.titleSmall)
+                Text("API-Daten können derzeit nicht aktualisiert werden.", style = MaterialTheme.typography.bodySmall)
+            }
+            TextButton(onClick = onRetry) { Text("Erneut versuchen") }
+        }
+    }
+}
+
+@Composable
+private fun rememberNetworkAvailability(): Boolean {
+    val context = LocalContext.current
+    val manager = remember(context) { context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager }
+    fun isValidated(): Boolean = manager.activeNetwork?.let { network ->
+        manager.getNetworkCapabilities(network)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
+    } ?: false
+    var online by remember(manager) { mutableStateOf(isValidated()) }
+    DisposableEffect(manager) {
+        val callback = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) { online = isValidated() }
+            override fun onLost(network: Network) { online = isValidated() }
+            override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) { online = isValidated() }
+        }
+        manager.registerDefaultNetworkCallback(callback)
+        online = isValidated()
+        onDispose { manager.unregisterNetworkCallback(callback) }
+    }
+    return online
 }

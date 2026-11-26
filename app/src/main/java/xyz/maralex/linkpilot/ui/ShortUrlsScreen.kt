@@ -474,78 +474,92 @@ private object UrlPreviewCache {
 
 @Composable
 private fun ShortUrlEditorDialog(
-    title: String,
-    domains: List<String>,
-    tags: List<String>,
-    saving: Boolean,
-    initial: ShortUrl? = null,
-    onDismiss: () -> Unit,
-    onSave: (ShortUrlDraft) -> Unit,
+    title: String, domains: List<String>, tags: List<String>, saving: Boolean,
+    initial: ShortUrl? = null, onDismiss: () -> Unit, onSave: (ShortUrlDraft) -> Unit,
 ) {
+    var step by remember(initial) { mutableIntStateOf(0) }
     var longUrl by remember(initial) { mutableStateOf(initial?.longUrl.orEmpty()) }
     var customSlug by remember(initial) { mutableStateOf("") }
     var selectedDomain by remember(initial) { mutableStateOf(initial?.domain.orEmpty()) }
     var itemTitle by remember(initial) { mutableStateOf(initial?.title.orEmpty()) }
     var selectedTags by remember(initial) { mutableStateOf(initial?.tags.orEmpty()) }
     var newTag by remember(initial) { mutableStateOf("") }
+    val creating = initial == null
+    val validUrl = runCatching { Uri.parse(longUrl.trim()).let { it.scheme in setOf("http", "https") && !it.host.isNullOrBlank() } }.getOrDefault(false)
     AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
+        onDismissRequest = { if (!saving) onDismiss() },
+        title = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(title)
+                if (creating) {
+                    Text(listOf("1/3 · Zieladresse", "2/3 · Zuordnung", "3/3 · Prüfen & erstellen")[step], style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    LinearProgressIndicator(progress = (step + 1) / 3f, modifier = Modifier.fillMaxWidth())
+                }
+            }
+        },
         text = {
-            Column(Modifier.fillMaxWidth().heightIn(max = 460.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(longUrl, { longUrl = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.short_urls_long_url)) }, singleLine = true)
-                if (initial == null) {
-                    OutlinedTextField(customSlug, { customSlug = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.short_urls_custom_slug)) }, singleLine = true)
-                    if (domains.isNotEmpty()) {
-                        var expanded by remember { mutableStateOf(false) }
-                        Box {
-                            OutlinedButton(onClick = { expanded = true }) {
-                                Text(selectedDomain.ifBlank { stringResource(R.string.short_urls_default_domain) })
-                            }
-                            DropdownMenu(expanded, { expanded = false }) {
-                                domains.forEach { domain ->
-                                    DropdownMenuItem(text = { Text(domain) }, onClick = { selectedDomain = domain; expanded = false })
+            Column(Modifier.fillMaxWidth().heightIn(max = 480.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                when (step) {
+                    0 -> {
+                        Text("Wohin soll dein Kurzlink weiterleiten?", style = MaterialTheme.typography.titleMedium)
+                        OutlinedTextField(longUrl, { longUrl = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.short_urls_long_url)) }, placeholder = { Text("https://example.com/meine-seite") }, singleLine = true, isError = longUrl.isNotBlank() && !validUrl)
+                        if (longUrl.isNotBlank() && !validUrl) Text("Bitte eine gültige HTTP- oder HTTPS-Adresse eingeben.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                        if (creating) OutlinedTextField(customSlug, { customSlug = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.short_urls_custom_slug)) }, singleLine = true)
+                    }
+                    1 -> {
+                        Text("Domain und Tags zuordnen", style = MaterialTheme.typography.titleMedium)
+                        if (creating && domains.isNotEmpty()) {
+                            domains.forEach { domain ->
+                                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                    RadioButton(selected = selectedDomain == domain, onClick = { selectedDomain = domain })
+                                    Text(domain)
                                 }
+                            }
+                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                RadioButton(selected = selectedDomain.isBlank(), onClick = { selectedDomain = "" })
+                                Text(stringResource(R.string.short_urls_default_domain))
+                            }
+                        }
+                        OutlinedTextField(itemTitle, { itemTitle = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.short_urls_title_field)) }, singleLine = true)
+                        OutlinedTextField(newTag, { newTag = it }, Modifier.fillMaxWidth(), label = { Text("Neuen Tag hinzufügen") }, singleLine = true)
+                        SecondaryActionButton(onClick = {
+                            val value = newTag.trim()
+                            if (value.isNotEmpty() && selectedTags.none { it.equals(value, true) }) selectedTags = selectedTags + value
+                            newTag = ""
+                        }, enabled = newTag.isNotBlank()) { Text("Tag übernehmen") }
+                        tags.forEach { tag ->
+                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                Checkbox(checked = tag in selectedTags, onCheckedChange = { checked -> selectedTags = if (checked) selectedTags + tag else selectedTags - tag })
+                                Text(tag)
                             }
                         }
                     }
-                }
-                OutlinedTextField(itemTitle, { itemTitle = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.short_urls_title_field)) }, singleLine = true)
-                Text(stringResource(R.string.short_urls_tags, selectedTags.joinToString().ifBlank { "—" }))
-                OutlinedTextField(newTag, { newTag = it }, Modifier.fillMaxWidth(), label = { Text("Neuen Tag hinzufügen") }, singleLine = true)
-                SecondaryActionButton(
-                    onClick = {
-                        val value = newTag.trim()
-                        if (value.isNotEmpty() && selectedTags.none { it.equals(value, ignoreCase = true) }) selectedTags = selectedTags + value
-                        newTag = ""
-                    },
-                    enabled = newTag.isNotBlank(),
-                ) { Text("Tag übernehmen") }
-                tags.forEach { tag ->
-                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        Checkbox(checked = tag in selectedTags, onCheckedChange = {
-                            selectedTags = if (it) selectedTags + tag else selectedTags - tag
-                        })
-                        Text(tag)
+                    else -> {
+                        Text("Bitte prüfe deine Angaben.", style = MaterialTheme.typography.titleMedium)
+                        Text("Zieladresse", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(longUrl)
+                        if (creating) {
+                            Text("Kurzcode", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(customSlug.ifBlank { "Wird von Shlink erzeugt" })
+                            Text("Domain", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(selectedDomain.ifBlank { "Standard-Domain" })
+                        }
+                        Text("Titel: " + itemTitle.ifBlank { "Kein Titel" })
+                        Text("Tags: " + selectedTags.joinToString().ifBlank { "Keine Tags" })
                     }
                 }
             }
         },
         confirmButton = {
-            Button(
-                onClick = {
-                    if (longUrl.isNotBlank()) onSave(
-                        ShortUrlDraft(
-                            longUrl = longUrl.trim(),
-                            customSlug = customSlug.takeIf { initial == null && it.isNotBlank() },
-                            domain = selectedDomain.takeIf { initial == null && it.isNotBlank() },
-                            title = itemTitle.takeIf { it.isNotBlank() },
-                            tags = selectedTags,
-                        ),
-                    )
-                },
-                enabled = !saving && longUrl.isNotBlank(),
-            ) { Text(if (saving) "Speichert …" else "Short URL speichern") }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (creating && step > 0) SecondaryActionButton(onClick = { step-- }, enabled = !saving) { Text("Zurück") }
+                Button(onClick = {
+                    if (creating && step < 2) step++
+                    else onSave(ShortUrlDraft(longUrl.trim(), customSlug.takeIf { creating && it.isNotBlank() }, selectedDomain.takeIf { creating && it.isNotBlank() }, itemTitle.takeIf { it.isNotBlank() }, selectedTags))
+                }, enabled = !saving && validUrl) {
+                    Text(if (saving) "Speichert …" else if (creating && step < 2) "Weiter" else if (creating) "Short URL erstellen" else "Änderungen speichern")
+                }
+            }
         },
         dismissButton = { SecondaryActionButton(onClick = onDismiss, enabled = !saving) { Text(stringResource(R.string.cancel_edit)) } },
     )
