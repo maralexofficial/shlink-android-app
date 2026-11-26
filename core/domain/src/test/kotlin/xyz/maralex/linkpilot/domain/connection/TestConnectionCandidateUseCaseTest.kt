@@ -12,7 +12,7 @@ class TestConnectionCandidateUseCaseTest {
         var saved = false
         var received: ConnectionProfile? = null
         var receivedKey: String? = null
-        val repository = FakeRepository { saved = true }
+        val repository = FakeRepository(onSave = { saved = true })
         val useCase = TestConnectionCandidateUseCase(repository, ShlinkConnectionTester { profile, key ->
             received = profile
             receivedKey = key
