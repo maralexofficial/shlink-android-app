@@ -35,7 +35,7 @@ fun LinkPilotApp(
             title = "Instanzen konnten nicht geladen werden",
             message = "Der lokale Profilspeicher ist momentan nicht erreichbar. Bitte versuche es erneut.",
             loading = false,
-            onRetry = connectionViewModel::refresh,
+            onRetry = { connectionViewModel.refresh() },
         )
         connectionState.profiles.isEmpty() || connectionState.firstRunRequired -> FirstRunSetupScreen(
             viewModel = connectionViewModel,
