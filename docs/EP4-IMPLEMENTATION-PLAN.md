@@ -47,6 +47,9 @@ Alle Requests, Ergebnisse und UI-Daten müssen strikt an die Profil-ID gebunden 
 ### EP4.5 – Löschen und UX-Abschluss
 - [x] Löschen nur nach expliziter Bestätigung.
 - [x] Keine automatische Wiederholung bei unklarem Netzwerkabbruch.
+- [x] Create, Update und Delete sind gegenseitig exklusiv; parallele UI-Aufrufe können keine laufende Mutation abbrechen oder überholen.
+- [x] Schreiboperationen bleiben an die beim Start aktive Profil-ID gebunden; vor dem Request wird das Profil erneut validiert.
+- [x] Fehler und Cancellation geben den Schreib-Lock zuverlässig frei.
 - [x] Lade-, Empty-, Error-, Offline- und Berechtigungszustände implementiert.
 - [x] Compose-UI-Tests vorhanden.
 - [x] Emulator-Start aus der regulären Linux-CI entfernt; Instrumentierungstests werden nicht als bestanden gewertet.
@@ -65,6 +68,7 @@ Alle Requests, Ergebnisse und UI-Daten müssen strikt an die Profil-ID gebunden 
 - Keine Daten oder Ergebnisse zwischen Profilen wiederverwenden.
 - HTTPS/TLS-Validierung und bestehende Redirect-Schutzregeln beibehalten.
 - Keine automatischen Retries für Create, Update oder Delete.
+- Create, Update und Delete werden im Short-URL-ViewModel serialisiert; während einer laufenden Schreiboperation werden weitere Schreibaufrufe verworfen, statt den HTTP-Request durch Coroutine-Cancellation möglicherweise nur lokal abzubrechen.
 - Domain bleibt frei von Android-, Retrofit- und DataStore-Abhängigkeiten.
 - UI greift ausschließlich über ViewModels/Use Cases auf Daten zu.
 - Bestehende Modulstruktur beibehalten; neue Gradle-Module nur bei nachgewiesenem Bedarf.

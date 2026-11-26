@@ -3,7 +3,6 @@ package xyz.maralex.linkpilot.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -43,7 +42,7 @@ class ShortUrlsViewModel(
     val state: StateFlow<ShortUrlsUiState> = mutableState.asStateFlow()
     private var loadJob: Job? = null
     private var detailJob: Job? = null
-    private var mutationJob: Job? = null
+    private var mutationInProgress = false
     private var requestGeneration = 0L
 
     fun load(page: Int = 1) {
@@ -227,47 +226,67 @@ class ShortUrlsViewModel(
         updateShortUrl(profileId, shortCode, update, domain)
     }
 
-    fun delete(shortUrl: ShortUrl) {
-        if (mutationJob?.isActive == true) return
-        mutationJob = viewModelScope.launch {
-            val profileId = mutableState.value.profileId ?: return@launch
+    fun delete(shortUrl: ShortUrl) = runMutation { profileId ->
+        deleteShortUrl(profileId, shortUrl.shortCode, shortUrl.domain)
+    }
+
+    private fun mutate(action: suspend (String) -> ShortUrl) = runMutation { profileId ->
+        action(profileId)
+        Unit
+    }
+
+    /**
+     * Serializes remote writes. A second UI event is ignored while a write is in flight:
+     * cancelling a coroutine cannot guarantee that a non-idempotent HTTP request was not
+     * already received and applied by Shlink.
+     */
+    private fun runMutation(action: suspend (String) -> Unit) {
+        val profileId = synchronized(this) {
+            if (mutationInProgress) return
+            val selectedProfileId = mutableState.value.profileId ?: return
+            mutationInProgress = true
             mutableState.value = mutableState.value.copy(saving = true, error = null)
+            selectedProfileId
+        }
+
+        viewModelScope.launch {
+            var reloadAfterMutation = false
             try {
-                deleteShortUrl(profileId, shortUrl.shortCode, shortUrl.domain)
-                if (getProfiles().activeProfileId == profileId && mutableState.value.profileId == profileId) {
-                    mutableState.value = mutableState.value.copy(saving = false, selected = null)
-                    load(mutableState.value.page)
+                val beforeWrite = getProfiles()
+                if (beforeWrite.activeProfileId != profileId ||
+                    beforeWrite.profiles.none { it.id == profileId }
+                ) {
+                    mutableState.value = mutableState.value.copy(error = "PROFILE_CHANGED")
+                    reloadAfterMutation = true
+                } else {
+                    action(profileId)
+                    if (getProfiles().activeProfileId == profileId) {
+                        mutableState.value = mutableState.value.copy(selected = null)
+                    }
+                    // Reload against the currently active profile, not a stale captured profile.
+                    reloadAfterMutation = true
                 }
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
                 if (mutableState.value.profileId == profileId) {
-                    mutableState.value = mutableState.value.copy(saving = false, error = exception.toUiError("DELETE_FAILED"))
+                    mutableState.value = mutableState.value.copy(
+                        error = exception.toUiError("SAVE_FAILED"),
+                    )
                 }
+            } finally {
+                synchronized(this@ShortUrlsViewModel) {
+                    mutationInProgress = false
+                    mutableState.value = mutableState.value.copy(saving = false)
+                }
+            }
+
+            if (reloadAfterMutation) {
+                load(1)
             }
         }
     }
 
-    private fun mutate(action: suspend (String) -> ShortUrl) {
-        mutationJob?.cancel()
-        mutationJob = viewModelScope.launch {
-            val profileId = mutableState.value.profileId ?: return@launch
-            mutableState.value = mutableState.value.copy(saving = true, error = null)
-            try {
-                action(profileId)
-                if (getProfiles().activeProfileId == profileId && mutableState.value.profileId == profileId) {
-                    mutableState.value = mutableState.value.copy(saving = false, selected = null)
-                    load(mutableState.value.page)
-                }
-            } catch (exception: CancellationException) {
-                throw exception
-            } catch (exception: Exception) {
-                if (mutableState.value.profileId == profileId) {
-                    mutableState.value = mutableState.value.copy(saving = false, error = exception.toUiError("SAVE_FAILED"))
-                }
-            }
-        }
-    }
 }
 
 private fun Exception.toUiError(fallback: String): String = when (this) {

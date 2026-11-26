@@ -59,6 +59,80 @@ class ShortUrlsViewModelTest {
     }
 
     @Test
+    fun concurrentCreateUpdateAndDeleteAreIgnoredWhileWriteIsInFlight() = runTest(dispatcher) {
+        viewModel.load()
+        advanceUntilIdle()
+        val gate = CompletableDeferred<Unit>()
+        repository.mutationGate = gate
+
+        viewModel.create(ShortUrlDraft(longUrl = "https://destination.example/new"))
+        runCurrent()
+        assertEquals(1, repository.createCalls)
+        assertEquals(true, viewModel.state.value.saving)
+
+        viewModel.update("current", null, ShortUrlUpdate(title = "Updated"))
+        viewModel.delete(shortUrl("current"))
+        runCurrent()
+
+        assertEquals(1, repository.createCalls)
+        assertEquals(0, repository.updateCalls)
+        assertEquals(0, repository.deleteCalls)
+        assertEquals(false, repository.mutationCancelled)
+
+        gate.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(1, repository.createCalls)
+        assertEquals(0, repository.updateCalls)
+        assertEquals(0, repository.deleteCalls)
+        assertEquals(false, viewModel.state.value.saving)
+    }
+
+    @Test
+    fun failedMutationReleasesWriteLockAndAllowsRetry() = runTest(dispatcher) {
+        viewModel.load()
+        advanceUntilIdle()
+        repository.failNextMutation = true
+
+        viewModel.create(ShortUrlDraft(longUrl = "https://destination.example/new"))
+        advanceUntilIdle()
+
+        assertEquals(false, viewModel.state.value.saving)
+        assertEquals("SAVE_FAILED", viewModel.state.value.error)
+
+        viewModel.create(ShortUrlDraft(longUrl = "https://destination.example/retry"))
+        advanceUntilIdle()
+
+        assertEquals(2, repository.createCalls)
+        assertEquals(false, viewModel.state.value.saving)
+        assertEquals(null, viewModel.state.value.error)
+    }
+
+    @Test
+    fun inFlightMutationRemainsBoundToOriginalProfileAfterProfileSwitch() = runTest(dispatcher) {
+        viewModel.load()
+        advanceUntilIdle()
+        val gate = CompletableDeferred<Unit>()
+        repository.mutationGate = gate
+
+        viewModel.create(ShortUrlDraft(longUrl = "https://destination.example/new"))
+        runCurrent()
+        assertEquals(listOf("profile-a"), repository.mutationProfileIds)
+
+        profiles.activeId = "profile-b"
+        viewModel.load()
+        advanceUntilIdle()
+        assertEquals("profile-b", viewModel.state.value.profileId)
+
+        gate.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(listOf("profile-a"), repository.mutationProfileIds)
+        assertEquals("profile-b", viewModel.state.value.profileId)
+        assertEquals(false, viewModel.state.value.saving)
+    }
+
+    @Test
     fun defaultDomainFilterIncludesShortUrlsWithoutExplicitDomain() = runTest(dispatcher) {
         repository.domains = listOf(ShlinkDomain("s.example", isDefault = true))
         repository.allItems = listOf(
@@ -113,6 +187,29 @@ class ShortUrlsViewModelTest {
         var nextPage: CompletableDeferred<ShortUrlPage>? = null
         var domains: List<ShlinkDomain> = emptyList()
         var allItems: List<ShortUrl> = emptyList()
+        var mutationGate: CompletableDeferred<Unit>? = null
+        var failNextMutation = false
+        var mutationCancelled = false
+        var createCalls = 0
+        var updateCalls = 0
+        var deleteCalls = 0
+        val mutationProfileIds = mutableListOf<String>()
+
+        private suspend fun awaitMutation(profileId: String) {
+            mutationProfileIds += profileId
+            val gate = mutationGate
+            mutationGate = null
+            try {
+                gate?.await()
+            } catch (exception: kotlinx.coroutines.CancellationException) {
+                mutationCancelled = true
+                throw exception
+            }
+            if (failNextMutation) {
+                failNextMutation = false
+                throw IllegalStateException("Simulated write failure")
+            }
+        }
 
         override suspend fun list(profileId: String, query: ShortUrlQuery): ShortUrlPage {
             lastProfileId = profileId
@@ -131,9 +228,20 @@ class ShortUrlsViewModelTest {
             return page("current")
         }
         override suspend fun get(profileId: String, shortCode: String, domain: String?) = shortUrl(shortCode)
-        override suspend fun create(profileId: String, draft: ShortUrlDraft) = shortUrl("created")
-        override suspend fun update(profileId: String, shortCode: String, update: ShortUrlUpdate, domain: String?) = shortUrl(shortCode)
-        override suspend fun delete(profileId: String, shortCode: String, domain: String?) = Unit
+        override suspend fun create(profileId: String, draft: ShortUrlDraft): ShortUrl {
+            createCalls++
+            awaitMutation(profileId)
+            return shortUrl("created")
+        }
+        override suspend fun update(profileId: String, shortCode: String, update: ShortUrlUpdate, domain: String?): ShortUrl {
+            updateCalls++
+            awaitMutation(profileId)
+            return shortUrl(shortCode)
+        }
+        override suspend fun delete(profileId: String, shortCode: String, domain: String?) {
+            deleteCalls++
+            awaitMutation(profileId)
+        }
         override suspend fun getDomains(profileId: String) = domains
         override suspend fun getTags(profileId: String) = emptyList<String>()
     }

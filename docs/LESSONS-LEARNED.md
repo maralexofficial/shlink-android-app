@@ -75,3 +75,23 @@ Error: ... sdkmanager ... failed with exit code 1
 4. Classify this failure as SDK provisioning; do not rotate or modify signing secrets because they were never read.
 
 **Status:** Workflow corrected on `main`; rerun required to validate SDK provisioning and proceed to signing-secret validation.
+
+
+## 2026-11-26 – Short-URL mutations must not cancel one another
+
+**Affected component:** `ShortUrlsViewModel` in LinkPilot.
+
+**Observed risk:** Create and update shared a mutation job that was cancelled when another create/update event arrived. Delete had a separate job guard. Coroutine cancellation does not prove that an already dispatched HTTP request was not received or applied by Shlink. A rapid second UI action could therefore cancel local tracking while the server still completed the first non-idempotent write, allowing overlapping writes and ambiguous UI state.
+
+**Corrective action:** Route Create, Update, and Delete through one synchronous, mutually exclusive mutation gate. The gate is acquired before launching the coroutine; additional write attempts are ignored while a write is active. The operation captures the active profile ID, verifies that it is still the active and existing profile immediately before dispatch, and never substitutes a newly selected profile into an already-started request. The gate and saving state are released in `finally`, including failures and coroutine cancellation. A successful write reloads from the currently active profile.
+
+**Tests added:** concurrent Create/Update/Delete attempts, release and retry after a failed write, and profile switching while a write is in flight. These tests verify that the first request is not cancelled and that it remains bound to its original profile.
+
+**Prevention rules:**
+1. Do not cancel in-flight non-idempotent HTTP writes as a response to another UI event.
+2. Serialize Create, Update, and Delete through one shared mutation gate.
+3. Capture and validate the profile ID before dispatch; never redirect an in-flight mutation to a newly active profile.
+4. Release mutation locks and loading state in `finally`.
+5. Do not retry a write automatically after an ambiguous network failure.
+
+**Status:** Implementation and unit tests added on `main`; CI validation pending.
