@@ -30,5 +30,6 @@ dependencies {
     implementation(libs.retrofit)
     testImplementation(libs.junit)
     testImplementation(libs.mockwebserver)
+    testImplementation(libs.json)
     androidTestImplementation(libs.androidx.junit)
 }
