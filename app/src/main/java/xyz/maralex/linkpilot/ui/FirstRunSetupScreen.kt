@@ -52,15 +52,12 @@ fun FirstRunSetupScreen(viewModel: ConnectionProfilesViewModel, onComplete: () -
                 OutlinedTextField(profileName, { profileName = it }, Modifier.fillMaxWidth(), label = { Text("Profilname") }, singleLine = true, enabled = !state.saving && !setupSubmitted)
                 OutlinedTextField(serverUrl, { serverUrl = it }, Modifier.fillMaxWidth(), label = { Text("Shlink-Server-URL (HTTPS)") }, placeholder = { Text("https://shlink.example.com") }, singleLine = true, enabled = !state.saving && !setupSubmitted)
                 OutlinedTextField(apiKey, { apiKey = it }, Modifier.fillMaxWidth(), label = { Text("API-Key") }, visualTransformation = PasswordVisualTransformation(), singleLine = true, enabled = !state.saving && !setupSubmitted)
-                if (state.error) Text("Das Profil konnte nicht gespeichert werden. Prüfe Server-Adresse und Eingaben.", color = MaterialTheme.colorScheme.error)
+                if (state.error) StatusBanner("Das Profil konnte nicht gespeichert werden. Prüfe Server-Adresse und Eingaben.", success = false)
                 if (setupSubmitted && state.testingProfileId != null) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        CircularProgressIndicator(modifier = Modifier.size(20.dp))
-                        Text("Verbindung und API-Key werden geprüft …")
-                    }
+                    StatusBanner("Verbindung und API-Key werden geprüft …", success = true)
                 }
                 if (testResult != null && testResult != ConnectionTestResult.Connected) {
-                    Text("Die Verbindung konnte nicht bestätigt werden. Du kannst die Angaben prüfen oder später fortfahren.", color = MaterialTheme.colorScheme.error)
+                    StatusBanner("Die Verbindung konnte nicht bestätigt werden. Du kannst die Angaben prüfen oder später fortfahren.", success = false)
                 }
                 Button(
                     onClick = { setupSubmitted = true; viewModel.saveProfile(profileName, serverUrl, apiKey) },
@@ -74,7 +71,7 @@ fun FirstRunSetupScreen(viewModel: ConnectionProfilesViewModel, onComplete: () -
                     OutlinedButton(onClick = { activeProfileId?.let(viewModel::testProfile) }, modifier = Modifier.fillMaxWidth(), enabled = state.testingProfileId == null) {
                         Text("Erneut testen")
                     }
-                    TextButton(onClick = onComplete, modifier = Modifier.fillMaxWidth()) {
+                    SecondaryActionButton(onClick = onComplete, modifier = Modifier.fillMaxWidth()) {
                         Text("Trotzdem fortfahren")
                     }
                 }
