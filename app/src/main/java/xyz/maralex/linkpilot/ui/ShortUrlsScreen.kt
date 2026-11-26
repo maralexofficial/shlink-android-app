@@ -33,21 +33,27 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("Deine Kurzlinks", style = MaterialTheme.typography.headlineSmall)
-                        Text(
-                            "${state.totalItems} Einträge in dieser Instanz",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Button(onClick = { showCreate = true }, enabled = state.profileId != null && !state.saving) {
-                        Text(stringResource(R.string.short_urls_create))
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    if (maxWidth < 420.dp) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text("Deine Kurzlinks", style = MaterialTheme.typography.headlineSmall)
+                                Text("${state.totalItems} Einträge in dieser Instanz", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Button(onClick = { showCreate = true }, modifier = Modifier.fillMaxWidth(), enabled = state.profileId != null && !state.saving) {
+                                Text(stringResource(R.string.short_urls_create))
+                            }
+                        }
+                    } else {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text("Deine Kurzlinks", style = MaterialTheme.typography.headlineSmall)
+                                Text("${state.totalItems} Einträge in dieser Instanz", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Button(onClick = { showCreate = true }, enabled = state.profileId != null && !state.saving) {
+                                Text(stringResource(R.string.short_urls_create))
+                            }
+                        }
                     }
                 }
                 OutlinedTextField(
@@ -342,7 +348,7 @@ private fun ShortUrlEditorDialog(
                     )
                 },
                 enabled = !saving && longUrl.isNotBlank(),
-            ) { Text(if (saving) "Speichert …" else stringResource(R.string.save_profile)) }
+            ) { Text(if (saving) "Speichert …" else "Short URL speichern") }
         },
         dismissButton = { TextButton(onClick = onDismiss, enabled = !saving) { Text(stringResource(R.string.cancel_edit)) } },
     )

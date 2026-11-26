@@ -60,22 +60,31 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
                 Text("Deine Links. Deine Kontrolle.", style = MaterialTheme.typography.headlineMedium)
                 Text("Verwalte deine selbst gehosteten Shlink-Instanzen an einem Ort.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(4.dp))
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("Deine Instanzen", style = MaterialTheme.typography.titleLarge)
-                        Text("${state.profiles.size} gespeicherte Profile", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Button(onClick = {
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val addInstance: () -> Unit = {
                         viewModel.cancelEdit()
                         name = ""
                         serverUrl = "https://"
                         apiKey = ""
                         showEditor = true
-                    }) { Text("Instanz hinzufügen") }
+                    }
+                    if (maxWidth < 420.dp) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text("Deine Instanzen", style = MaterialTheme.typography.titleLarge)
+                                Text("${state.profiles.size} gespeicherte Profile", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Button(onClick = addInstance, modifier = Modifier.fillMaxWidth()) { Text("Instanz hinzufügen") }
+                        }
+                    } else {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text("Deine Instanzen", style = MaterialTheme.typography.titleLarge)
+                                Text("${state.profiles.size} gespeicherte Profile", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Button(onClick = addInstance) { Text("Instanz hinzufügen") }
+                        }
+                    }
                 }
             }
         }
@@ -83,7 +92,7 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
             LinearProgressIndicator(Modifier.fillMaxWidth())
         }
         if (state.error) item(span = { GridItemSpan(maxLineSpan) }) {
-            Text(stringResource(R.string.profile_save_error), color = MaterialTheme.colorScheme.error)
+            Text("Eine Aktion ist fehlgeschlagen. Bitte prüfe deine Eingaben und versuche es erneut.", color = MaterialTheme.colorScheme.error)
         }
         if (state.profiles.isEmpty() && !state.isLoading) {
             item(span = { GridItemSpan(maxLineSpan) }) {
