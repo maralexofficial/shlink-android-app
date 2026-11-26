@@ -12,11 +12,6 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import androidx.compose.ui.platform.LocalContext
-import android.content.Context
-import android.net.ConnectivityManager
-import android.net.Network
-import android.net.NetworkCapabilities
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
@@ -155,7 +150,7 @@ private fun MainNavigationShell(
             },
         ) { padding ->
             Column(Modifier.fillMaxSize().padding(padding)) {
-                if (!isOnline) {\n                    OfflineStatusBanner(onRetry = onRetry)\n                }
+                if (!isOnline) OfflineStatusBanner(onRetry = onRetry)
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                 when (destination) {
                     AppDestination.DASHBOARD -> DashboardScreen(activeProfile, onNavigate = ::navigate)
