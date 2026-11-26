@@ -4,13 +4,13 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import xyz.maralex.linkpilot.domain.connection.ConnectionProfile
@@ -18,6 +18,7 @@ import xyz.maralex.linkpilot.domain.connection.ConnectionProfileRepository
 import xyz.maralex.linkpilot.domain.connection.GetConnectionProfilesUseCase
 import xyz.maralex.linkpilot.domain.shorturl.*
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class ShortUrlsViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private lateinit var profiles: FakeProfiles
@@ -68,7 +69,7 @@ class ShortUrlsViewModelTest {
         gate.complete(page("stale"))
         advanceUntilIdle()
 
-        assertNull(viewModel.state.value.items.firstOrNull())
+        assertEquals("current", viewModel.state.value.items.single().shortCode)
         assertEquals("profile-b", repository.lastProfileId)
         assertEquals("profile-b", viewModel.state.value.profileId)
     }
