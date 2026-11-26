@@ -82,6 +82,7 @@ Alle Requests, Ergebnisse und UI-Daten müssen strikt an die Profil-ID gebunden 
 - Löschen erfordert eine explizite Bestätigung.
 - 400/401/403/404/409/422/429/5xx und Netzwerkfehler werden nachvollziehbar und lokalisiert behandelt.
 - Profilwechsel und parallele Requests können keine fremden oder veralteten Ergebnisse anzeigen.
-- Domain- und Data-Tests decken kritische Pfade und Fehlerfälle ab; Compose-/ViewModel-Testabdeckung ist vor Abschluss noch explizit zu verifizieren.
+- Domain-/Data-Vertragstests sowie ViewModel-Tests für Paging und Profilwechsel sind ergänzt.
+- Ein Compose-Instrumentierungstest prüft den Zustand ohne aktives Profil; CI führt ihn auf einem Android-Emulator aus.
 - Dokumentation entspricht dem implementierten Verhalten.
 - Vollständiger CI-Lauf (`test`, `lint`, `assembleDebug`) ist grün.
