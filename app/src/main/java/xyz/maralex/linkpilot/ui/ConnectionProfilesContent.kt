@@ -21,29 +21,36 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
     val state by viewModel.state.collectAsState()
     var name by remember { mutableStateOf("") }
     var serverUrl by remember { mutableStateOf("https://") }
-    var apiKey by remember { mutableStateOf("") }
+    val apiKeyState = remember { SensitiveTextState() }
+    val apiKey = apiKeyState.value
     var showEditor by remember { mutableStateOf(false) }
     var saveRequested by remember { mutableStateOf(false) }
     var observedSaving by remember { mutableStateOf(false) }
     var profilePendingDelete by remember { mutableStateOf<ConnectionProfile?>(null) }
+
+    val closeEditor: () -> Unit = {
+        apiKeyState.clear()
+        name = ""
+        serverUrl = "https://"
+        closeEditor()
+    }
 
     LaunchedEffect(state.editingProfileId, state.profiles) {
         val profile = state.profiles.firstOrNull { it.id == state.editingProfileId }
         if (profile != null) {
             name = profile.name
             serverUrl = profile.serverUrl
-            apiKey = ""
+            apiKeyState.clear()
         } else if (state.editingProfileId == null && !showEditor) {
             name = ""
             serverUrl = "https://"
-            apiKey = ""
+            apiKeyState.clear()
         }
     }
     LaunchedEffect(state.saving) {
         if (state.saving) observedSaving = true
         else if (observedSaving && saveRequested && state.saveCompleted) {
-            showEditor = false
-            saveRequested = false
+            closeEditor()
             observedSaving = false
         } else if (!state.saving) observedSaving = false
     }
@@ -65,7 +72,7 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
                         viewModel.cancelEdit()
                         name = ""
                         serverUrl = "https://"
-                        apiKey = ""
+                        apiKeyState.clear()
                         showEditor = true
                     }
                     if (maxWidth < 420.dp) {
@@ -137,7 +144,7 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
                 testResult = state.testResults[profile.id],
                 onActivate = { viewModel.setActive(profile.id) },
                 onTest = { viewModel.testProfile(profile.id) },
-                onEdit = { viewModel.editProfile(profile); showEditor = true },
+                onEdit = { apiKeyState.clear(); viewModel.editProfile(profile); showEditor = true },
                 onDelete = { profilePendingDelete = profile },
             )
         }
@@ -147,9 +154,7 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
         AlertDialog(
             onDismissRequest = {
                 if (!state.saving) {
-                    showEditor = false
-                    saveRequested = false
-                    viewModel.cancelEdit()
+                    closeEditor()
                 }
             },
             title = { Text(if (state.editingProfileId == null) "Shlink-Instanz hinzufügen" else "Instanz bearbeiten") },
@@ -158,7 +163,7 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
                     OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.profile_name_label)) }, singleLine = true, enabled = !state.saving)
                     OutlinedTextField(serverUrl, { serverUrl = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.server_url_label)) }, placeholder = { Text("https://shlink.example.com") }, singleLine = true, enabled = !state.saving)
                     OutlinedTextField(
-                        apiKey, { apiKey = it }, Modifier.fillMaxWidth(),
+                        apiKey, { apiKeyState.update(it) }, Modifier.fillMaxWidth(),
                         label = { Text(if (state.editingProfileId == null) stringResource(R.string.api_key_label) else stringResource(R.string.api_key_optional_label)) },
                         visualTransformation = PasswordVisualTransformation(), singleLine = true, enabled = !state.saving,
                     )
@@ -177,7 +182,7 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
                 }
             },
             dismissButton = {
-                SecondaryActionButton(onClick = { showEditor = false; saveRequested = false; viewModel.cancelEdit() }, enabled = !state.saving) {
+                SecondaryActionButton(onClick = closeEditor, enabled = !state.saving) {
                     Text(stringResource(R.string.cancel_edit))
                 }
             },
