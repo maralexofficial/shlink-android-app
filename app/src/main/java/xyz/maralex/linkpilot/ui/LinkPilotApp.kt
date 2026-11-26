@@ -1,5 +1,6 @@
 package xyz.maralex.linkpilot.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -45,11 +46,21 @@ private fun MainNavigationShell(
     shortUrlsViewModel: ShortUrlsViewModel,
     activeProfile: ConnectionProfile?,
 ) {
-    var destination by remember(activeProfile?.id) {
-        mutableStateOf(if (activeProfile == null) AppDestination.INSTANCE_MANAGER else AppDestination.DASHBOARD)
+    var backStack by remember(activeProfile?.id) {
+        mutableStateOf(
+            listOf(if (activeProfile == null) AppDestination.INSTANCE_MANAGER else AppDestination.DASHBOARD),
+        )
     }
+    val destination = backStack.last()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+
+    BackHandler(enabled = drawerState.isOpen || backStack.size > 1) {
+        when {
+            drawerState.isOpen -> scope.launch { drawerState.close() }
+            backStack.size > 1 -> backStack = backStack.dropLast(1)
+        }
+    }
     val titles = mapOf(
         AppDestination.DASHBOARD to "Dashboard",
         AppDestination.SHORT_URLS to "Short URLs",
@@ -60,7 +71,9 @@ private fun MainNavigationShell(
         AppDestination.SETTINGS to "Einstellungen",
     )
     fun navigate(target: AppDestination) {
-        destination = target
+        if (backStack.lastOrNull() != target) {
+            backStack = backStack + target
+        }
         scope.launch { drawerState.close() }
     }
 
