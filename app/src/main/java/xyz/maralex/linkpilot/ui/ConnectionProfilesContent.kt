@@ -41,11 +41,11 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
     }
     LaunchedEffect(state.saving) {
         if (state.saving) observedSaving = true
-        else if (observedSaving && saveRequested && state.saveCompleted) {
+        else if (observedSaving && saveRequested && !state.error) {
             showEditor = false
             saveRequested = false
             observedSaving = false
-        } else if (!state.saving) observedSaving = false
+        } else if (!state.saving && state.error) observedSaving = false
     }
 
     LazyVerticalGrid(
@@ -139,9 +139,6 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
                         visualTransformation = PasswordVisualTransformation(), singleLine = true, enabled = !state.saving,
                     )
                     if (state.error) Text(stringResource(R.string.profile_save_error), color = MaterialTheme.colorScheme.error)
-                    state.draftTestResult?.let { result ->
-                        StatusBanner(connectionResultText(result), success = result == ConnectionTestResult.Connected)
-                    }
                     Text("Der API-Key wird lokal geschützt gespeichert und nicht in der Oberfläche angezeigt.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
@@ -151,7 +148,7 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
                     enabled = !state.saving && name.isNotBlank() && serverUrl.startsWith("https://", true) && (state.editingProfileId != null || apiKey.isNotBlank()),
                 ) {
                     if (state.saving) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                    else Text(if (state.editingProfileId == null) "Prüfen & speichern" else "Verbindung prüfen & übernehmen")
+                    else Text(if (state.editingProfileId == null) "Instanz speichern" else "Änderungen speichern")
                 }
             },
             dismissButton = {
