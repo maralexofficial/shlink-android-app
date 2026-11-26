@@ -16,7 +16,7 @@ Dieses Audit bewertet Repository, Android-App, Architektur, Sicherheit, API-Verh
 | --- | --- | --- | --- |
 | 0 | Baseline & Repository-Inventur | Abgeschlossen | Projektstruktur, Toolchain, Module, Tests, CI und Dokumente erfasst |
 | 1 | Architektur & Codequalität | Abgeschlossen | 8 Findings ARC-001 bis ARC-008 |
-| 2 | Security Audit | In Prüfung | Erste Befunde SEC-001 bis SEC-003; Prüfung noch nicht als vollständig abgenommen |
+| 2 | Security Audit | Korrekturen implementiert; Gerätetests ausstehend | SEC-001 bis SEC-003 adressiert; Unit-CI und echte Android-Keystore-Instrumentierung getrennt ausweisen |
 | 3 | Shlink API & Datenintegrität | Offen | API-Vertrag, Paging, Fehler, Mutationen, Profilisolation |
 | 4 | UI/UX & Design | Offen | Navigation, Zustände, Accessibility, Responsive Verhalten |
 | 5 | Stabilität & Performance | Offen | Concurrency, Lifecycle, Speicher, Netzwerk, Caching |
@@ -50,13 +50,25 @@ Die Findings ARC-001 bis ARC-008 sind in [AUDIT-FINDINGS.md](AUDIT-FINDINGS.md) 
 - Der Health-Check sendet den API-Key nicht; der authentifizierte API-Aufruf sendet ihn über `X-Api-Key`.
 - Vorschau-WebView: Safe Browsing aktiv, Datei-/Content-Zugriff deaktiviert, Mixed Content verboten und keine JavaScript-Bridge zur nativen App dokumentiert/im geprüften Code vorhanden.
 
+### Umsetzungsstatus SEC-001 bis SEC-003
+
+- SEC-001: Payload-Längenprüfung und AES-GCM-Entschlüsselung liegen jetzt vollständig in einer kontrollierten Fehlerbehandlung. Ungültige Base64-Daten, fehlende/zu kurze Payloads, AAD-Abweichungen und Authentifizierungsfehler werden als `CredentialUnavailableException` gemeldet.
+- SEC-002: Der API-Key-Eingabewert liegt in einem dedizierten Compose-State-Holder und wird beim Abbrechen sowie nach erfolgreichem Speichern über eine zentrale Close-Funktion sofort geleert. Das Leeren ist durch Unit-Tests für den State-Holder abgesichert.
+- SEC-003: Der Credential-Vault ist über ein internes Interface testbar. Android-Instrumentationstests für AES-GCM-Roundtrip, beschädigte Payload, falsche Profilbindung und Repository-Speichern/Lesen/Löschen wurden ergänzt. Diese Tests benötigen ein echtes Android-Runtime-/Keystore-Umfeld und werden nicht durch den bestehenden JVM-CI-Job ausgeführt.
+
+### Verbleibende Prüfungen
+
+- Android-Instrumentationstests auf einem echten Gerät ausführen und Ergebnis dokumentieren.
+- Compose-Editor Cancel-/Save-Flows manuell auf Gerät prüfen.
+- Security-Prüfung der übrigen Angriffsflächen (Dependencies, Release-Konfiguration, Logs/diagnostics und vollständiger Secret-Fluss) fortsetzen.
+
 ### Vorläufige Findings
 
 - SEC-001: Fehlerhafte Credential-Payload kann ungefangene Ausnahme auslösen.
 - SEC-002: API-Key-Eingabe kann nach Abbruch/erfolgreichem Schließen eines neu angelegten Profils im Compose-State verbleiben.
 - SEC-003: Keystore-/Credential-Lifecycle besitzt keine erkennbare dedizierte automatisierte Testabdeckung in den geprüften Data-Unit-Tests.
 
-Diese Befunde und ihre Behebungspläne sind in [AUDIT-FINDINGS.md](AUDIT-FINDINGS.md) festgehalten. Die Security-Prüfung ist ein Zwischenstand, keine externe Penetrationstest- oder Release-Security-Freigabe.
+Die Implementierung der drei initialen Findings ist erfolgt. Die Verifikation ist teilweise ausstehend; insbesondere sind Android-Instrumentation und Gerätetest noch nicht ausgeführt. Dies ist keine externe Penetrationstest- oder Release-Security-Freigabe.
 
 ## Bewertungsmaßstab
 

@@ -30,9 +30,9 @@ Die Umsetzung sollte in kleinen Teilpaketen erfolgen. ARC-001 bis ARC-003 sind z
 
 | Reihenfolge | Findings | Maßnahme | Abnahmekriterium |
 | --- | --- | --- | --- |
-| 1 | SEC-001 | Credential-Payload validieren und Fehler sicher vereinheitlichen | alle beschädigten Payloads ergeben kontrollierten Credential-Fehler |
-| 2 | SEC-002 | API-Key-State bei Cancel/Success sofort löschen | Secret ist nach Schließen nicht mehr im Screen-State |
-| 3 | SEC-003 | Vault-/Repository-Tests und echte Keystore-Instrumentation | Testmatrix erfolgreich; Gerätetest protokolliert |
+| 1 | SEC-001 | **Implementiert:** Credential-Payload validieren und Fehler sicher vereinheitlichen | JVM-CI und Android-Instrumentation ausführen |
+| 2 | SEC-002 | **Implementiert:** API-Key-State bei Cancel/Success sofort löschen | Unit-CI grün; UI-Flow auf Gerät prüfen |
+| 3 | SEC-003 | **Implementiert:** Vault-Abstraktion und Keystore-/Repository-Instrumentationstests ergänzt | Instrumentation auf Android-Gerät ausführen und Ergebnis protokollieren |
 | 4 | Ergänzend | Gesamte Secret-Flussprüfung (UI → Use Case → DataStore → Keystore → HTTP) | keine Secrets in Logs, SavedState oder ungeschützten Persistenzpfaden |
 | 5 | Ergänzend | Manifest, WebView, TLS, Redirects, Backup, Dependencies und Release-Konfiguration final gegenprüfen | Security-Checkliste vollständig, Restrisiken dokumentiert |
 

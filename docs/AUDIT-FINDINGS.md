@@ -82,30 +82,33 @@
 
 ### SEC-001 – Beschädigte Credential-Payload löst ungefangene Ausnahme aus
 
+- **Status:** Implementiert; JVM-CI-Verifikation ausstehend, Android-Instrumentation ergänzt aber noch nicht ausgeführt
 - **Priorität:** Mittel
 - **Datei:** `core/data/src/main/java/xyz/maralex/linkpilot/core/data/connection/AndroidKeyStoreCredentialVault.kt`
 - **Befund:** In `decrypt()` liegt `require(payload.size > GCM_IV_LENGTH_BYTES)` nach Base64-Decodierung, aber außerhalb des `try/catch`, das Credential-Fehler vereinheitlicht.
 - **Risiko:** Ein abgeschnittener oder manipulierter gespeicherter Ciphertext kann als `IllegalArgumentException` nach außen gelangen. Aufrufer erwarten `CredentialUnavailableException`; Profil-Laden oder Verbindungsaktionen können dadurch unerwartet fehlschlagen.
-- **Behebungsplan:** Format-/Längenprüfung in die sichere Fehlerbehandlung aufnehmen und ausschließlich `CredentialUnavailableException` für ungültige Payloads/Tag-Fehler ausgeben. Keine Ciphertext-/Key-Inhalte in Fehlermeldungen protokollieren.
-- **Verifikation:** Tests für ungültiges Base64, leere Payload, Payload kürzer/gleich IV-Länge, falsches Profil-AAD, manipulierten GCM-Tag und gültige Roundtrips.
+- **Umsetzung:** Längenprüfung, Base64-Decodierung, Keystore-Auflösung und AES-GCM-Authentifizierung liegen jetzt in einem gemeinsamen Fehlerpfad; unerwartete Exception-Typen werden als `CredentialUnavailableException` normalisiert. Keine Ciphertext-/Key-Inhalte werden protokolliert.
+- **Verifikation:** Instrumentationstests für ungültiges Base64, zu kurze Payload, falsches Profil-AAD, manipulierten GCM-Tag und gültigen Roundtrip ergänzt. Ausführung auf echtem Android-Gerät steht aus.
 
 ### SEC-002 – API-Key-Eingabe wird nach Schließen des neuen Profil-Editors nicht explizit gelöscht
 
+- **Status:** Implementiert; State-Holder-Unit-Test ergänzt. Direkter Compose-Gerätetest ausstehend
 - **Priorität:** Niedrig bis Mittel
 - **Datei:** `app/src/main/java/xyz/maralex/linkpilot/ui/ConnectionProfilesContent.kt`
 - **Befund:** API-Key wird in einem lokalen `remember { mutableStateOf("") }` gehalten. Das Leeren hängt an einem `LaunchedEffect`, dessen Schlüssel `editingProfileId` und `profiles` sind. Beim Erstellen eines neuen Profils bleibt `editingProfileId` bereits `null`; Schließen oder erfolgreicher Abschluss muss deshalb nicht zwingend eine Änderung dieser Effect-Schlüssel auslösen.
 - **Risiko:** Der eingegebene API-Key kann länger als erforderlich im Speicher des Compose-Screens verbleiben, obwohl der Editor geschlossen ist.
-- **Behebungsplan:** Zentrale Close-/Success-Funktion implementieren, die den API-Key unmittelbar leert, bevor der Dialog geschlossen wird. Keine Credential-Werte in SavedState/Logs übernehmen.
-- **Verifikation:** UI-/State-Test: neues Profil öffnen, Secret eingeben, abbrechen bzw. erfolgreich speichern, Editor erneut öffnen; Eingabefeld muss leer sein. Keine Secret-Strings in Logs oder UI-State-Modellen.
+- **Umsetzung:** `SensitiveTextState` kapselt den API-Key als Compose-State. Eine zentrale `closeEditor`-Funktion leert ihn vor dem Schließen bei Abbruch und erfolgreichem Speichern; beim Wechsel in die Bearbeitung wird er ebenfalls geleert. Das Secret wird nicht in SavedState oder Logs übernommen.
+- **Verifikation:** Unit-Tests für das explizite Leeren des State-Holders ergänzt. Direkter UI-Flow-Test auf Gerät steht aus.
 
 ### SEC-003 – Credential-/Keystore-Lifecycle nicht ausreichend automatisiert abgesichert
 
+- **Status:** Testbarkeit und Instrumentation ergänzt; Ausführung auf Android-Gerät ausstehend
 - **Priorität:** Mittel (Test-/Assurance-Lücke)
 - **Dateien:** `AndroidKeyStoreCredentialVault.kt`, `DataStoreConnectionProfileRepository.kt`, Tests unter `core/data/src/test`
 - **Befund:** In den geprüften Data-Unit-Tests ist kein dedizierter Test für AES-GCM-Roundtrip, AAD-Profilbindung, Ciphertext-Manipulation, Key-Verlust oder Credential-Löschung erkennbar. Die vorhandenen Connection-Tester- und Short-URL-Tests decken diese Keystore-Pfade nicht ab.
 - **Risiko:** Regressionen in Secret-Schutz, Profilisolation und Fehlerbehandlung können unentdeckt bleiben.
-- **Behebungsplan:** Testbare Vault-Abstraktion einführen, Unit-Tests mit Fake-Vault für Repository-Lifecycle ergänzen und gezielte Android-Instrumentationstests für echten Android Keystore vorsehen. Die Instrumentation-Tests separat auf realem Gerät ausführen, falls Emulator-CI weiterhin ausgeschlossen bleibt.
-- **Verifikation:** Testmatrix für Save/Read/Replace/Delete, falsche Profil-ID, beschädigten Ciphertext, fehlenden Keystore-Key und Neuinstallation/Restore-Szenarien.
+- **Umsetzung:** Internes `CredentialVault`-Interface ergänzt und in das DataStore-Repository injizierbar gemacht. Android-Instrumentationstests decken AES-GCM-Roundtrip, beschädigtes Base64, zu kurze Payload, Profil-AAD-Bindung, manipulierten Ciphertext sowie Speichern/Lesen/Löschen über das Repository ab.
+- **Verifikation:** Instrumentationstests sind erstellt, aber noch nicht auf einem Android-Gerät ausgeführt. Fehlender Keystore-Key und Neuinstallation/Restore bleiben zusätzliche manuelle Prüfpunkte.
 
 ## Statusregeln
 

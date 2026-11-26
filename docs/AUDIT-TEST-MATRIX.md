@@ -1,7 +1,7 @@
 # LinkPilot – Audit-Testmatrix
 
 **Stand:** 2026-11-26  
-**Status:** Geplante Verifikation; Tests in dieser Matrix gelten nicht als bereits ausgeführt.
+**Status:** Teilweise implementiert. Unit-Tests sind Bestandteil der CI; Android-Instrumentationstests wurden ergänzt, aber noch nicht ausgeführt.
 
 | Finding / Bereich | Testfall | Erwartetes Ergebnis | Testebene |
 | --- | --- | --- | --- |
@@ -18,14 +18,14 @@
 | ARC-006 | Key-/URL-Update oder Profil-Löschung | Cache wird invalidiert; alte Credentials nicht weiterverwendet | Data Unit |
 | ARC-007 | Theme-API | Parameter und tatsächliches Scheme stimmen überein | Unit/Compose |
 | ARC-008 | Ressourcenprüfung | alle sichtbaren UI-Texte in Deutsch und Englisch vorhanden | Build/Static |
-| SEC-001 | ungültiges Base64 | kontrollierter CredentialUnavailableException | Unit |
-| SEC-001 | Payload kürzer/gleich IV-Länge | kontrollierter CredentialUnavailableException | Unit |
-| SEC-001 | falsche Profil-ID/AAD oder veränderter GCM-Tag | Entschlüsselung schlägt kontrolliert fehl | Unit/Instrumented |
-| SEC-001 | gültiger Ciphertext | Roundtrip liefert exakt ursprünglichen Key | Unit/Instrumented |
-| SEC-002 | neues Profil: Key eingeben und abbrechen | Eingabewert wird sofort geleert | Compose/UI |
-| SEC-002 | neues Profil erfolgreich speichern | Eingabewert wird sofort geleert | Compose/UI |
-| SEC-003 | Profil speichern/lesen/ersetzen/löschen | Secret wird korrekt verschlüsselt, erhalten bzw. entfernt | Data Unit |
-| SEC-003 | fehlender Keystore-Key | CredentialUnavailableException, kein Crash | Instrumented |
+| SEC-001 | ungültiges Base64 | kontrollierter CredentialUnavailableException | Android Instrumentation – ergänzt, Ausführung ausstehend |
+| SEC-001 | Payload kürzer/gleich IV-Länge | kontrollierter CredentialUnavailableException | Android Instrumentation – ergänzt, Ausführung ausstehend |
+| SEC-001 | falsche Profil-ID/AAD oder veränderter GCM-Tag | Entschlüsselung schlägt kontrolliert fehl | Android Instrumentation – ergänzt, Ausführung ausstehend |
+| SEC-001 | gültiger Ciphertext | Roundtrip liefert exakt ursprünglichen Key | Android Instrumentation – ergänzt, Ausführung ausstehend |
+| SEC-002 | State-Holder nach Secret-Eingabe leeren | State enthält anschließend leeren String | Unit – ergänzt |
+| SEC-002 | Editor-Abbruch und erfolgreicher Save schließen | zentrale Close-Funktion leert vor Dialog-Schluss | Code Review; Gerätetest ausstehend |
+| SEC-003 | Profil speichern/lesen/löschen | Secret wird korrekt verschlüsselt, erhalten bzw. entfernt | Android Instrumentation – ergänzt, Ausführung ausstehend |
+| SEC-003 | fehlender Keystore-Key | CredentialUnavailableException, kein Crash | Manuell/Instrumentation – offen |
 | Security | HTTP/cleartext-Profil | Profilvalidierung lehnt ab | Domain Unit |
 | Security | Redirect-Antwort des Servers | Client folgt Redirect nicht; API-Key wird nicht weitergeleitet | MockWebServer |
 | Security | Health-Check | kein API-Key-Header am Health-Endpunkt | MockWebServer |
