@@ -34,7 +34,7 @@ class ShortUrlsScreenTest {
 
         compose.setContent { ShortUrlsScreen(viewModel) }
 
-        compose.onNodeWithText("Short URLs").assertExists()
+        compose.onNodeWithText("Kurz-URLs und Ziel-URLs suchen").assertExists()
         compose.onNodeWithText("Bitte zuerst ein aktives Verbindungsprofil einrichten.").assertExists()
     }
 

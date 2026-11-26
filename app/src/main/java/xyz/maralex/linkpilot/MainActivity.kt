@@ -54,7 +54,7 @@ class MainActivity : ComponentActivity() {
         val connectionViewModel = provider[ConnectionProfilesViewModel::class.java]
         val shortUrlsViewModel = provider[ShortUrlsViewModel::class.java]
         setContent {
-            LinkPilotTheme { LinkPilotApp(connectionViewModel, shortUrlsViewModel) }
+            LinkPilotTheme(darkTheme = true) { LinkPilotApp(connectionViewModel, shortUrlsViewModel) }
         }
     }
 }

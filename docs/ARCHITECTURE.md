@@ -78,7 +78,7 @@ Eingerichtete Gradle-Struktur:
 
 ### :core:designsystem
 
-- Material-3-Theme, Farben, Typografie und Shapes.
+- HEARO-orientiertes Material-3-Dark-Theme mit Navy-Flächen, Türkis/Grün-Akzent, Typografie und Shapes. Dark Mode ist zuerst umgesetzt und aktuell verbindlich aktiv.
 - Wiederverwendbare UI-Komponenten.
 - Einheitliche Lade-, Leer-, Fehler- und Bestätigungszustände.
 
@@ -105,9 +105,11 @@ Verbindliche Regel: Domain kennt Data und Android nicht. Data implementiert Doma
 - Das Setup speichert das Profil, prüft anschließend die authentifizierte Verbindung und ermöglicht bei nicht erreichbarem Server das spätere Fortfahren.
 - Nach dem Setup ist ein klassischer Modal-Navigation-Drawer über das Hamburger-Menü erreichbar.
 - Der globale Bereich enthält Instanz-Manager und App-Einstellungen.
-- Bei ausgewählter Instanz wird der Drawer dynamisch um Dashboard, Short URLs und Instanzeinstellungen ergänzt.
+- Bei ausgewählter Instanz wird der Drawer dynamisch um Dashboard, Short URLs, Domains, Tags und Instanzeinstellungen ergänzt.
+- Domains und Tags besitzen eigenständige Verwaltungs-/Übersichtsscreens; die Auswahl eines Eintrags führt zur entsprechend gefilterten Short-URL-Liste.
+- Domains sind über die API lesbar; ihre serverseitige Konfiguration erfolgt in Shlink. Tags werden durch Zuordnung zu Short URLs angelegt.
 - Einstellungen sind app-weit und nicht an eine Instanz gebunden.
-- Die bestehende Farb- und Typografie-Konfiguration wird durch die Navigationsänderung nicht ersetzt.
+- Das aktive App-Theme ist zunächst ausschließlich Dark Mode und orientiert sich farblich an HEARO.
 
 ## 6. Laufzeit-Datenfluss
 

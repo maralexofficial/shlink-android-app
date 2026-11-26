@@ -4,6 +4,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -21,53 +23,32 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
     LaunchedEffect(Unit) { viewModel.load() }
 
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.short_urls_title), style = MaterialTheme.typography.headlineMedium)
-        Text(state.profileName ?: stringResource(R.string.short_urls_no_profile), style = MaterialTheme.typography.labelMedium)
         OutlinedTextField(
             value = state.searchTerm,
             onValueChange = viewModel::search,
             modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.short_urls_search)) },
+            placeholder = { Text(stringResource(R.string.short_urls_search)) },
             singleLine = true,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            var domainExpanded by remember { mutableStateOf(false) }
-            Box {
-                TextButton(onClick = { domainExpanded = true }) {
-                    Text(state.domain ?: stringResource(R.string.short_urls_all_domains))
-                }
-                DropdownMenu(expanded = domainExpanded, onDismissRequest = { domainExpanded = false }) {
-                    DropdownMenuItem(text = { Text(stringResource(R.string.short_urls_all_domains)) }, onClick = {
-                        viewModel.filterDomain(null); domainExpanded = false
-                    })
-                    state.availableDomains.forEach { domain ->
-                        DropdownMenuItem(text = { Text(domain.domain) }, onClick = {
-                            viewModel.filterDomain(domain.domain); domainExpanded = false
-                        })
-                    }
-                }
+        if (state.domain != null || state.tags.isNotEmpty()) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(
+                    buildString {
+                        append("Filter: ")
+                        state.domain?.let { append(it) }
+                        if (state.domain != null && state.tags.isNotEmpty()) append(" · ")
+                        if (state.tags.isNotEmpty()) append(state.tags.joinToString())
+                    },
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.labelLarge,
+                )
+                TextButton(onClick = {
+                    viewModel.filterDomain(null)
+                    viewModel.filterTags(emptyList())
+                }) { Text("Zurücksetzen") }
             }
-            var tagsExpanded by remember { mutableStateOf(false) }
-            Box {
-                TextButton(onClick = { tagsExpanded = true }) {
-                    Text(if (state.tags.isEmpty()) stringResource(R.string.short_urls_filter_tags) else state.tags.joinToString())
-                }
-                DropdownMenu(expanded = tagsExpanded, onDismissRequest = { tagsExpanded = false }) {
-                    state.availableTags.forEach { tag ->
-                        DropdownMenuItem(
-                            text = { Text((if (tag in state.tags) "✓ " else "") + tag) },
-                            onClick = {
-                                viewModel.filterTags(if (tag in state.tags) state.tags - tag else state.tags + tag)
-                                tagsExpanded = false
-                            },
-                        )
-                    }
-                    DropdownMenuItem(text = { Text(stringResource(R.string.short_urls_clear_filters)) }, onClick = {
-                        viewModel.filterTags(emptyList()); tagsExpanded = false
-                    })
-                }
-            }
-            Spacer(Modifier.weight(1f))
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             Button(onClick = { showCreate = true }, enabled = state.profileId != null) {
                 Text(stringResource(R.string.short_urls_create))
             }
@@ -209,11 +190,12 @@ private fun ShortUrlEditorDialog(
     var selectedDomain by remember(initial) { mutableStateOf(initial?.domain.orEmpty()) }
     var itemTitle by remember(initial) { mutableStateOf(initial?.title.orEmpty()) }
     var selectedTags by remember(initial) { mutableStateOf(initial?.tags.orEmpty()) }
+    var newTag by remember(initial) { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(longUrl, { longUrl = it }, label = { Text(stringResource(R.string.short_urls_long_url)) }, singleLine = true)
                 if (initial == null) {
                     OutlinedTextField(customSlug, { customSlug = it }, label = { Text(stringResource(R.string.short_urls_custom_slug)) }, singleLine = true)
@@ -228,15 +210,29 @@ private fun ShortUrlEditorDialog(
                     }
                 }
                 OutlinedTextField(itemTitle, { itemTitle = it }, label = { Text(stringResource(R.string.short_urls_title_field)) }, singleLine = true)
-                if (tags.isNotEmpty()) {
-                    Text(stringResource(R.string.short_urls_tags, selectedTags.joinToString().ifBlank { "—" }))
-                    tags.forEach { tag ->
-                        Row {
-                            Checkbox(checked = tag in selectedTags, onCheckedChange = {
-                                selectedTags = if (it) selectedTags + tag else selectedTags - tag
-                            })
-                            Text(tag, Modifier.padding(top = 12.dp))
+                Text(stringResource(R.string.short_urls_tags, selectedTags.joinToString().ifBlank { "—" }))
+                OutlinedTextField(
+                    value = newTag,
+                    onValueChange = { newTag = it },
+                    label = { Text("Neuen Tag hinzufügen") },
+                    singleLine = true,
+                )
+                TextButton(
+                    onClick = {
+                        val value = newTag.trim()
+                        if (value.isNotEmpty() && selectedTags.none { it.equals(value, ignoreCase = true) }) {
+                            selectedTags = selectedTags + value
                         }
+                        newTag = ""
+                    },
+                    enabled = newTag.isNotBlank(),
+                ) { Text("Tag übernehmen") }
+                tags.forEach { tag ->
+                    Row {
+                        Checkbox(checked = tag in selectedTags, onCheckedChange = {
+                            selectedTags = if (it) selectedTags + tag else selectedTags - tag
+                        })
+                        Text(tag, Modifier.padding(top = 12.dp))
                     }
                 }
             }

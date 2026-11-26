@@ -1,57 +1,44 @@
-# EP5 – First-Run-Erlebnis und App-Navigation
+# EP5 – First-Run, HEARO Dark Theme und fachliche Navigation
 
-**Projekt:** LinkPilot  
-**Repository:** [maralexofficial/shlink-android-app](https://github.com/maralexofficial/shlink-android-app)  
-**Branch:** `main`  
-**Freigabe:** 2026-11-26 – ausdrücklich erteilt  
-**Status:** Implementierung eingereicht; CI-Abnahme ausstehend
+**Stand:** 2026-11-26  
+**Status:** Korrektur in Umsetzung; CI-Abnahme ausstehend
 
-## Ziel
+## Verbindliche Designrichtung
 
-Die bestehende Oberfläche mit den Tabs „Verbindungen“ und „Short URLs“ wird durch einen klaren App-Einstieg und eine kontextbezogene Navigation ersetzt. Die getestete Farb- und Typografiesprache bleibt erhalten.
+HEARO dient als visuelle Referenz. Dark Mode wird zuerst und als einziger aktiver Modus umgesetzt. Die Palette verwendet ein tiefes Navy als App-Hintergrund, dunklere Navy-Flächen für Navigation und Karten, Türkis/Grün als Primärakzent sowie kontrastreiche helle und gedämpfte Texte. Material-3-Standardfarben dürfen nicht ungeprüft durchscheinen.
 
-## Verbindliche UX-Entscheidungen
+## Informationsarchitektur
 
-1. Beim Start prüft die App, ob bereits mindestens ein Shlink-Verbindungsprofil lokal eingerichtet ist.
-2. Ohne Profil wird ein geführtes First-Run-Setup angezeigt.
-3. Das Setup erfasst Profilname, HTTPS-Server-URL und API-Key, speichert das Profil und prüft anschließend die authentifizierte Verbindung.
-4. Bei fehlgeschlagener Verbindung kann der Nutzer erneut testen oder mit dem gespeicherten Profil fortfahren.
-5. Nach dem Setup steht die Navigation über einen klassischen, seitlich einfahrenden Drawer zur Verfügung, geöffnet über das Hamburger-Menü.
-6. Globale Navigation: Instanz-Manager und Einstellungen.
-7. Bei ausgewählter Instanz erweitert sich der Drawer um Dashboard, Short URLs und Instanzeinstellungen.
-8. App-Einstellungen sind ein eigener Screen und unabhängig vom aktiven Instanzkontext.
-9. Bestehende Profile, API-Key-Verschlüsselung und Short-URL-Funktionalität bleiben erhalten.
+- Dashboard
+- Short URLs
+- Domains
+- Tags
+- Instanz-Manager
+- Instanzeinstellungen
+- App-Einstellungen
 
-## Implementierte Änderungen
+Domains und Tags erhalten eigene Screens und sind nicht länger lediglich Dropdown-Filter in der Short-URL-Ansicht. Eine Auswahl auf dem Domain- oder Tag-Screen führt zur gefilterten Short-URL-Liste.
 
-- [x] First-Run-Erkennung auf Basis gespeicherter Profile.
-- [x] Geführter Setup-Screen mit maskierter API-Key-Eingabe.
-- [x] Authentifizierter Verbindungstest nach dem Speichern.
-- [x] Option, bei nicht erfolgreichem Verbindungstest fortzufahren.
-- [x] Modal-Navigation-Drawer mit globalen Navigationseinträgen.
-- [x] Dynamischer instanzbezogener Navigationsbereich.
-- [x] Separater Screen für App-Einstellungen.
-- [x] Dashboard-Einstieg für die aktive Instanz.
-- [x] Bestehende Verbindungsverwaltung und Short-URL-Ansicht in die neue Navigation eingebunden.
-- [x] First-Launch-Instrumentierungstest an den neuen Einstieg angepasst.
-- [x] Architektur-Dokumentation aktualisiert.
+## Fachliche Grenzen der Shlink-API
 
-## Bewusst nicht Teil von EP5
+- Domains können über die REST-API aufgelistet werden. Das Anlegen und die grundlegende Konfiguration von Domains erfolgt auf dem Shlink-Server, nicht über einen Domain-Create-Endpunkt.
+- Tags können angezeigt und bei der Erstellung/Bearbeitung von Short URLs zugeordnet werden. Shlink v3 unterstützt keine unabhängigen, unzugeordneten Tags; neue Tags entstehen über Short-URL-Mutationen.
+- Die Tags-Ansicht zeigt daher bestehende Tags und führt zur gefilterten Short-URL-Liste. Neue Tags werden im Short-URL-Editor erfasst und erst beim Speichern des Kurzlinks an Shlink übertragen.
 
-- Neue Shlink-API-Funktionen oder Analytics.
-- Änderungen am API-Key-Sicherheitsmodell.
-- Serverseitige API-Key-Verwaltung.
-- Vollständige Dashboard-KPIs oder neue Short-URL-Funktionen.
-- Neue Farben, Schriftarten oder ein Redesign der bestehenden Designsprache.
+## Korrekturumfang
 
-## Qualitätssicherung und Abnahme
+- [x] Eigene HEARO-orientierte Dark-Farbpalette im Design System.
+- [x] Dark Mode als aktives Theme unabhängig von der Android-Systemeinstellung.
+- [x] Navigation um Domains und Tags erweitert.
+- [x] Eigener Domain-Screen mit Standarddomain-Kennzeichnung.
+- [x] Eigener Tag-Screen mit Suche und Navigation zur gefilterten URL-Liste.
+- [x] Domain- und Tag-Dropdowns aus der Short-URL-Hauptansicht entfernt.
+- [x] Neue Tags direkt beim Erstellen/Bearbeiten einer Short URL erfassbar.
+- [x] Dashboard mit klaren Einstiegen in die drei Hauptbereiche.
+- [ ] Compose-UI-Tests für Dark Theme und Navigation.
+- [ ] Unit-/Lint-/Debug-Build erfolgreich.
+- [ ] Manuelle Prüfung auf echtem Android-Gerät.
 
-- [ ] Unit-Tests erfolgreich.
-- [ ] Android Lint erfolgreich.
-- [ ] Debug-Build erfolgreich.
-- [ ] First-Run-Instrumentierungstest in einer geeigneten Emulator-Umgebung erfolgreich.
-- [ ] Navigation zwischen globalen und instanzbezogenen Screens manuell geprüft.
-- [ ] Mehrere Profile einschließlich gleicher Server-URL mit unterschiedlichen API-Keys geprüft.
-- [ ] Vollständiger CI-Lauf auf dem finalen Commit grün.
+## Abnahme
 
-EP5 wird erst nach erfolgreicher Prüfung der verfügbaren CI-Jobs und der manuellen Android-Validierung als vollständig abgeschlossen markiert.
+EP5 bleibt offen, bis CI grün ist und die Darstellung auf einem realen Gerät geprüft wurde. Light Mode ist nicht Bestandteil dieser Korrekturrunde.

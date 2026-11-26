@@ -111,6 +111,39 @@ class ShortUrlsViewModel(
         }
     }
 
+    fun loadMetadata() {
+        viewModelScope.launch {
+            mutableState.value = mutableState.value.copy(loading = true, error = null)
+            try {
+                val snapshot = getProfiles()
+                val profileId = snapshot.activeProfileId
+                val profile = snapshot.profiles.firstOrNull { it.id == profileId }
+                if (profileId == null || profile == null) {
+                    mutableState.value = mutableState.value.copy(loading = false, error = "NO_ACTIVE_PROFILE")
+                    return@launch
+                }
+                val domains = metadata.domains(profileId)
+                val tags = metadata.tags(profileId)
+                if (getProfiles().activeProfileId == profileId) {
+                    mutableState.value = mutableState.value.copy(
+                        profileId = profileId,
+                        profileName = profile.name,
+                        availableDomains = domains,
+                        availableTags = tags,
+                        loading = false,
+                        error = null,
+                    )
+                } else {
+                    mutableState.value = mutableState.value.copy(loading = false)
+                }
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (_: Exception) {
+                mutableState.value = mutableState.value.copy(loading = false, error = "METADATA_FAILED")
+            }
+        }
+    }
+
     fun search(value: String) {
         mutableState.value = mutableState.value.copy(searchTerm = value)
         load(1)
