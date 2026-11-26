@@ -7,6 +7,11 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
@@ -18,6 +23,7 @@ fun LinkPilotApp(
     shortUrlsViewModel: ShortUrlsViewModel,
 ) {
     val connectionState by connectionViewModel.state.collectAsState()
+    val isOnline = rememberNetworkAvailability()
     when {
         connectionState.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
             CircularProgressIndicator()
@@ -29,6 +35,8 @@ fun LinkPilotApp(
         else -> MainNavigationShell(
             connectionViewModel = connectionViewModel,
             shortUrlsViewModel = shortUrlsViewModel,
+            isOnline = isOnline,
+            onRetry = { connectionViewModel.refresh(); shortUrlsViewModel.load() },
             activeProfile = connectionState.profiles.firstOrNull { it.id == connectionState.activeProfileId },
         )
     }
@@ -139,7 +147,7 @@ private fun MainNavigationShell(
                 )
             },
         ) { padding ->
-            Box(Modifier.fillMaxSize().padding(padding)) {
+            Column(Modifier.fillMaxSize().padding(padding)) {\n                if (!isOnline) {\n                    OfflineStatusBanner(onRetry = onRetry)\n                }\n                Box(Modifier.weight(1f).fillMaxWidth()) {
                 when (destination) {
                     AppDestination.DASHBOARD -> DashboardScreen(activeProfile, onNavigate = ::navigate)
                     AppDestination.SHORT_URLS -> ShortUrlsScreen(shortUrlsViewModel)

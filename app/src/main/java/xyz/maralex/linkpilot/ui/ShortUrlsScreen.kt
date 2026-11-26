@@ -482,183 +482,71 @@ private fun ShortUrlEditorDialog(
     onDismiss: () -> Unit,
     onSave: (ShortUrlDraft) -> Unit,
 ) {
-    var step by remember(initial) { mutableIntStateOf(0) }
     var longUrl by remember(initial) { mutableStateOf(initial?.longUrl.orEmpty()) }
     var customSlug by remember(initial) { mutableStateOf("") }
     var selectedDomain by remember(initial) { mutableStateOf(initial?.domain.orEmpty()) }
     var itemTitle by remember(initial) { mutableStateOf(initial?.title.orEmpty()) }
     var selectedTags by remember(initial) { mutableStateOf(initial?.tags.orEmpty()) }
     var newTag by remember(initial) { mutableStateOf("") }
-    val creating = initial == null
-    val canContinue = when (step) {
-        0 -> runCatching { Uri.parse(longUrl.trim()).let { it.scheme in setOf("http", "https") && !it.host.isNullOrBlank() } }.getOrDefault(false)
-        else -> true
-    }
     AlertDialog(
-        onDismissRequest = { if (!saving) onDismiss() },
-        title = {
-            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text(title)
-                if (creating) {
-                    Text(
-                        when (step) {
-                            0 -> "Schritt 1 von 3 · Ziel"
-                            1 -> "Schritt 2 von 3 · Zuordnung"
-                            else -> "Schritt 3 von 3 · Prüfen & erstellen"
-                        },
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    LinearProgressIndicator(
-                        progress = { (step + 1) / 3f },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
-        },
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
         text = {
-            Column(
-                Modifier.fillMaxWidth().heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                when (step) {
-                    0 -> {
-                        Text("Wohin soll dein Kurzlink weiterleiten?", style = MaterialTheme.typography.titleMedium)
-                        OutlinedTextField(
-                            value = longUrl,
-                            onValueChange = { longUrl = it },
-                            modifier = Modifier.fillMaxWidth(),
-                            label = { Text(stringResource(R.string.short_urls_long_url)) },
-                            placeholder = { Text("https://example.com/meine-seite") },
-                            singleLine = true,
-                            isError = longUrl.isNotBlank() && !canContinue,
-                        )
-                        if (longUrl.isNotBlank() && !canContinue) {
-                            Text("Bitte eine gültige HTTP- oder HTTPS-Zieladresse eingeben.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                        }
-                        if (creating) {
-                            OutlinedTextField(
-                                value = customSlug,
-                                onValueChange = { customSlug = it },
-                                modifier = Modifier.fillMaxWidth(),
-                                label = { Text(stringResource(R.string.short_urls_custom_slug)) },
-                                singleLine = true,
-                            )
-                        }
-                    }
-                    1 -> {
-                        Text("Lege fest, wie dein Kurzlink organisiert wird.", style = MaterialTheme.typography.titleMedium)
-                        if (creating && domains.isNotEmpty()) {
-                            Text("Domain", style = MaterialTheme.typography.labelLarge)
-                            domains.forEach { domain ->
-                                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                    RadioButton(
-                                        selected = selectedDomain == domain,
-                                        onClick = { selectedDomain = domain },
-                                    )
-                                    Text(domain)
+            Column(Modifier.fillMaxWidth().heightIn(max = 460.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(longUrl, { longUrl = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.short_urls_long_url)) }, singleLine = true)
+                if (initial == null) {
+                    OutlinedTextField(customSlug, { customSlug = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.short_urls_custom_slug)) }, singleLine = true)
+                    if (domains.isNotEmpty()) {
+                        var expanded by remember { mutableStateOf(false) }
+                        Box {
+                            OutlinedButton(onClick = { expanded = true }) {
+                                Text(selectedDomain.ifBlank { stringResource(R.string.short_urls_default_domain) })
+                            }
+                            DropdownMenu(expanded, { expanded = false }) {
+                                domains.forEach { domain ->
+                                    DropdownMenuItem(text = { Text(domain) }, onClick = { selectedDomain = domain; expanded = false })
                                 }
                             }
-                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                RadioButton(selected = selectedDomain.isBlank(), onClick = { selectedDomain = "" })
-                                Text(stringResource(R.string.short_urls_default_domain))
-                            }
-                        }
-                        OutlinedTextField(
-                            value = itemTitle,
-                            onValueChange = { itemTitle = it },
-                            modifier = Modifier.fillMaxWidth(),
-                            label = { Text(stringResource(R.string.short_urls_title_field)) },
-                            singleLine = true,
-                        )
-                        OutlinedTextField(
-                            value = newTag,
-                            onValueChange = { newTag = it },
-                            modifier = Modifier.fillMaxWidth(),
-                            label = { Text("Neuen Tag hinzufügen") },
-                            singleLine = true,
-                        )
-                        SecondaryActionButton(
-                            onClick = {
-                                val value = newTag.trim()
-                                if (value.isNotEmpty() && selectedTags.none { it.equals(value, ignoreCase = true) }) {
-                                    selectedTags = selectedTags + value
-                                }
-                                newTag = ""
-                            },
-                            enabled = newTag.isNotBlank(),
-                        ) { Text("Tag übernehmen") }
-                        tags.forEach { tag ->
-                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                Checkbox(
-                                    checked = tag in selectedTags,
-                                    onCheckedChange = { checked ->
-                                        selectedTags = if (checked) selectedTags + tag else selectedTags - tag
-                                    },
-                                )
-                                Text(tag)
-                            }
-                        }
-                        if (selectedTags.isNotEmpty()) {
-                            Text("Ausgewählt: " + selectedTags.joinToString(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
-                    else -> {
-                        Text("Bitte prüfe deine Angaben vor dem Erstellen.", style = MaterialTheme.typography.titleMedium)
-                        Text("Zieladresse", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(longUrl.trim(), style = MaterialTheme.typography.bodyMedium)
-                        if (creating) {
-                            Text("Kurzcode", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(customSlug.ifBlank { "Automatisch durch Shlink" })
-                            Text("Domain", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(selectedDomain.ifBlank { "Standard-Domain" })
-                        }
-                        Text("Titel", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(itemTitle.ifBlank { "Kein Titel" })
-                        Text("Tags", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(selectedTags.joinToString().ifBlank { "Keine Tags" })
+                }
+                OutlinedTextField(itemTitle, { itemTitle = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.short_urls_title_field)) }, singleLine = true)
+                Text(stringResource(R.string.short_urls_tags, selectedTags.joinToString().ifBlank { "—" }))
+                OutlinedTextField(newTag, { newTag = it }, Modifier.fillMaxWidth(), label = { Text("Neuen Tag hinzufügen") }, singleLine = true)
+                SecondaryActionButton(
+                    onClick = {
+                        val value = newTag.trim()
+                        if (value.isNotEmpty() && selectedTags.none { it.equals(value, ignoreCase = true) }) selectedTags = selectedTags + value
+                        newTag = ""
+                    },
+                    enabled = newTag.isNotBlank(),
+                ) { Text("Tag übernehmen") }
+                tags.forEach { tag ->
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Checkbox(checked = tag in selectedTags, onCheckedChange = {
+                            selectedTags = if (it) selectedTags + tag else selectedTags - tag
+                        })
+                        Text(tag)
                     }
                 }
             }
         },
         confirmButton = {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (creating && step > 0) {
-                    SecondaryActionButton(onClick = { step-- }, enabled = !saving) { Text("Zurück") }
-                }
-                Button(
-                    onClick = {
-                        if (creating && step < 2) {
-                            step++
-                        } else if (longUrl.isNotBlank() && canContinue) {
-                            onSave(
-                                ShortUrlDraft(
-                                    longUrl = longUrl.trim(),
-                                    customSlug = customSlug.takeIf { creating && it.isNotBlank() },
-                                    domain = selectedDomain.takeIf { creating && it.isNotBlank() },
-                                    title = itemTitle.takeIf { it.isNotBlank() },
-                                    tags = selectedTags,
-                                ),
-                            )
-                        }
-                    },
-                    enabled = !saving && canContinue && longUrl.isNotBlank(),
-                ) {
-                    Text(
-                        when {
-                            saving -> "Speichert …"
-                            creating && step < 2 -> "Weiter"
-                            creating -> "Short URL erstellen"
-                            else -> "Änderungen speichern"
-                        },
+            Button(
+                onClick = {
+                    if (longUrl.isNotBlank()) onSave(
+                        ShortUrlDraft(
+                            longUrl = longUrl.trim(),
+                            customSlug = customSlug.takeIf { initial == null && it.isNotBlank() },
+                            domain = selectedDomain.takeIf { initial == null && it.isNotBlank() },
+                            title = itemTitle.takeIf { it.isNotBlank() },
+                            tags = selectedTags,
+                        ),
                     )
-                }
-            }
+                },
+                enabled = !saving && longUrl.isNotBlank(),
+            ) { Text(if (saving) "Speichert …" else "Short URL speichern") }
         },
-        dismissButton = {
-            SecondaryActionButton(onClick = onDismiss, enabled = !saving) {
-                Text(stringResource(R.string.cancel_edit))
-            }
-        },
+        dismissButton = { SecondaryActionButton(onClick = onDismiss, enabled = !saving) { Text(stringResource(R.string.cancel_edit)) } },
     )
 }
