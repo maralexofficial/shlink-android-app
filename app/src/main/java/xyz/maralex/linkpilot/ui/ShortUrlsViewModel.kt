@@ -80,7 +80,43 @@ class ShortUrlsViewModel(
                     tags = current.tags,
                     domain = current.domain,
                 )
-                val result = listShortUrls(profileId, query)
+                val defaultDomain = current.availableDomains.firstOrNull { it.isDefault }?.domain
+                val result = if (current.domain != null && current.domain == defaultDomain) {
+                    // Shlink treats its default domain as an unassigned domain on short URLs.
+                    // Fetch all matching records without the domain parameter and filter locally.
+                    val allDefaultDomainItems = mutableListOf<ShortUrl>()
+                    var apiPage = 1
+                    var apiPagesCount: Int
+                    do {
+                        val apiResult = listShortUrls(
+                            profileId,
+                            query.copy(page = apiPage, itemsPerPage = 100, domain = null),
+                        )
+                        allDefaultDomainItems += apiResult.items.filter {
+                            it.domain == null || it.domain == defaultDomain
+                        }
+                        apiPagesCount = apiResult.pagination.pagesCount
+                        apiPage++
+                    } while (apiPage <= apiPagesCount)
+
+                    val totalItems = allDefaultDomainItems.size
+                    val pagesCount = (totalItems + query.itemsPerPage - 1) / query.itemsPerPage
+                    val pageItems = allDefaultDomainItems
+                        .drop((page - 1) * query.itemsPerPage)
+                        .take(query.itemsPerPage)
+                    ShortUrlPage(
+                        items = pageItems,
+                        pagination = ShortUrlPagination(
+                            currentPage = page,
+                            pagesCount = pagesCount,
+                            itemsPerPage = query.itemsPerPage,
+                            itemsInCurrentPage = pageItems.size,
+                            totalItems = totalItems,
+                        ),
+                    )
+                } else {
+                    listShortUrls(profileId, query)
+                }
                 val domains = metadata.domains(profileId)
                 val tags = metadata.tags(profileId)
                 if (generation != requestGeneration) return@launch
