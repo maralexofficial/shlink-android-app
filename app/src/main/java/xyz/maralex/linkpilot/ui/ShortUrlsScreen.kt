@@ -321,6 +321,7 @@ private fun UrlPreview(url: String) {
         val bitmap = runCatching { UrlPreviewCache.load(context, url) }.getOrNull()
         value = UrlPreviewState(bitmap = bitmap, loading = false)
     }
+    val previewBitmap = preview.bitmap
     Box(
         modifier = Modifier
             .size(width = 112.dp, height = 76.dp)
@@ -333,8 +334,8 @@ private fun UrlPreview(url: String) {
         contentAlignment = Alignment.Center,
     ) {
         when {
-            preview.bitmap != null -> Image(
-                bitmap = preview.bitmap.asImageBitmap(),
+            previewBitmap != null -> Image(
+                bitmap = previewBitmap.asImageBitmap(),
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop,
