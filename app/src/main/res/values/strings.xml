@@ -56,4 +56,10 @@
     <string name="short_urls_custom_slug">Eigener Kurzcode (optional)</string>
     <string name="short_urls_default_domain">Standard-Domain</string>
     <string name="short_urls_title_field">Titel (optional)</string>
+    <string name="short_urls_save_error">Short URL konnte nicht gespeichert werden. Eingaben, Verbindung und Berechtigungen prüfen.</string>
+    <string name="short_urls_domain">Domain: %1$s</string>
+    <string name="short_urls_valid_since">Gültig ab: %1$s</string>
+    <string name="short_urls_valid_until">Gültig bis: %1$s</string>
+    <string name="short_urls_max_visits">Besuchslimit: %1$d</string>
+    <string name="short_urls_slug_readonly">Kurzcode und Domain können nach dem Erstellen nicht geändert werden.</string>
 </resources>
