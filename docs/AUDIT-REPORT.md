@@ -3,7 +3,7 @@
 **Audit-Basis:** `main`  
 **Baseline-Commit:** `79c61e8654866f781993b30ab807aced6b2fc298`  
 **Stand:** 2026-11-26  
-**Status:** Phase 0 und Phase 1 abgeschlossen; Phase 2 implementiert mit Geräteverifikation ausstehend; Phase 3 bis Phase 6 dokumentiert, Umsetzung ausstehend  
+**Status:** Phase 0 und Phase 1 abgeschlossen; Phase 2 implementiert mit Geräteverifikation ausstehend; Phase 3 bis Phase 7 dokumentiert, Umsetzung ausstehend  
 **Änderungsregel:** Auditphasen sind zunächst read-only. Produktivcode wird erst nach separater Freigabe geändert.
 
 ## Ziel und Vorgehen
@@ -211,3 +211,46 @@ Vollständige Befunde, Risiken, Behebungspläne und Akzeptanzkriterien stehen in
 
 - Der erfolgreiche Run #212 belegt ausschließlich die tatsächlich ausgeführten Schritte des Standard-CI-Workflows. Er belegt keine Instrumentation-/Emulator-/Geräteausführung und keinen manuellen signierten DEBUG-Build.
 - Keine lokale Gradle-Ausführung oder Gerätemessung wurde im Rahmen dieses read-only Audits gestartet.
+
+
+## Phase 7 – Dokumentation & Release Readiness (Audit dokumentiert)
+
+**Status:** Findings DOC-001 bis DOC-004 und REL-001 dokumentiert. Read-only-Abgleich; keine Produktivcode-, Build- oder Dokumentationskorrekturen in dieser Phase. Umsetzung benötigt eine separate Freigabe.
+
+### Geprüfte Quellen
+
+README, ARCHITECTURE, TECHNICAL-SPECIFICATION, EP0–EP7-Dokumente, EP4 API-Vertrag, DEBUG-BUILD-Anleitung, ADR-Index und ADR-0001 bis ADR-0009 wurden mit dem aktuellen Gradle-/Version-Catalog-Stand, AndroidManifest, Ressourcen, Modulstruktur, Quellcode-Dateibaum und Workflows abgeglichen.
+
+### Aktueller Build- und Release-Status
+
+- Der Standard-CI-Workflow führt ./gradlew --no-daemon test lint assembleDebug aus.
+- CI Run #213 für Commit c029f3e0636f4020810f9d77471e92c514920117 ist erfolgreich abgeschlossen.
+- Der manuelle DEBUG-Workflow validiert Signing-Secrets, baut/signiert app-debug.apk, prüft Signatur und Application ID und lädt ein Artifact hoch.
+- Es ist kein separater Release-Build-/AAB-/Play-Store-Veröffentlichungsworkflow im geprüften Repository vorhanden.
+- app/build.gradle.kts setzt versionCode 1 und versionName 0.1.0; eine Release-Versionierungs-/Freigabestrategie ist nicht dokumentiert.
+- AndroidManifest deaktiviert Backups und Cleartext-Traffic; INTERNET und ACCESS_NETWORK_STATE sind deklariert.
+- Launcher-Assets liegen unter drawable-nodpi/drawable sowie mipmap-anydpi-v26. Das Adaptive Icon referenziert Foreground, Background und Monochrome.
+- ADR-Index und ADR-Dateien 0001–0009 sind vorhanden und als Accepted gelistet.
+
+### Findings DOC-001 bis DOC-004 und REL-001
+
+- **DOC-001 (Mittel):** DEBUG-BUILD.md behauptet, dass der reguläre Android-CI-Workflow Compose-Emulator-Tests ausführt. Der aktuelle ci.yml führt nur test, lint und assembleDebug aus; Instrumentation wird nicht ausgeführt.
+- **DOC-002 (Mittel):** Projektstatus und Feature-Scope sind zwischen README, ARCHITECTURE und TECHNICAL-SPECIFICATION nicht einheitlich. README sagt EP0–EP6 implementation present und listet Analytics, QR, Sharing und Light Theme als zukünftigen Scope; die technische Spezifikation führt Analytics, Sharing und weitere Funktionen weiterhin im MVP-Kernumfang. README verlinkt außerdem EP7 nicht als Projektphase.
+- **DOC-003 (Niedrig):** Statusfelder mehrerer Basis-/Architekturdokumente sind nicht als historische Momentaufnahme gekennzeichnet oder spiegeln nicht den aktuellen Audit-/Implementierungsstand wider. ARCHITECTURE nennt EP6-Implementierung und CI-Abnahme noch in Arbeit, während der aktuelle Standard-CI-Run #213 erfolgreich ist. Historische EP0-/EP1-Berichte sind dagegen bewusst als damalige Baseline zu erhalten.
+- **DOC-004 (Mittel):** EP4-/EP5-/EP6-/EP7-Abnahmestände und README/Audit-Status sind nicht in einer zentralen aktuellen Release-Readiness-Übersicht konsolidiert. Offene Geräte-/Instrumentation- und manuelle UI-Prüfungen müssen klar von erledigten JVM-CI-Prüfungen unterschieden bleiben.
+- **REL-001 (Hoch, Release-Blocker):** Im Repository ist ein manueller signierter DEBUG-APK-Workflow vorhanden, aber keine dokumentierte und automatisiert validierte Release-Artefaktkette (Release-Build/AAB, Release-Signing, Versionierung, Artefaktprüfung und Play-Store-Vorbereitung). Die App-Version steht aktuell auf 0.1.0 / versionCode 1. Das ist kein Fehler des DEBUG-Builds, verhindert aber eine belastbare Aussage zur Play-Store-Release-Reife.
+
+### Positive Ergebnisse
+
+- Die Modulstruktur im Dokument entspricht settings.gradle.kts: app, core:domain, core:data und core:designsystem.
+- Build-Baseline JDK 21, Gradle 9.3.1, AGP 9.1.1, Kotlin 2.2.10 und SDK 36 stimmt mit den zentralen Builddateien überein.
+- Application ID xyz.maralex.linkpilot und minSdk 26 stimmen mit app/build.gradle.kts überein.
+- Manifest-Sicherheitskonfiguration und Adaptive-Icon-Deklaration sind vorhanden.
+- ADR-Index enthält ADR-0001 bis ADR-0009; die Dateien sind vorhanden.
+- README verweist auf die zentralen Architektur-, API-, Audit- und DEBUG-Build-Dokumente.
+
+### Abgrenzung
+
+- CI #213 bestätigt Unit-Tests, Lint und Debug-Assembly, nicht Android-Instrumentation, Geräteabnahme, Release-Build oder Play-Store-Readiness.
+- Kein manueller DEBUG-Workflow wurde in dieser Phase gestartet; Secret-Konfiguration und tatsächliche APK-Installation wurden nicht verifiziert.
+- Keine Play-Store-Daten-Safety-/Privacy-Erklärung wurde als vollständig verifiziert bewertet. Diese muss vor Veröffentlichung anhand tatsächlicher Datenflüsse und Google-Play-Anforderungen separat erstellt/geprüft werden.

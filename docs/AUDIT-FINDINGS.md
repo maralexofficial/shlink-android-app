@@ -338,3 +338,56 @@
 - **Risiko:** Lücken in kritischen Pfaden sind schwerer über Zeit sichtbar; reine Testanzahl sagt wenig über tatsächlich ausgeführte Logik aus.
 - **Behebungsplan:** Coverage-Tooling und Modulaggregation evaluieren; zunächst Berichte als CI-Artefakte bereitstellen; eine Schwelle erst nach Baseline und risikobasierter Abstimmung festlegen, nicht pauschal erzwingen.
 - **Verifikation:** Coverage-Bericht wird reproduzierbar erzeugt und in CI veröffentlicht; Schwellenwerte – falls später beschlossen – sind dokumentiert und auf relevante Module begrenzt.
+
+
+## Dokumentation & Release Readiness (Phase 7)
+
+### DOC-001 – DEBUG-Build-Anleitung beschreibt falschen CI-Testumfang
+
+- **Status:** Offen – Audit-Finding, Umsetzung nicht freigegeben
+- **Priorität:** Mittel
+- **Datei:** docs/DEBUG-BUILD.md
+- **Befund:** Abschnitt "Separation from CI" sagt, der reguläre Android CI Workflow sei für Compose emulator tests zuständig. .github/workflows/ci.yml führt tatsächlich ./gradlew --no-daemon test lint assembleDebug aus und enthält keinen Emulator- oder connectedAndroidTest-Job.
+- **Risiko:** Entwickler erwarten eine automatisierte Instrumentation-Abdeckung, die der Pipeline nicht entspricht; Sicherheits-/UI-Tests könnten fälschlich als CI-verifiziert gelten.
+- **Behebungsplan:** DEBUG-BUILD.md mit tatsächlichem Workflow abgleichen. Klar benennen: Standard-CI führt JVM-Tests, Lint und Debug-Assembly aus; Android-Instrumentation benötigt eine separate Geräte-/Emulatorausführung. Links zu Testanweisungen und Phase-6-Finding ergänzen.
+- **Verifikation:** Jede CI-Aussage in README/DEBUG-BUILD entspricht exakt den Workflow-Schritten; keine Aussage behauptet Emulator-Tests im Standard-CI.
+
+### DOC-002 – Produktumfang und Projektstatus widersprechen sich zwischen den zentralen Dokumenten
+
+- **Status:** Offen – Dokumentationskonsistenz
+- **Priorität:** Mittel
+- **Dateien:** README.md; docs/ARCHITECTURE.md; docs/TECHNICAL-SPECIFICATION.md
+- **Befund:** README beschreibt Analytics, QR-Code, Sharing und Light Theme als zukünftigen Umfang und sagt EP0–EP6 implementation present. TECHNICAL-SPECIFICATION führt Analytics, Teilen und weitere Funktionen weiterhin als MVP-Kernumfang. ARCHITECTURE und README verwenden unterschiedliche Status-/Scope-Abgrenzungen; README verweist nicht auf EP7.
+- **Risiko:** Entwickler und Nutzer können nicht zuverlässig erkennen, welche Funktionen implementiert, geplant, bewusst ausgeschlossen oder noch nicht freigegeben sind.
+- **Behebungsplan:** Eine kanonische Feature-Matrix erstellen: Implementiert, teilweise implementiert, geplant, bewusst nicht im MVP. README als Einstieg verwenden; TECHNICAL-SPECIFICATION zwischen aktuellem MVP und Future Scope trennen; EP7 und Auditstatus verlinken. Keine Funktion als vorhanden deklarieren, nur weil sie in einer frühen MVP-Wunschliste steht.
+- **Verifikation:** Jede Feature-Aussage ist durch aktuellen Code/Screen oder explizit markierten Future-Scope belegt; Dokumente verwenden identische Statusbegriffe.
+
+### DOC-003 – Statusangaben in Architektur-/Phasendokumenten sind nicht als Snapshot abgegrenzt
+
+- **Status:** Offen – Dokumentationskonsistenz
+- **Priorität:** Niedrig
+- **Dateien:** docs/ARCHITECTURE.md; docs/EP0-BASELINE.md; docs/EP1-ARCHITECTURE-SPECIFICATION.md; weitere EP-Dokumente
+- **Befund:** ARCHITECTURE.md nennt EP6-Implementierung und CI-Abnahme "in Arbeit", obwohl CI Run #213 auf aktuellem main erfolgreich ist. EP0/EP1 sind ausdrücklich historische Baseline-/Abschlussberichte und sollen nicht rückwirkend auf den aktuellen Code umgeschrieben werden. Andere EP-Dokumente enthalten historische CI-Run-IDs und offene Abnahmekriterien, die ohne Snapshot-Datum leicht als aktueller Status missverstanden werden.
+- **Risiko:** Falsche Projektstatus-Aussagen und unnötige Verwirrung bei späteren Audits.
+- **Behebungsplan:** Aktuelle Statusübersicht an einer zentralen Stelle führen und bei historischen EP-Dokumenten "Status zum Abschlusszeitpunkt" bzw. Snapshot-Datum kenntlich machen. Historische Baseline-Fakten nicht nachträglich verändern. ARCHITECTURE-Status auf aktuellen dokumentierten Stand bringen.
+- **Verifikation:** Historische Dokumente bleiben nachvollziehbar; aktuelle Statusübersicht stimmt mit GitHub HEAD, CI und offenen Findings überein.
+
+### DOC-004 – EP-Abnahmekriterien und Release-Restarbeiten sind nicht zentral konsolidiert
+
+- **Status:** Offen – Release-Dokumentationslücke
+- **Priorität:** Mittel
+- **Dateien:** README.md; docs/EP4-IMPLEMENTATION-PLAN.md; docs/EP5-UX-NAVIGATION.md; docs/EP6-UI-UX-REDESIGN.md; docs/EP7-DIALOG-VALIDATION-NETWORK.md; docs/AUDIT-REPORT.md
+- **Befund:** Einzelne EP-Dokumente führen noch offene Instrumentation-/Geräteprüfungen und ältere CI-Statusangaben. README und Audit-Report nennen nicht in einer kompakten Release-Readiness-Übersicht, welche Abnahmen tatsächlich noch offen sind.
+- **Risiko:** Ein erfolgreicher Standard-CI-Lauf kann mit vollständiger Produktabnahme verwechselt werden; manuelle Geräteprüfungen und Sicherheits-/UI-Restrisiken geraten aus dem Blick.
+- **Behebungsplan:** Aktuelle Release-Readiness-Checkliste mit Verweisen auf Phase 2–7 anlegen. Status pro Prüfung: bestanden (mit Nachweis), offen, nicht anwendbar. JVM-CI, Instrumentation, Samsung-Gerät, manueller DEBUG-Signing-Lauf und Release-Artefakt strikt unterscheiden.
+- **Verifikation:** Jede offene Abnahme ist einem Finding/Testfall/Run zugeordnet; keine offenen manuellen Prüfungen werden als bestanden markiert.
+
+### REL-001 – Keine vollständige Release-Artefakt- und Play-Store-Kette dokumentiert/validiert
+
+- **Status:** Offen – Release-Blocker
+- **Priorität:** Hoch
+- **Dateien:** app/build.gradle.kts; .github/workflows/ci.yml; .github/workflows/debug-build.yml; docs/DEBUG-BUILD.md; fehlende Release-Checkliste
+- **Befund:** Es existiert ein manueller signierter DEBUG-APK-Workflow. Im geprüften Repository ist kein separater Release-Build-/AAB-/Release-Signing-/Play-Store-Workflow definiert. app/build.gradle.kts setzt versionCode=1 und versionName="0.1.0". Es gibt keine dokumentierte Release-Versionierungs- und Freigabekette.
+- **Risiko:** Ein DEBUG-Artefakt ist kein Release-Nachweis. Release-Konfiguration, App Bundle, Release-Key-Verwahrung, Versionsinkrement, Artefaktprüfung, Datenschutz-/Data-Safety-Angaben und Store-Metadaten könnten erst unmittelbar vor Veröffentlichung auffallen.
+- **Behebungsplan:** Release-Anforderungen und Verantwortlichkeiten festlegen; versionCode/versionName-Strategie definieren; Release-Build (APK/AAB) getrennt von DEBUG aufsetzen; Release-Signing ausschließlich über geschützte Secrets/Umgebung; Artefakt-ID/Signatur/Manifest prüfen; Privacy/Data Safety anhand realer Datenflüsse erstellen; Store-Listing, Screenshots, Icon und bekannte Einschränkungen als Checkliste führen. Kein automatischer Store-Upload ohne gesonderte Freigabe.
+- **Verifikation:** Reproduzierbarer Release-Build; AAB/APK-Signatur und Package-ID geprüft; Version korrekt; Secrets nicht im Log; Privacy-/Data-Safety-Inhalte fachlich bestätigt; Release-Checkliste vollständig. Bis dahin bleibt Release-Readiness offen.

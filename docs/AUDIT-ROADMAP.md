@@ -61,10 +61,8 @@ Die Umsetzung sollte in kleinen Teilpaketen erfolgen. ARC-001 bis ARC-003 sind z
 - CI-Workflow-Permissions, Action-Pinning und Artifact-Aufbewahrung prüfen.
 
 ### Phase 7 – Dokumentation & Release Readiness
-- README, technische Spezifikation, Architektur und tatsächliche Features abgleichen.
-- Signing-Secrets, Debug-/Release-Trennung, Versionierung und APK-Metadaten.
-- Privacy-/Data-Safety-Aussagen und Play-Store-Anforderungen.
-- Release-Checkliste und bekannte Einschränkungen.
+- Audit abgeschlossen und dokumentiert; DOC-001 bis DOC-004 und REL-001 sind offen.
+- Umsetzung und Abnahmekriterien siehe Behebungsplan Phase 7 am Ende dieses Dokuments.
 
 ### Phase 8 – Abschluss
 - Alle Findings verifiziert oder als Risiko akzeptiert.
@@ -133,3 +131,16 @@ Die Umsetzung benötigt eine separate Freigabe. STAB-003 und STAB-005 sind Perfo
 | 5 | TEST-005 | Coverage-Berichte als Baseline einführen | Modulbezogener Coverage-Bericht als CI-Artefakt verfügbar |
 
 Abhängigkeiten: TEST-001 und TEST-002 vor dem finalen Release-Readiness-Gate; TEST-003 vor einer Release-Freigabe. TEST-004 benötigt konfigurierte Repository-Secrets und eine manuelle Ausführung. TEST-005 ist zunächst messend, ohne sofortige harte Mindestschwelle. Umsetzung erst nach separater Freigabe.
+
+
+## Behebungsplan Phase 7 – Dokumentation & Release Readiness
+
+| Reihenfolge | Findings | Maßnahme | Abnahmekriterium |
+| --- | --- | --- | --- |
+| 1 | DOC-001 | CI-Aussagen in DEBUG-BUILD.md korrigieren | Dokument stimmt exakt mit ci.yml überein |
+| 2 | DOC-002 | Kanonische Feature-/Scope-Matrix erstellen und README/TECHNICAL-SPECIFICATION synchronisieren | Implementiert/geplant/nicht im MVP eindeutig getrennt |
+| 3 | DOC-003 | Historische Snapshot-Statusangaben kennzeichnen; Architekturstatus aktualisieren | Historische Fakten bleiben erhalten, aktueller Status ist eindeutig |
+| 4 | DOC-004 | Zentrale Release-Readiness-Checkliste mit allen offenen EP-/Audit-Abnahmen | Jede Abnahme hat Status und Nachweis/Referenz |
+| 5 | REL-001 | Release-Artefakt-, Signing-, Versionierungs- und Play-Store-Prozess spezifizieren und validieren | Reproduzierbares Release-AAB/APK, Signatur, Version und Store-/Privacy-Checkliste bestätigt |
+
+REL-001 ist ein Release-Blocker und muss vor einer öffentlichen Veröffentlichung geschlossen sein. Keine Veröffentlichung und kein Store-Upload ist Bestandteil der Audit- oder Dokumentationskorrektur. Umsetzung erst nach separater Freigabe.

@@ -138,3 +138,23 @@ undefined
 | TEST-005 | Coverage-Bericht erzeugen | Modulbezogener Bericht wird als CI-Artefakt bereitgestellt | Gradle/GitHub Actions |
 | Phase 6 | Gradle Wrapper / JDK / Android SDK | Versionen und Wrapper-Prüfsumme sind festgelegt | Static |
 | Phase 6 | Workflow-Berechtigungen und Keystore-Cleanup | Minimale Berechtigungen, temporäre Schlüsseldatei wird immer entfernt | Static/Actions |
+
+
+## Phase 7 – Dokumentation & Release Readiness
+
+| Finding / Bereich | Testfall | Erwartetes Ergebnis | Testebene |
+| --- | --- | --- | --- |
+| DOC-001 | ci.yml gegen DEBUG-BUILD.md abgleichen | Nur test, lint und assembleDebug als Standard-CI-Schritte beschrieben; Instrumentation separat | Static documentation review |
+| DOC-002 | Feature-Matrix gegen Screens, ViewModels und Use Cases prüfen | Implementierte und geplante Funktionen sind eindeutig getrennt | Code/document review |
+| DOC-002 | README-Verlinkungen prüfen | EP0–EP7, Architektur, API-Vertrag, Audit und Build-Anleitungen erreichbar | Link review |
+| DOC-003 | Historische EP0-/EP1-Berichte prüfen | Baseline bleibt unverändert und klar als historische Momentaufnahme gekennzeichnet | Documentation review |
+| DOC-003 | ARCHITECTURE Status prüfen | Aktueller Status entspricht Repository-/Auditstatus | Documentation review |
+| DOC-004 | Offene EP4–EP7-Abnahmen zusammentragen | Jede Geräte-/Instrumentation-/CI-Prüfung besitzt Status und Nachweis | Release checklist review |
+| REL-001 | Release-Versionierung definieren | versionCode wird monoton erhöht; versionName folgt dokumentierter Semantik | Build configuration review |
+| REL-001 | Release APK/AAB bauen | Erwartetes Release-Artefakt entsteht reproduzierbar | GitHub Actions |
+| REL-001 | Release-Artefakt prüfen | Package ID, Version, Manifest und Signatur stimmen | Android build tools |
+| REL-001 | Signing-Secrets prüfen | Release-Key nur in geschützter Umgebung, keine Secrets im Log/Repo | Security review |
+| REL-001 | Privacy/Data Safety abgleichen | Datenflüsse, Berechtigungen, Netzwerk und Telemetrieaussagen sind belegt | Privacy review |
+| REL-001 | Play-Store-Checkliste prüfen | Store-Metadaten, Icon, Screenshots, Datenschutz-URL und bekannte Einschränkungen dokumentiert | Manual release review |
+| Phase 7 | DEBUG-APK-Workflow separat ausführen | Signiertes DEBUG-Artefakt verifiziert und auf Gerät installiert | workflow_dispatch/device |
+| Phase 7 | CI-Nachweis | Aktueller Commit hat erfolgreichen Standard-CI-Lauf | GitHub Actions |
