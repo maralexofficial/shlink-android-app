@@ -134,7 +134,7 @@ Zusätzliche Fehlerfelder bleiben verfügbar, wenn sie für feldbezogene Validie
 
 ## 5. Funktionale API-Bereiche
 
-Die exakten Pfade und Request-/Response-Schemas müssen in EP3 anhand der dann aktuellen offiziellen OpenAPI-Spezifikation festgelegt und als API-Vertragstests abgebildet werden. Die folgende Liste beschreibt die benötigten Fähigkeiten, nicht eine ungeprüfte Festschreibung einzelner JSON-Felder.
+Die Short-URL-Endpunkte und die in EP4 verwendeten Request-/Response-Schemas sind in `docs/EP4-API-CONTRACT.md` festgehalten und durch MockWebServer-Vertragstests abgesichert.
 
 | Bereich | Erforderliche Operationen |
 | --- | --- |
@@ -167,7 +167,17 @@ Die UI muss Eingaben serverseitig validieren lassen und Fehler wie nicht eindeut
 - Keine automatische Wiederholung eines Lösch- oder Erstellungsrequests nach unklarem Netzwerkabbruch.
 - Nach erfolgreicher Mutation gezieltes Aktualisieren der betroffenen Listen/Details.
 
-## 6. Analytics
+## 6. EP4 – implementierte Short-URL-Funktionen
+
+- Serverseitige Pagination, Suche, Domain- und Tag-Filter.
+- Erstellen mit Ziel-URL, Custom Slug, Domain, Titel und Tags.
+- Details mit Besuchszahlen, Tags, Domain und Gültigkeits-/Limit-Metadaten.
+- Bearbeiten ausschließlich der im Shlink-PATCH-Vertrag unterstützten Felder.
+- Löschen nach expliziter Bestätigung.
+- API-Fehler 400/401/403/404/409/422/429/5xx werden mit lokalisierten Hinweisen behandelt.
+- Profilwechsel invalidiert laufende Leseantworten; parallele Schreibaktionen werden serialisiert/verhindert.
+
+## 7. Analytics
 
 - Zeiträume und Filter werden an die API übergeben, soweit unterstützt.
 - ISO-8601-Werte werden inklusive Offset geparst.
@@ -177,13 +187,13 @@ Die UI muss Eingaben serverseitig validieren lassen und Fehler wie nicht eindeut
 - Leere Ergebnisse sind kein Fehler.
 - Die App erfindet keine Geo-/Browserdaten, die die Instanz nicht liefert.
 
-## 7. QR und Teilen
+## 8. QR und Teilen
 
 Shlinks QR-Code-Generierung ist in der aktuellen Installationsdokumentation als deprecated gekennzeichnet. Daher wird die App nicht von einem Shlink-QR-Endpunkt abhängig sein. QR-Codes sollen lokal aus der finalen Kurz-URL erzeugt werden. Das konkrete QR-Paket wird in EP5 anhand Wartung, Lizenz, Offlinefähigkeit und Tests ausgewählt.
 
 Teilen nutzt Android Sharesheet. Kopieren/Teilen ist eine bewusste Nutzeraktion. Die App sendet keine URL an fremde Dienste, außer der Nutzer wählt explizit eine Ziel-App.
 
-## 8. Persistenz und Datenschutz
+## 9. Persistenz und Datenschutz
 
 - Verbindungsprofil-Metadaten lokal speichern.
 - Jeden API-Key separat verschlüsselt speichern.
@@ -193,7 +203,7 @@ Teilen nutzt Android Sharesheet. Kopieren/Teilen ist eine bewusste Nutzeraktion.
 - Keine Telemetrie ohne gesonderte spätere Produktentscheidung.
 - Analytics-Daten werden standardmäßig nicht dauerhaft lokal archiviert.
 
-## 9. UI-Informationsarchitektur
+## 10. UI-Informationsarchitektur
 
 Primäre Navigation:
 
@@ -215,7 +225,7 @@ Jeder Screen berücksichtigt:
 - Permission/Auth Error
 - Offline/Connection Error
 
-## 10. Internationalisierung und Barrierefreiheit
+## 11. Internationalisierung und Barrierefreiheit
 
 - UI-Strings über Android-Ressourcen, nicht hardcodiert in Composables.
 - Startsprache Deutsch; englische Übersetzungen als zweite Sprache.
@@ -224,7 +234,7 @@ Jeder Screen berücksichtigt:
 - Skalierbare Schrift, ausreichende Kontraste und Touch-Zielgrößen.
 - Dynamische Farben optional, aber mit konsistentem Fallback-Theme.
 
-## 11. Qualitäts- und Abnahmekriterien
+## 12. Qualitäts- und Abnahmekriterien
 
 - API-Key wird nicht im Klartext persistiert oder protokolliert.
 - HTTPS/TLS wird korrekt validiert.
@@ -238,7 +248,7 @@ Jeder Screen berücksichtigt:
 - UI-Tests decken Navigation und kritische Benutzerflüsse ab.
 - Dokumentation stimmt mit implementiertem Verhalten überein.
 
-## 12. Festlegungen und verbleibende Entscheidungen
+## 13. Festlegungen und verbleibende Entscheidungen
 
 | Thema | EP1-Vorschlag | Status |
 | --- | --- | --- |
@@ -250,7 +260,7 @@ Jeder Screen berücksichtigt:
 | API-Kompatibilität | Aktuelle Shlink-API-Version; Vertrag in EP3 verifizieren | Festlegung der Implementierungsphase |
 | QR | Clientseitig | Für spätere Phase vorgesehen |
 
-## 13. Referenzen
+## 14. Referenzen
 
 - [Shlink API Overview](https://shlink.io/documentation/api-docs/)
 - [Authentication](https://shlink.io/documentation/api-docs/authentication/)
