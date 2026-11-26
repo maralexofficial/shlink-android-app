@@ -59,6 +59,24 @@ class ShortUrlsViewModelTest {
     }
 
     @Test
+    fun defaultDomainFilterIncludesShortUrlsWithoutExplicitDomain() = runTest(dispatcher) {
+        repository.domains = listOf(ShlinkDomain("s.example", isDefault = true))
+        repository.allItems = listOf(
+            shortUrl("default").copy(domain = null),
+            shortUrl("custom").copy(domain = "other.example"),
+        )
+
+        viewModel.loadMetadata()
+        advanceUntilIdle()
+        viewModel.filterDomain("s.example")
+        advanceUntilIdle()
+
+        assertEquals(null, repository.lastQuery?.domain)
+        assertEquals(listOf("default"), viewModel.state.value.items.map { it.shortCode })
+        assertEquals(1, viewModel.state.value.totalItems)
+    }
+
+    @Test
     fun lateResponseFromPreviousProfileIsNotPublished() = runTest(dispatcher) {
         val gate = CompletableDeferred<ShortUrlPage>()
         repository.nextPage = gate
@@ -93,19 +111,30 @@ class ShortUrlsViewModelTest {
         var lastProfileId: String? = null
         var lastQuery: ShortUrlQuery? = null
         var nextPage: CompletableDeferred<ShortUrlPage>? = null
+        var domains: List<ShlinkDomain> = emptyList()
+        var allItems: List<ShortUrl> = emptyList()
 
         override suspend fun list(profileId: String, query: ShortUrlQuery): ShortUrlPage {
             lastProfileId = profileId
             lastQuery = query
             val pending = nextPage
             nextPage = null
-            return pending?.await() ?: page("current")
+            if (pending != null) return pending.await()
+            if (allItems.isNotEmpty()) {
+                val items = allItems.drop((query.page - 1) * query.itemsPerPage).take(query.itemsPerPage)
+                val pages = (allItems.size + query.itemsPerPage - 1) / query.itemsPerPage
+                return ShortUrlPage(
+                    items = items,
+                    pagination = ShortUrlPagination(query.page, pages, query.itemsPerPage, items.size, allItems.size),
+                )
+            }
+            return page("current")
         }
         override suspend fun get(profileId: String, shortCode: String, domain: String?) = shortUrl(shortCode)
         override suspend fun create(profileId: String, draft: ShortUrlDraft) = shortUrl("created")
         override suspend fun update(profileId: String, shortCode: String, update: ShortUrlUpdate, domain: String?) = shortUrl(shortCode)
         override suspend fun delete(profileId: String, shortCode: String, domain: String?) = Unit
-        override suspend fun getDomains(profileId: String) = emptyList<ShlinkDomain>()
+        override suspend fun getDomains(profileId: String) = domains
         override suspend fun getTags(profileId: String) = emptyList<String>()
     }
 
