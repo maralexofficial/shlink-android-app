@@ -79,6 +79,7 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
                     "NO_ACTIVE_PROFILE" -> stringResource(R.string.short_urls_no_profile)
                     "DETAIL_FAILED" -> stringResource(R.string.short_urls_detail_error)
                     "DELETE_FAILED" -> stringResource(R.string.short_urls_delete_error)
+                    "SAVE_FAILED" -> stringResource(R.string.short_urls_save_error)
                     else -> stringResource(R.string.short_urls_load_error)
                 },
                 color = MaterialTheme.colorScheme.error,
@@ -130,7 +131,12 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(selected.shortUrl)
                     Text(selected.longUrl)
+                    selected.domain?.let { Text(stringResource(R.string.short_urls_domain, it)) }
                     Text(stringResource(R.string.short_urls_visits, selected.totalVisits))
+                    selected.validSince?.let { Text(stringResource(R.string.short_urls_valid_since, it)) }
+                    selected.validUntil?.let { Text(stringResource(R.string.short_urls_valid_until, it)) }
+                    selected.maxVisits?.let { Text(stringResource(R.string.short_urls_max_visits, it)) }
+                    Text(stringResource(R.string.short_urls_slug_readonly))
                     Text(stringResource(R.string.short_urls_tags, selected.tags.joinToString().ifBlank { "—" }))
                     Text(stringResource(R.string.short_urls_created, selected.dateCreated))
                 }
