@@ -56,4 +56,10 @@
     <string name="short_urls_custom_slug">Custom slug (optional)</string>
     <string name="short_urls_default_domain">Default domain</string>
     <string name="short_urls_title_field">Title (optional)</string>
+    <string name="short_urls_save_error">Could not save short URL. Check input, connection, and permissions.</string>
+    <string name="short_urls_domain">Domain: %1$s</string>
+    <string name="short_urls_valid_since">Valid since: %1$s</string>
+    <string name="short_urls_valid_until">Valid until: %1$s</string>
+    <string name="short_urls_max_visits">Visit limit: %1$d</string>
+    <string name="short_urls_slug_readonly">The slug and domain cannot be changed after creation.</string>
 </resources>
