@@ -32,7 +32,9 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
         apiKeyState.clear()
         name = ""
         serverUrl = "https://"
-        closeEditor()
+        showEditor = false
+        saveRequested = false
+        viewModel.cancelEdit()
     }
 
     LaunchedEffect(state.editingProfileId, state.profiles) {
