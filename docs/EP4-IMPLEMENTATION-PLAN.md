@@ -7,7 +7,7 @@
 **Voraussetzung:** EP3 abgeschlossen; CI für den EP3-Stand grün  
 **Status:** Implementierung EP4.1–EP4.5 vorhanden; EP4.6 offen (CI-Abnahme fehlgeschlagen)
 
-**Implementierungsstand:** EP4.1–EP4.5 sind implementiert. Die Unit-Tests, Lint und `assembleDebug` liefen im CI-Lauf #128 erfolgreich. Der Compose-Instrumentierungstest konnte nicht starten, weil der Android-Emulator nicht gebootet ist (`Timeout waiting for emulator to boot`). EP4.6 ist daher ausdrücklich **nicht abgeschlossen**.
+**Implementierungsstand:** EP4.1–EP4.5 sind implementiert. Unit-Tests, Lint und `assembleDebug` liefen im CI-Lauf #128 erfolgreich. Der Compose-Instrumentierungstest aus Lauf #138 wurde nicht ausgeführt, weil der Emulator auf dem GitHub-gehosteten Linux-Runner mangels Hardwarebeschleunigung nicht booten konnte. Ursache, Fehlversuch und verbindliche Gegenmaßnahmen sind in [Lessons learned](LESSONS-LEARNED.md) dokumentiert. EP4.6 bleibt offen, bis die Instrumentierungstests in einer nachweislich geeigneten Umgebung ausgeführt wurden.
 
 ## Ziel
 
@@ -48,13 +48,15 @@ Alle Requests, Ergebnisse und UI-Daten müssen strikt an die Profil-ID gebunden 
 - [x] Löschen nur nach expliziter Bestätigung.
 - [x] Keine automatische Wiederholung bei unklarem Netzwerkabbruch.
 - [x] Lade-, Empty-, Error-, Offline- und Berechtigungszustände implementiert.
-- [x] Compose-UI-Tests vorhanden; Ausführung in CI derzeit durch Emulator-Boot-Fehler blockiert.
+- [x] Compose-UI-Tests vorhanden.
+- [x] Emulator-Start aus der regulären Linux-CI entfernt; Instrumentierungstests werden nicht als bestanden gewertet.
+- [ ] Compose-Instrumentierungstests in einer Umgebung mit verifizierter Emulator-Hardwarebeschleunigung ausführen.
 
 ### EP4.6 – Dokumentation und vollständige Qualitätssicherung
 - [ ] Architektur, technische Spezifikation, README, ADRs und EP4-Abschlussbericht final abgleichen.
 - [x] `./gradlew --no-daemon test lint assembleDebug` im CI-Lauf #128 erfolgreich.
 - [ ] CI auf dem aktuellen `main` vollständig grün verifizieren.
-- [ ] Compose-Instrumentierungstests auf einem Android-Emulator erfolgreich ausführen.
+- [ ] Compose-Instrumentierungstests auf einem Android-Emulator in einer nachweislich unterstützten Umgebung erfolgreich ausführen.
 - [ ] Abnahmekriterien vollständig prüfen und EP4 erst danach abschließen.
 
 ## Sicherheits- und Architekturregeln
@@ -70,7 +72,7 @@ Alle Requests, Ergebnisse und UI-Daten müssen strikt an die Profil-ID gebunden 
 
 ## Separater manueller DEBUG-Build (projektweiter Workflow)
 
-Der signierte DEBUG-APK-Build ist ein eigener, ausschließlich manuell gestarteter GitHub-Actions-Workflow: [Manual DEBUG APK](../.github/workflows/debug-build.yml). Er ist **kein Bestandteil des automatischen CI-Laufs und wird nicht durch Push/PR ausgelöst**. CI validiert weiterhin Tests, Lint, Assembly und Compose-UI-Tests; der manuelle Workflow erstellt und signiert die herunterladbare APK mit dem dedizierten LinkPilot-Keystore.
+Der signierte DEBUG-APK-Build ist ein eigener, ausschließlich manuell gestarteter GitHub-Actions-Workflow: [Manual DEBUG APK](../.github/workflows/debug-build.yml). Er ist **kein Bestandteil des automatischen CI-Laufs und wird nicht durch Push/PR ausgelöst**. CI validiert weiterhin Unit-Tests, Lint und Assembly; Compose-Instrumentierungstests bleiben separat und benötigen eine verifizierte Emulator-Umgebung; der manuelle Workflow erstellt und signiert die herunterladbare APK mit dem dedizierten LinkPilot-Keystore.
 
 Einrichtung und benötigte Repository-Secrets: [Manually signed DEBUG APK](DEBUG-BUILD.md). Keystore und Zugangsdaten sind projektspezifisch; HEARO-/DashXO-Keystores werden nicht wiederverwendet.
 
