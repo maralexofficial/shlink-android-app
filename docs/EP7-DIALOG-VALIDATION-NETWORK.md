@@ -46,7 +46,8 @@
 - [x] Zentraler Network-Monitor mit `ACCESS_NETWORK_STATE`.
 - [x] Globaler Offline-Banner mit Retry/Reload für Profil- und Short-URL-Daten.
 - [ ] Fehlerklassifizierung und verständliche deutsche Meldungen.
-- [ ] Unit-Tests für Validierung, Test-vor-Speichern und Offline-Zustände.
+- [x] Unit-Tests für Kandidatenprüfung ohne Persistierung und Credential-Wiederverwendung.
+- [ ] Automatisierte Tests für Offline-/Retry-UI.
 - [ ] Architektur- und Projekt-Dokumentation aktualisieren.
 
 ## Qualitätssicherung
