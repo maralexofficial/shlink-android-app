@@ -1,6 +1,6 @@
 # LinkPilot – Architektur
 
-**Phase:** EP1 – Architektur und technische Spezifikation  
+**Phase:** EP1–EP4 – Architektur und implementierte Short-URL-Verwaltung  
 **Status:** Architektur-Basis für die Implementierung; Entscheidungen siehe ADRs  
 **Stand:** 2026-11-25
 
@@ -57,7 +57,7 @@ Eingerichtete Gradle-Struktur:
 - Navigation und App-weite UI-Zustände.
 - Feature-Präsentation und ViewModels.
 - Dependency-Injection-Komposition.
-- Screens für Verbindungen, Short URLs, Analytics und Einstellungen.
+- Screens für Verbindungen und Short URLs; Analytics und Einstellungen folgen in späteren Phasen.
 
 ### :core:domain
 
@@ -162,7 +162,17 @@ Beim Löschen eines Profils werden nur lokale Profildaten und das zugehörige Se
 - Integration: gegen eine definierte Shlink-Testinstanz, ohne echte Produktivschlüssel.
 - CI: Format/Lint, Unit-Tests, Android-Lint und Debug-Build; Geräte-/UI-Tests soweit in CI stabil ausführbar.
 
-## 10. Bewusst nicht Teil der Architektur-Basis
+## 10. Short-URL-Verwaltung (EP4)
+
+- Short URLs werden über Shlink REST API v3 serverseitig paginiert geladen.
+- Suche, Domain- und Tag-Filter werden als API-Parameter übergeben.
+- Erstellen unterstützt Ziel-URL, optionalen Custom Slug, Domain, Titel und Tags.
+- Details zeigen Besuche, Tags, Domain und verfügbare Gültigkeits-/Limit-Metadaten.
+- PATCH ändert ausschließlich vom Shlink-Vertrag unterstützte Felder; Custom Slug und Domain bleiben read-only.
+- Löschen erfordert eine UI-Bestätigung; Schreibrequests werden nicht automatisch wiederholt.
+- ViewModel-Requests und Mutationen werden an die aktive Profil-ID gebunden; verspätete Antworten eines vorherigen Profils dürfen den aktuellen Zustand nicht überschreiben.
+
+## 11. Bewusst nicht Teil der Architektur-Basis
 
 - Kein eigener Backenddienst.
 - Kein Account-/OAuth-System.
@@ -172,7 +182,7 @@ Beim Löschen eines Profils werden nur lokale Profildaten und das zugehörige Se
 - Keine WebView-basierte Hauptoberfläche.
 - Keine direkte QR-Code-API-Abhängigkeit von Shlink; QR-Erzeugung wird clientseitig geprüft und umgesetzt.
 
-## 11. EP2-Buildbasis
+## 12. EP2-Buildbasis
 
 - Application ID: `xyz.maralex.linkpilot`.
 - `minSdk = 26`, `compileSdk = 36`, `targetSdk = 36`.
@@ -180,7 +190,7 @@ Beim Löschen eines Profils werden nur lokale Profildaten und das zugehörige Se
 - Klartext-HTTP ist deaktiviert; App-Backups bleiben deaktiviert, bis ein Secret-sicheres Konzept vorliegt.
 - Die Startoberfläche ist ein nicht-funktionaler Platzhalter. API- und Verbindungsfunktionen folgen in späteren Phasen.
 
-## 12. Referenzen
+## 13. Referenzen
 
 - [Shlink REST API – Übersicht](https://shlink.io/documentation/api-docs/)
 - [Shlink API Authentication](https://shlink.io/documentation/api-docs/authentication/)
