@@ -55,10 +55,18 @@ private fun MainNavigationShell(
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
-    BackHandler(enabled = drawerState.isOpen || backStack.size > 1) {
+    // Keep an in-app back destination available even if a screen was reached
+    // through a state-restoring or deep-navigation path that did not populate
+    // the local stack. Only the actual root destination is allowed to finish
+    // the Activity through the platform back dispatcher.
+    val hasInAppBackTarget = backStack.size > 1 ||
+        (activeProfile != null && destination != AppDestination.DASHBOARD)
+    BackHandler(enabled = drawerState.isOpen || hasInAppBackTarget) {
         when {
             drawerState.isOpen -> scope.launch { drawerState.close() }
             backStack.size > 1 -> backStack = backStack.dropLast(1)
+            activeProfile != null && destination != AppDestination.DASHBOARD ->
+                backStack = listOf(AppDestination.DASHBOARD)
         }
     }
     val titles = mapOf(
