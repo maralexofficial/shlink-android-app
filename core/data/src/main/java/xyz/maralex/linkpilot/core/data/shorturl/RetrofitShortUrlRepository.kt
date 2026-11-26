@@ -204,7 +204,11 @@ class RetrofitShortUrlRepository(
     }
 
     private suspend fun Response<ResponseBody>.requireJson(profileId: String): JSONObject {
-        val payload = body()?.use { it.string() }.orEmpty()
+        val payload = if (isSuccessful) {
+            body()?.use { it.string() }.orEmpty()
+        } else {
+            errorBody()?.use { it.string() }.orEmpty()
+        }
         if (!isSuccessful) throw toShlinkException(payload, profiles.getApiKey(profileId).orEmpty())
         return try {
             JSONObject(payload)
@@ -229,7 +233,8 @@ class RetrofitShortUrlRepository(
             problemType = problem.optString("type").takeIf(String::isNotBlank),
             title = problem.optString("title").takeIf(String::isNotBlank)?.replace(apiKey, "[redacted]"),
             detail = problem.optString("detail").takeIf(String::isNotBlank)?.replace(apiKey, "[redacted]"),
-            invalidElements = problem.optJSONArray("invalidElements").toStringList(),
+            invalidElements = problem.optJSONArray("invalidElements").toStringList()
+                .map { it.replace(apiKey, "[redacted]") },
         )
     }
 }
