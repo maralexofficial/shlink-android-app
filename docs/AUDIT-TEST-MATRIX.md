@@ -66,3 +66,28 @@ undefined
 | API-005 | Secret im Fehlertext | API-Key erscheint nicht in Exception/diagnostischen Daten | MockWebServer |
 | API-006 | Kombination aus Suche, Tags, Tags-Modus, Domain und Sortierung | Request-Parameter und Resultat stimmen mit Vertrag überein | MockWebServer |
 
+
+
+## Phase 4 – UI/UX & Design
+
+| Finding / Bereich | Testfall | Erwartetes Ergebnis | Testebene |
+| --- | --- | --- | --- |
+| UI-001 | Deutsche Gerätesprache | Alle sichtbaren UI-Texte erscheinen vollständig auf Deutsch | Compose/Device |
+| UI-001 | Englische Gerätesprache | Alle sichtbaren UI-Texte erscheinen vollständig auf Englisch; keine unbeabsichtigten deutschen Hardcodes | Compose/Device |
+| UI-001 | Ressourcen-Vollständigkeit | Deutsche und englische Ressourcen besitzen korrespondierende Keys und gültige Formatargumente | Static/Build |
+| UI-002 | Foreground-/Monochrom-Asset-Prüfung | Ressourcen sind eigenständig; Monochrom-Maske besitzt geeignete Form/Transparenz | Asset inspection |
+| UI-002 | Adaptive Icon mit Launcher-Masken | Logo bleibt innerhalb der Safe-Zone und wird nicht abgeschnitten | Android Device |
+| UI-002 | Themed Icon | Monochrome Darstellung wird vom Launcher korrekt eingefärbt und bleibt erkennbar | Android Device |
+| UI-003 | First-Run-Profilformular | Pflichtfelder, Validierungsfeedback, Speichern und Fehlerzustände funktionieren | Compose Instrumentation |
+| UI-003 | Profil-Editor abbrechen/speichern/löschen | Dialog schließt korrekt; Bestätigung und Zustandsänderung sind konsistent | Compose Instrumentation |
+| UI-003 | Short-URL-Wizard | Weiter/Zurück, URL-Validierung, Zuordnung und finale Erstellung funktionieren | Compose Instrumentation |
+| UI-003 | Short-URL bearbeiten/löschen | Änderungen und destruktive Bestätigung werden korrekt dargestellt und ausgelöst | Compose Instrumentation |
+| UI-003 | Loading/Error/Empty/Offline | Jeder Zustand zeigt passende Inhalte und erreichbare Retry-Aktionen | Compose Instrumentation/Device |
+| UI-003 | Domain-/Tag-Filter | Auswahl navigiert mit korrektem Filter; Zurücksetzen entfernt aktive Filter | Compose Instrumentation |
+| UI-003 | Back-Stack und Drawer | Back schließt zuerst Drawer, navigiert danach zurück und beendet an Root regulär | Compose Instrumentation/Device |
+| UI-003 | Accessibility-Semantik | Interaktive Elemente besitzen verständliche Labels, Fokusreihenfolge und ausreichende Touch Targets | Compose Semantics/Device |
+| UI-003 | Große Schrift, Landscape und IME | Inhalte bleiben erreichbar; Dialoge/Formulare werden nicht durch Tastatur abgeschnitten | Android Device |
+| UI-004 | Theme-Aufruf mit Dark-only-Konfiguration | API bietet keine wirkungslose Theme-Auswahl; Dark Scheme bleibt konsistent | Unit/Compose |
+| Phase 4 | Kontrast und visuelle Hierarchie | Text-/Komponenten-Kontrast und Statusunterscheidung sind auf Zielgeräten lesbar | Manual/Accessibility |
+| Phase 4 | Tablet/adaptive Breiten | Adaptive Grids und Dialoge bleiben bei breiten und schmalen Layouts bedienbar | Android Device |
+| Phase 4 | Splashscreen | System-Splashscreen zeigt korrekte Markenassets und Hintergrundfarbe | Android Device |

@@ -46,11 +46,8 @@ Die Umsetzung sollte in kleinen Teilpaketen erfolgen. ARC-001 bis ARC-003 sind z
 - Tests mit MockWebServer für Grenzfälle und unerwartete Antworten.
 
 ### Phase 4 – UI/UX & Design
-- Navigation und Back-Stack, First-Run und Profilwechsel.
-- Lade-, Fehler-, Leer-, Offline- und Berechtigungszustände.
-- Accessibility, Touch Targets, Semantik, Kontrast und Schriftgrößen.
-- Adaptive Layouts auf Smartphone/Tablet und Landscape.
-- Konsistenz des Dark-Designsystems und Lokalisierung.
+- Audit abgeschlossen und dokumentiert; UI-001 bis UI-004 sind offen.
+- Umsetzung und Abnahmekriterien siehe Behebungsplan Phase 4 am Ende dieses Dokuments.
 
 ### Phase 5 – Stabilität & Performance
 - Nebenläufigkeit, Lifecycle, Cancellation und stale responses.
@@ -97,3 +94,17 @@ undefined
 | 6 | API-006 | MockWebServer- und Domain-Regressionstests ergänzen | Alle API-001–API-005-Testfälle laufen in JVM-CI |
 
 Umsetzung in dieser Reihenfolge, sofern keine Abhängigkeit eine andere Reihenfolge erfordert. API-Verhalten muss anhand des dokumentierten Shlink-v3-Vertrags belegt werden; keine nicht dokumentierten Parameter oder Semantiken voraussetzen. Findings bleiben bis erfolgreicher Umsetzung und Verifikation offen.
+
+
+## Behebungsplan Phase 4 – UI/UX & Design
+
+| Reihenfolge | Findings | Maßnahme | Abnahmekriterium |
+| --- | --- | --- | --- |
+| 1 | UI-001 | Benutzerseitige Texte vollständig in deutsche/englische Ressourcen überführen | Ressourcen-Vollständigkeit, statische Prüfung und Sprachwechseltests erfolgreich |
+| 2 | UI-002 | Eigenständiges Monochrom-Asset und Adaptive-Icon-Safe-Zone herstellen | Asset-Prüfung sowie Launcher-/Themed-Icon-Abnahme auf realem Gerät |
+| 3 | UI-003 | Kritische Compose-Interaktionen automatisiert abdecken und Accessibility-Prüfungen ergänzen | Instrumentation auf Android-Gerät; Dialog-, Formular-, Filter- und Navigationstests erfolgreich |
+| 4 | UI-004 | Theme-API an Dark-only-Produktumfang anpassen oder später echtes Light-Scheme implementieren | Keine wirkungslosen Parameter; unterstützte Themes eindeutig dokumentiert |
+| 5 | Ergänzend | Kontrast, Touch Targets, TalkBack, große Schrift, Landscape und Tablet-Layouts prüfen | Ergebnisse je Gerät/Android-Version dokumentiert; Abweichungen als Findings erfasst |
+| 6 | Ergänzend | Splashscreen- und IME-Verhalten gegen Release-Zielgeräte prüfen | Vorhandene System-Splash-Konfiguration und Tastaturverhalten auf Gerät verifiziert |
+
+Umsetzung erst nach separater Freigabe. UI-001 bis UI-004 bleiben bis zur Umsetzung und erfolgreichen Verifikation offen. Die dokumentierten Designvorgaben aus EP6/EP7 – insbesondere Navy-/Türkis-Dark-Palette, adaptive Layouts und scrollbare Dialoge – bleiben maßgeblich.

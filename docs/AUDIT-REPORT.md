@@ -3,7 +3,7 @@
 **Audit-Basis:** `main`  
 **Baseline-Commit:** `79c61e8654866f781993b30ab807aced6b2fc298`  
 **Stand:** 2026-11-26  
-**Status:** Phase 0 und Phase 1 abgeschlossen; Phase 2 Security Audit in Prüfung  
+**Status:** Phase 0 und Phase 1 abgeschlossen; Phase 2 implementiert mit Geräteverifikation ausstehend; Phase 3 und Phase 4 dokumentiert, Umsetzung ausstehend  
 **Änderungsregel:** Auditphasen sind zunächst read-only. Produktivcode wird erst nach separater Freigabe geändert.
 
 ## Ziel und Vorgehen
@@ -18,7 +18,7 @@ Dieses Audit bewertet Repository, Android-App, Architektur, Sicherheit, API-Verh
 | 1 | Architektur & Codequalität | Abgeschlossen | 8 Findings ARC-001 bis ARC-008 |
 | 2 | Security Audit | Korrekturen implementiert; Gerätetests ausstehend | SEC-001 bis SEC-003 adressiert; Unit-CI und echte Android-Keystore-Instrumentierung getrennt ausweisen |
 | 3 | Shlink API & Datenintegrität | Audit dokumentiert; Umsetzung ausstehend | API-001 bis API-006, Behebungs- und Testplan festgehalten |
-| 4 | UI/UX & Design | Offen | Navigation, Zustände, Accessibility, Responsive Verhalten |
+| 4 | UI/UX & Design | Audit dokumentiert; Umsetzung ausstehend | UI-001 bis UI-004 mit Behebungs- und Testplänen festgehalten |
 | 5 | Stabilität & Performance | Offen | Concurrency, Lifecycle, Speicher, Netzwerk, Caching |
 | 6 | Tests & CI/CD | Offen | Testabdeckung, CI-Gates, Instrumentation und Dependency Checks |
 | 7 | Dokumentation & Release Readiness | Offen | Dokumentationsabgleich, Signing, Versionierung, Store-Bereitschaft |
@@ -112,3 +112,33 @@ Die Prüfung umfasste den Shlink-v3-Vertrag in `docs/EP4-API-CONTRACT.md`, die R
 - **API-006 (Niedrig):** Vorhandene Vertragstests decken Standardfälle ab; mehrseitige Tags, partielle/fehlerhafte JSON-Antworten und komplexe Filterkombinationen benötigen zusätzliche Regressionstests.
 
 Die vollständigen Befunde, Risiken, Behebungspläne und Akzeptanzkriterien stehen in [AUDIT-FINDINGS.md](AUDIT-FINDINGS.md). Die Reihenfolge ist in [AUDIT-ROADMAP.md](AUDIT-ROADMAP.md) festgehalten; die erforderlichen Regressionstests in [AUDIT-TEST-MATRIX.md](AUDIT-TEST-MATRIX.md).
+
+
+## Phase 4 – UI/UX & Design (Audit dokumentiert)
+
+**Status:** Findings UI-001 bis UI-004 dokumentiert; keine Produktivcodeänderungen in Phase 4. Die Umsetzung benötigt eine separate Freigabe.
+
+Die Prüfung umfasste das Compose-Designsystem, Navigation, Dashboard, Short-URL-, Domain-, Tag-, Profil- und Einstellungsoberflächen, Dialoge, First-Run-Setup, Manifest-/Launcher-Ressourcen sowie vorhandene UI-Tests und EP6/EP7-Dokumentation.
+
+### Positive Kontrollen
+
+- Das Designsystem verwendet eine konsistente Navy-/Türkis-Dark-Palette und zentrale Komponenten für Secondary-/Destructive-Aktionen und Status-Banner.
+- Adaptive Grids und responsive Anordnungen sind in mehreren Übersichts-Screens vorhanden.
+- Lange Dialoginhalte sind scrollbar und in ihrer Höhe begrenzt.
+- Der Short-URL-Erstellungsdialog ist als dreistufiger Ablauf umgesetzt.
+- Die Navigation besitzt eine eigene Back-Stack-Implementierung mit Unit-Tests.
+
+### Findings UI-001 bis UI-004
+
+- **UI-001 (Mittel):** Sichtbare UI-Texte sind über mehrere Compose-Screens hartcodiert, obwohl deutsche und englische String-Ressourcen existieren.
+- **UI-002 (Mittel):** Adaptive-Icon-Foreground und Monochrom-Ressource verwenden identische Bilddaten (gleicher Git-Blob-SHA); eine eigenständige Themed-Icon-Silhouette ist nicht nachgewiesen.
+- **UI-003 (Mittel):** Die vorhandenen UI-Tests decken nur einzelne Zustände ab. Dialog-, Formular-, Fehler-, Filter- und Accessibility-Flows sind nicht ausreichend automatisiert.
+- **UI-004 (Niedrig):** LinkPilotTheme nimmt darkTheme entgegen, ignoriert den Parameter aber und verwendet immer das Dark-Scheme.
+
+Die vollständigen Befunde, Risiken, Behebungspläne und Akzeptanzkriterien stehen in [AUDIT-FINDINGS.md](AUDIT-FINDINGS.md). Reihenfolge und Abhängigkeiten stehen in [AUDIT-ROADMAP.md](AUDIT-ROADMAP.md); die Testfälle in [AUDIT-TEST-MATRIX.md](AUDIT-TEST-MATRIX.md).
+
+### Abgrenzung und offene Verifikation
+
+- Kontrast, Touch-Target-Größen, TalkBack-Semantik, große Schrift, Landscape und Tablet-Verhalten benötigen gezielte Accessibility-/Geräteprüfungen; aus der Codeprüfung allein wird keine vollständige Accessibility-Konformität abgeleitet.
+- Die Prüfung des Manifest-/Ressourcenbestands ergab keine eigenständige Splashscreen-Implementierung; das ist als Verifikationspunkt, nicht als bestätigter Fehler, für die Release-Readiness zu behandeln.
+- Tastatur-/IME-Verhalten, Icon-Maskierung und Themed-Icon-Darstellung müssen auf realen Android-Versionen und Geräten abgenommen werden.

@@ -179,3 +179,46 @@
 - **Risiko:** Regressionen in Paging, Filterserialisierung und tolerantem Mapping können trotz grüner Standardtests auftreten.
 - **Behebungsplan:** Tests entlang API-001 bis API-005 ergänzen. Testdaten sollen reale, aus dem dokumentierten Shlink-v3-Vertrag abgeleitete Payloads verwenden; keine nicht belegten API-Annahmen.
 - **Verifikation:** Neue Data-/Domain-Tests laufen in bestehender JVM-CI; relevante Request-URLs, Header, Bodies, Pagination und Fehlertypen werden explizit geprüft.
+
+
+## UI/UX & Design (Phase 4)
+
+### UI-001 – Benutzerseitige Texte sind über Screens hinweg hartcodiert
+
+- **Status:** Offen – Audit-Finding, Umsetzung nicht freigegeben
+- **Priorität:** Mittel
+- **Dateien:** Mehrere Compose-Screens, insbesondere LinkPilotApp.kt, ShortUrlsScreen.kt, ConnectionProfilesContent.kt, DomainsScreen.kt, TagsScreen.kt, FirstRunSetupScreen.kt und SettingsScreen.kt; Ressourcen unter app/src/main/res/values/strings.xml und values-en/strings.xml
+- **Befund:** Zahlreiche sichtbare Texte werden direkt in Composables erzeugt. Gleichzeitig bestehen bereits deutsche und englische String-Ressourcen, die nur teilweise verwendet werden.
+- **Risiko:** Die Oberfläche bleibt bei englischer Gerätesprache teilweise deutsch; Texte werden inkonsistent gepflegt und dynamische Meldungen sind schwer zentral zu lokalisieren.
+- **Behebungsplan:** Alle benutzerseitigen Texte inventarisieren; fehlende deutsche und englische Ressourcen ergänzen; Composables auf stringResource() umstellen; formatierte Texte und Pluralformen über Ressourcen abbilden. Technische Kennungen und bewusst sprachneutrale Werte bleiben davon ausgenommen.
+- **Verifikation:** Ressourcen-Keys und Übersetzungen auf Vollständigkeit prüfen; Android-Lint ausführen; statische Suche nach verbleibenden UI-Textliteralen; UI-Screens mit deutscher und englischer Gerätesprache prüfen.
+
+### UI-002 – Adaptive-Icon-Foreground und Monochrom-Ressource sind identisch
+
+- **Status:** Offen – Asset-Prüfung und Geräteverifikation ausstehend
+- **Priorität:** Mittel
+- **Dateien:** app/src/main/res/drawable/ic_launcher_foreground.png, app/src/main/res/drawable/ic_launcher_monochrome.png, app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml sowie Safe-Inset-Ressourcen
+- **Befund:** Foreground- und Monochrom-Datei besitzen denselben Git-Blob-SHA (d6ade77...) und damit identische Bilddaten. Die Adaptive-Icon-XML referenziert sie als unterschiedliche Ebenen.
+- **Risiko:** Android-Themed-Icons benötigen eine geeignete monochrome Maske. Die Wiederverwendung des farbigen Foregrounds kann dazu führen, dass die Systemdarstellung nicht wie vorgesehen monochrom/themed erscheint oder visuell ungeeignet maskiert wird.
+- **Behebungsplan:** Asset-Spezifikation für farbigen Foreground und monochrome Silhouette getrennt festlegen; Monochrom-Asset als eigenständige, klare Alpha-/Maskenform erzeugen; Adaptive-Icon-Safe-Zone und Maskierung kontrollieren. Bestehende Markenform beibehalten.
+- **Verifikation:** Asset-Dateien unterscheiden und Form/Alpha-Kanal prüfen; Adaptive Icon mit mehreren Launcher-Masken sowie Themed Icons auf unterstützten Android-Versionen testen; Darstellung auf realem Gerät dokumentieren.
+
+### UI-003 – Compose-UI-Testabdeckung für kritische Interaktionen ist lückenhaft
+
+- **Status:** Offen – Testlücke
+- **Priorität:** Mittel
+- **Dateien:** app/src/androidTest/java/xyz/maralex/linkpilot/ui/ShortUrlsScreenTest.kt, app/src/test/java/xyz/maralex/linkpilot/ui/AppNavigationStateTest.kt und weitere UI-Screens
+- **Befund:** Navigation besitzt grundlegende Unit-Tests; der vorhandene Compose-Instrumentationstest prüft im Wesentlichen einen Short-URL-Zustand ohne aktives Profil. Kritische Dialog-, Formular-, Fehler- und Filterinteraktionen sind nicht gleichwertig abgedeckt.
+- **Risiko:** Regressionen in Nutzerabläufen, Dialog-Abbruch, Validierung, Bestätigung und Zustandswechseln können unentdeckt bleiben. Visuelle Darstellung und Semantik werden nicht ausreichend automatisiert abgesichert.
+- **Behebungsplan:** Compose-UI-Tests für First-Run/Profilverwaltung, Short-URL-Wizard, Edit-/Delete-Bestätigung, Lade-/Fehler-/Leerzustände, Domain-/Tag-Filter und Navigation ergänzen. Semantische Labels und Bedienbarkeit mit Tastatur/TalkBack gezielt prüfen. Geräteabhängige IME-/Layout-Prüfungen als manuelle Testfälle ausweisen.
+- **Verifikation:** Instrumentationstests auf einem Android-Gerät ausführen; JVM-Unit-Tests und reguläre CI separat ausweisen; manuelle Samsung-Abnahme für Dialoge, Tastatur, große Schrift, Landscape und TalkBack dokumentieren.
+
+### UI-004 – Theme-Parameter hat keine Wirkung
+
+- **Status:** Offen – Audit-Finding, Umsetzung nicht freigegeben
+- **Priorität:** Niedrig
+- **Datei:** core/designsystem/src/main/java/xyz/maralex/linkpilot/core/designsystem/LinkPilotTheme.kt
+- **Befund:** LinkPilotTheme(darkTheme: Boolean = true, ...) akzeptiert darkTheme, verwendet aber unabhängig vom Parameter stets LinkPilotDarkColors.
+- **Risiko:** Die Theme-API suggeriert eine Umschaltbarkeit, die nicht implementiert ist. Aufrufer können einen Parameter übergeben, ohne dass sich die Darstellung ändert.
+- **Behebungsplan:** Solange Dark Mode die verbindliche einzige Variante ist, den wirkungslosen Parameter entfernen und Aufrufstellen anpassen. Falls Light Mode separat freigegeben wird, stattdessen echte Light-/Dark-Schemes samt Systemmodus-Auswahl implementieren.
+- **Verifikation:** Theme-Aufrufstellen kompilieren; Tests/Previews bestätigen das tatsächlich unterstützte Scheme; keine wirkungslosen Theme-Parameter verbleiben.
