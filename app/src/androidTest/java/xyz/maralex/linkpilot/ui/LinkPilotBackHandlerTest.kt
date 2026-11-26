@@ -4,6 +4,8 @@ import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Button
 import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.getValue
@@ -42,14 +44,21 @@ class LinkPilotBackHandlerTest {
                 onNavigateBack = { navigation = navigation.pop() },
             )
 
-            Column {
-                Text(navigation.current.name)
-                Text(if (drawerState.isOpen) "Drawer open" else "Drawer closed")
-                Button(onClick = { scope.launch { drawerState.open() } }) {
-                    Text("Open drawer")
-                }
-                Button(onClick = { dispatcher?.onBackPressed() }) {
-                    Text("Dispatch system back")
+            ModalNavigationDrawer(
+                drawerState = drawerState,
+                drawerContent = {
+                    ModalDrawerSheet { Text("Navigation drawer content") }
+                },
+            ) {
+                Column {
+                    Text(navigation.current.name)
+                    Text(if (drawerState.isOpen) "Drawer open" else "Drawer closed")
+                    Button(onClick = { scope.launch { drawerState.open() } }) {
+                        Text("Open drawer")
+                    }
+                    Button(onClick = { dispatcher?.onBackPressed() }) {
+                        Text("Dispatch system back")
+                    }
                 }
             }
         }
