@@ -96,7 +96,9 @@ class ShortUrlsViewModelTest {
         override suspend fun list(profileId: String, query: ShortUrlQuery): ShortUrlPage {
             lastProfileId = profileId
             lastQuery = query
-            return nextPage?.await() ?: page("current")
+            val pending = nextPage
+            nextPage = null
+            return pending?.await() ?: page("current")
         }
         override suspend fun get(profileId: String, shortCode: String, domain: String?) = shortUrl(shortCode)
         override suspend fun create(profileId: String, draft: ShortUrlDraft) = shortUrl("created")
