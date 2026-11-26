@@ -11,8 +11,8 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import xyz.maralex.linkpilot.domain.connection.CredentialUnavailableException
 
-internal class AndroidKeyStoreCredentialVault {
-    fun encrypt(profileId: String, value: String): String {
+internal class AndroidKeyStoreCredentialVault : CredentialVault {
+    override fun encrypt(profileId: String, value: String): String {
         require(value.isNotBlank()) { "API key must not be empty." }
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey())
@@ -21,22 +21,13 @@ internal class AndroidKeyStoreCredentialVault {
         return Base64.encodeToString(cipher.iv + ciphertext, Base64.NO_WRAP)
     }
 
-    fun decrypt(profileId: String, value: String): String {
-        val payload = try {
-            Base64.decode(value, Base64.NO_WRAP)
-        } catch (_: IllegalArgumentException) {
-            throw CredentialUnavailableException()
-        }
-        require(payload.size > GCM_IV_LENGTH_BYTES) { "Encrypted credential is invalid." }
-
-        val key = try {
-            getExistingKey() ?: throw CredentialUnavailableException()
-        } catch (_: Exception) {
-            throw CredentialUnavailableException()
-        }
-        val iv = payload.copyOfRange(0, GCM_IV_LENGTH_BYTES)
-        val ciphertext = payload.copyOfRange(GCM_IV_LENGTH_BYTES, payload.size)
+    override fun decrypt(profileId: String, value: String): String {
         return try {
+            val payload = Base64.decode(value, Base64.NO_WRAP)
+            if (payload.size <= GCM_IV_LENGTH_BYTES) throw CredentialUnavailableException()
+            val key = getExistingKey() ?: throw CredentialUnavailableException()
+            val iv = payload.copyOfRange(0, GCM_IV_LENGTH_BYTES)
+            val ciphertext = payload.copyOfRange(GCM_IV_LENGTH_BYTES, payload.size)
             val cipher = Cipher.getInstance(TRANSFORMATION)
             cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(GCM_TAG_LENGTH_BITS, iv))
             cipher.updateAAD(profileId.toByteArray(StandardCharsets.UTF_8))
@@ -77,4 +68,3 @@ internal class AndroidKeyStoreCredentialVault {
         private const val GCM_TAG_LENGTH_BITS = 128
     }
 }
-

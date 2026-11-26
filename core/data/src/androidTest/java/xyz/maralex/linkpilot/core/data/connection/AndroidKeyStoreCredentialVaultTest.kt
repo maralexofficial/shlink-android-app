@@ -3,44 +3,53 @@ package xyz.maralex.linkpilot.core.data.connection
 import android.util.Base64
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.UUID
+import xyz.maralex.linkpilot.domain.connection.CredentialUnavailableException
 
 @RunWith(AndroidJUnit4::class)
 class AndroidKeyStoreCredentialVaultTest {
-    @Test
-    fun encryptsAndDecryptsApiKeyWithoutPersistingPlaintext() {
-        val vault = AndroidKeyStoreCredentialVault()
-        val apiKey = "linkpilot-test-api-key"
+    private val vault = AndroidKeyStoreCredentialVault()
 
-        val encrypted = vault.encrypt("profile-a", apiKey)
-
-        assertNotEquals(apiKey, encrypted)
-        assertEquals(apiKey, vault.decrypt("profile-a", encrypted))
+    @Test fun encryptAndDecryptRoundTrip() {
+        val profileId = UUID.randomUUID().toString()
+        val apiKey = "linkpilot-test-" + UUID.randomUUID()
+        val encrypted = vault.encrypt(profileId, apiKey)
+        assertEquals(apiKey, vault.decrypt(profileId, encrypted))
+        assertFalse(encrypted.contains(apiKey))
     }
 
-    @Test
-    fun ciphertextCannotBeMovedToAnotherProfile() {
-        val vault = AndroidKeyStoreCredentialVault()
-        val encrypted = vault.encrypt("profile-a", "profile-specific-key")
+    @Test fun rejectsInvalidBase64Payload() {
+        assertThrows(CredentialUnavailableException::class.java) {
+            vault.decrypt(UUID.randomUUID().toString(), "%%%")
+        }
+    }
 
+    @Test fun rejectsPayloadWithoutCiphertextAndAuthenticationTag() {
+        val tooShort = Base64.encodeToString(ByteArray(12), Base64.NO_WRAP)
+        assertThrows(CredentialUnavailableException::class.java) {
+            vault.decrypt(UUID.randomUUID().toString(), tooShort)
+        }
+    }
+
+    @Test fun rejectsCiphertextBoundToAnotherProfile() {
+        val encrypted = vault.encrypt("profile-a", "private-api-key")
         assertThrows(CredentialUnavailableException::class.java) {
             vault.decrypt("profile-b", encrypted)
         }
     }
 
-    @Test
-    fun rejectsTamperedCiphertext() {
-        val vault = AndroidKeyStoreCredentialVault()
-        val encrypted = vault.encrypt("profile-a", "linkpilot-test-api-key")
-        val payload = Base64.decode(encrypted, Base64.NO_WRAP)
-        payload[payload.lastIndex] = (payload.last().toInt() xor 0x01).toByte()
-        val tampered = Base64.encodeToString(payload, Base64.NO_WRAP)
-
+    @Test fun rejectsModifiedCiphertext() {
+        val profileId = UUID.randomUUID().toString()
+        val encrypted = vault.encrypt(profileId, "private-api-key")
+        val bytes = Base64.decode(encrypted, Base64.NO_WRAP)
+        bytes[bytes.lastIndex] = (bytes.last().toInt() xor 0x01).toByte()
+        val modified = Base64.encodeToString(bytes, Base64.NO_WRAP)
         assertThrows(CredentialUnavailableException::class.java) {
-            vault.decrypt("profile-a", tampered)
+            vault.decrypt(profileId, modified)
         }
     }
 }
