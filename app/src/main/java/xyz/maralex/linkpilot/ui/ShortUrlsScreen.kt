@@ -486,15 +486,12 @@ private fun ShortUrlEditorDialog(
     var newTag by remember(initial) { mutableStateOf("") }
     val creating = initial == null
     val validUrl = runCatching { Uri.parse(longUrl.trim()).let { it.scheme in setOf("http", "https") && !it.host.isNullOrBlank() } }.getOrDefault(false)
-    val dialogColors = AlertDialogDefaults.colors(
+    AlertDialog(
+        onDismissRequest = { if (!saving) onDismiss() },
         containerColor = MaterialTheme.colorScheme.surface,
         titleContentColor = MaterialTheme.colorScheme.onSurface,
         textContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         iconContentColor = MaterialTheme.colorScheme.primary,
-    )
-    AlertDialog(
-        onDismissRequest = { if (!saving) onDismiss() },
-        colors = dialogColors,
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(title)
