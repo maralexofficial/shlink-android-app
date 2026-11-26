@@ -35,9 +35,9 @@ Domains und Tags erhalten eigene Screens und sind nicht länger lediglich Dropdo
 - [x] Domain- und Tag-Dropdowns aus der Short-URL-Hauptansicht entfernt.
 - [x] Neue Tags direkt beim Erstellen/Bearbeiten einer Short URL erfassbar.
 - [x] Dashboard mit klaren Einstiegen in die drei Hauptbereiche.
-- [x] Unit-Tests für Navigation-Back-Stack (Root, Push/Pop, Duplikate und Profil-Einstieg).\n- [x] Compose-Instrumentierungstest: Android-Back schließt zuerst den Drawer und navigiert anschließend zum vorherigen Screen.\n- [ ] Manuelle Prüfung der System-Zurück-Geste auf echtem Android-Gerät.
-- [ ] Unit-/Lint-/Debug-Build erfolgreich.
-- [ ] Manuelle Prüfung auf echtem Android-Gerät.
+- [x] Unit-Tests für Navigation-Back-Stack (Root, Push/Pop, Duplikate und Profil-Einstieg).
+- [ ] Unit-Tests, Android Lint und Debug-Build erfolgreich.
+- [ ] Manuelle Prüfung per DEBUG.apk auf dem Samsung-Gerät: Drawer schließen, vorherigen Screen öffnen und Root-Verhalten prüfen.
 
 ## Abnahme
 
