@@ -2,9 +2,16 @@
 
 **Projekt:** LinkPilot  
 **Repository:** maralexofficial/shlink-android-app  
-**Branch:** ep6/dark-ui-redesign  
+**Arbeitsziel:** `main`  
 **Start:** 2026-11-26  
-**Status:** Implementierung eingereicht; Build-, Test- und Geräteabnahme ausstehend
+**Status:** Implementierung auf `main`; Build-, Test- und Geräteabnahme ausstehend
+
+## Verbindlicher Git-Workflow
+
+- Sämtliche Arbeiten erfolgen direkt auf `main`.
+- Es werden keine Feature-, Fix- oder sonstigen Arbeitsbranches erstellt.
+- Es werden keine Pull Requests angelegt.
+- Commits erfolgen direkt auf `main`; CI wird anschließend auf dem resultierenden Commit geprüft.
 
 ## Ziel
 
