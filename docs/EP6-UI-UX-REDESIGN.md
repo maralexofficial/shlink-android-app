@@ -1,0 +1,68 @@
+# EP6 – HEARO Dark UI Redesign
+
+**Projekt:** LinkPilot  
+**Repository:** maralexofficial/shlink-android-app  
+**Branch:** ep6/dark-ui-redesign  
+**Start:** 2026-11-26  
+**Status:** Implementierung eingereicht; Build-, Test- und Geräteabnahme ausstehend
+
+## Ziel
+
+Die bisherigen Screens werden in eine moderne, konsistente und responsive Android-Oberfläche überführt. HEARO ist die verbindliche visuelle Referenz. Dark Mode wird vollständig umgesetzt und geprüft, bevor ein Light Mode begonnen wird.
+
+## Designvorgaben
+
+- Navy-basierter Hintergrund und abgestufte Navy-Surfaces.
+- Türkis/Grün als Primärakzent für Aktionen und aktive Zustände.
+- Helle Primärtexte und gut lesbare Sekundärtexte.
+- Keine losgelösten grauen Standard-Cards.
+- Konsistente Card-, Button-, Input-, Divider- und Statusgestaltung.
+- Keine festen Bildschirmhöhen oder fest verdrahteten Gerätebreiten.
+
+## Informationsarchitektur
+
+### Global
+- Instanz-Manager
+- App-Einstellungen
+
+### Aktive Instanz
+- Dashboard
+- Short URLs
+- Domains
+- Tags
+- Instanzeinstellungen
+
+## Umsetzung
+
+- [x] HEARO-orientierte Dark-Farbpalette im Design System.
+- [x] Responsive adaptive Grid-Basis für Instanz-Cards.
+- [x] Instanz-Formular aus der Manager-Übersicht herausgelöst.
+- [x] Instanz hinzufügen und bearbeiten in einem fokussierten Dialog.
+- [x] Instanz-Cards mit Aktivstatus, Verbindungstest und Aktionen.
+- [x] Short-URL-Übersicht mit responsiven Cards, Suche, Filterstatus und Pagination.
+- [x] Domains als eigener responsiver Screen.
+- [x] Tags als eigener responsiver Screen.
+- [x] Dashboard als adaptive Kartenübersicht.
+- [x] Instanzeinstellungen von globalen App-Einstellungen getrennt.
+- [x] Architektur-Dokumentation aktualisiert.
+
+## Fachliche Grenzen
+
+- Domains werden serverseitig in Shlink verwaltet. LinkPilot zeigt die verfügbaren Domains an und verwendet sie bei der Short-URL-Erstellung.
+- Tags können in Shlink nicht unabhängig gespeichert werden. Sie werden einer Short URL zugeordnet und beim Erstellen/Bearbeiten gespeichert.
+
+## Qualitätssicherung
+
+- [ ] Gradle Unit-Tests erfolgreich.
+- [ ] Android Lint erfolgreich.
+- [ ] Debug-Build erfolgreich.
+- [ ] Compose UI Tests erfolgreich.
+- [ ] Layout auf Smartphone geprüft.
+- [ ] Layout auf Tablet-/breiterem Emulator geprüft.
+- [ ] Navigation und Filterwechsel geprüft.
+- [ ] Keine Regression der Shlink-API-Funktionen.
+- [ ] Vollständiger CI-Lauf auf dem finalen Commit grün.
+
+## Abnahme
+
+EP6 wird erst abgeschlossen, wenn CI grün ist und die App auf dem Samsung-Gerät des Nutzers manuell geprüft wurde. Light Mode ist nicht Bestandteil von EP6.

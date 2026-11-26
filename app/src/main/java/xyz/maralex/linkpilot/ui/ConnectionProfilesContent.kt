@@ -1,8 +1,11 @@
 package xyz.maralex.linkpilot.ui
-
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -17,8 +20,11 @@ import xyz.maralex.linkpilot.domain.connection.ConnectionTestResult
 fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
     val state by viewModel.state.collectAsState()
     var name by remember { mutableStateOf("") }
-    var serverUrl by remember { mutableStateOf("") }
+    var serverUrl by remember { mutableStateOf("https://") }
     var apiKey by remember { mutableStateOf("") }
+    var showEditor by remember { mutableStateOf(false) }
+    var saveRequested by remember { mutableStateOf(false) }
+    var observedSaving by remember { mutableStateOf(false) }
     var profilePendingDelete by remember { mutableStateOf<ConnectionProfile?>(null) }
 
     LaunchedEffect(state.editingProfileId, state.profiles) {
@@ -27,74 +33,123 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
             name = profile.name
             serverUrl = profile.serverUrl
             apiKey = ""
-        } else if (state.editingProfileId == null) {
-            name = ""; serverUrl = ""; apiKey = ""
+        } else if (state.editingProfileId == null && !showEditor) {
+            name = ""
+            serverUrl = "https://"
+            apiKey = ""
+        }
+    }
+    LaunchedEffect(state.saving) {
+        if (state.saving) observedSaving = true
+        else if (observedSaving && saveRequested && !state.error) {
+            showEditor = false
+            saveRequested = false
+            observedSaving = false
+        } else if (!state.saving && state.error) observedSaving = false
+    }
+
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 300.dp),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 20.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Deine Links. Deine Kontrolle.", style = MaterialTheme.typography.headlineMedium)
+                Text("Verwalte deine selbst gehosteten Shlink-Instanzen an einem Ort.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(4.dp))
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("Deine Instanzen", style = MaterialTheme.typography.titleLarge)
+                        Text("${state.profiles.size} gespeicherte Profile", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Button(onClick = {
+                        viewModel.cancelEdit()
+                        name = ""
+                        serverUrl = "https://"
+                        apiKey = ""
+                        showEditor = true
+                    }) { Text("Instanz hinzufügen") }
+                }
+            }
+        }
+        if (state.isLoading) item(span = { GridItemSpan(maxLineSpan) }) {
+            LinearProgressIndicator(Modifier.fillMaxWidth())
+        }
+        if (state.error) item(span = { GridItemSpan(maxLineSpan) }) {
+            Text(stringResource(R.string.profile_save_error), color = MaterialTheme.colorScheme.error)
+        }
+        if (state.profiles.isEmpty() && !state.isLoading) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                    Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Noch keine Instanz eingerichtet", style = MaterialTheme.typography.titleMedium)
+                        Text("Füge deine erste Shlink-Instanz hinzu. Du kannst mehrere Profile speichern – auch für denselben Server.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Button(onClick = { showEditor = true }) { Text("Erste Instanz hinzufügen") }
+                    }
+                }
+            }
+        }
+        items(state.profiles, key = ConnectionProfile::id) { profile ->
+            InstanceProfileCard(
+                profile = profile,
+                active = profile.id == state.activeProfileId,
+                testing = state.testingProfileId == profile.id,
+                testResult = state.testResults[profile.id],
+                onActivate = { viewModel.setActive(profile.id) },
+                onTest = { viewModel.testProfile(profile.id) },
+                onEdit = { viewModel.editProfile(profile); showEditor = true },
+                onDelete = { profilePendingDelete = profile },
+            )
         }
     }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.welcome_title), style = MaterialTheme.typography.headlineLarge)
-                Text(stringResource(R.string.welcome_subtitle), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        item { Text(stringResource(R.string.connections_section_title), style = MaterialTheme.typography.titleLarge) }
-        item {
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(if (state.editingProfileId == null) stringResource(R.string.save_profile) else stringResource(R.string.update_profile))
-                    OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.profile_name_label)) }, singleLine = true)
-                    OutlinedTextField(serverUrl, { serverUrl = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.server_url_label)) }, singleLine = true)
+    if (showEditor) {
+        AlertDialog(
+            onDismissRequest = {
+                if (!state.saving) {
+                    showEditor = false
+                    saveRequested = false
+                    viewModel.cancelEdit()
+                }
+            },
+            title = { Text(if (state.editingProfileId == null) "Shlink-Instanz hinzufügen" else "Instanz bearbeiten") },
+            text = {
+                Column(Modifier.fillMaxWidth().heightIn(max = 460.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.profile_name_label)) }, singleLine = true, enabled = !state.saving)
+                    OutlinedTextField(serverUrl, { serverUrl = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.server_url_label)) }, placeholder = { Text("https://shlink.example.com") }, singleLine = true, enabled = !state.saving)
                     OutlinedTextField(
                         apiKey, { apiKey = it }, Modifier.fillMaxWidth(),
                         label = { Text(if (state.editingProfileId == null) stringResource(R.string.api_key_label) else stringResource(R.string.api_key_optional_label)) },
-                        visualTransformation = PasswordVisualTransformation(), singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(), singleLine = true, enabled = !state.saving,
                     )
                     if (state.error) Text(stringResource(R.string.profile_save_error), color = MaterialTheme.colorScheme.error)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(
-                            onClick = { viewModel.saveProfile(name, serverUrl, apiKey); apiKey = "" },
-                            enabled = !state.saving && name.isNotBlank() && serverUrl.isNotBlank() && (state.editingProfileId != null || apiKey.isNotBlank()),
-                        ) { Text(if (state.editingProfileId == null) stringResource(R.string.save_profile) else stringResource(R.string.update_profile)) }
-                        if (state.editingProfileId != null) TextButton(onClick = viewModel::cancelEdit) { Text(stringResource(R.string.cancel_edit)) }
-                    }
+                    Text("Der API-Key wird lokal geschützt gespeichert und nicht in der Oberfläche angezeigt.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-            }
-        }
-        if (state.profiles.isEmpty() && !state.isLoading) {
-            item {
-                Text(stringResource(R.string.connections_empty_title), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.connections_empty_body), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        if (state.profiles.isNotEmpty()) {
-            item { Text(stringResource(R.string.profiles_title), style = MaterialTheme.typography.titleLarge) }
-            items(state.profiles, key = ConnectionProfile::id) { profile ->
-                Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(profile.name, style = MaterialTheme.typography.titleMedium)
-                            if (profile.id == state.activeProfileId) Text(stringResource(R.string.active_profile), color = MaterialTheme.colorScheme.primary)
-                        }
-                        Text(profile.serverUrl, style = MaterialTheme.typography.bodySmall)
-                        state.testResults[profile.id]?.let { Text(connectionResultText(it)) }
-                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            if (profile.id != state.activeProfileId) TextButton(onClick = { viewModel.setActive(profile.id) }) { Text(stringResource(R.string.set_active_profile)) }
-                            TextButton(onClick = { viewModel.testProfile(profile.id) }, enabled = state.testingProfileId != profile.id) {
-                                Text(if (state.testingProfileId == profile.id) stringResource(R.string.connection_testing) else stringResource(R.string.test_connection))
-                            }
-                            TextButton(onClick = { viewModel.editProfile(profile) }) { Text(stringResource(R.string.edit_profile)) }
-                            TextButton(onClick = { profilePendingDelete = profile }) { Text(stringResource(R.string.delete_profile)) }
-                        }
-                    }
+            },
+            confirmButton = {
+                Button(
+                    onClick = { saveRequested = true; viewModel.saveProfile(name, serverUrl, apiKey); apiKey = "" },
+                    enabled = !state.saving && name.isNotBlank() && serverUrl.startsWith("https://", true) && (state.editingProfileId != null || apiKey.isNotBlank()),
+                ) {
+                    if (state.saving) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                    else Text(if (state.editingProfileId == null) "Instanz speichern" else "Änderungen speichern")
                 }
-            }
-        }
+            },
+            dismissButton = {
+                TextButton(onClick = { showEditor = false; saveRequested = false; viewModel.cancelEdit() }, enabled = !state.saving) {
+                    Text(stringResource(R.string.cancel_edit))
+                }
+            },
+        )
     }
+
     profilePendingDelete?.let { profile ->
         AlertDialog(
             onDismissRequest = { profilePendingDelete = null },
@@ -103,6 +158,46 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
             confirmButton = { TextButton(onClick = { viewModel.deleteProfile(profile.id); profilePendingDelete = null }) { Text(stringResource(R.string.delete_profile)) } },
             dismissButton = { TextButton(onClick = { profilePendingDelete = null }) { Text(stringResource(R.string.cancel_edit)) } },
         )
+    }
+}
+
+@Composable
+private fun InstanceProfileCard(
+    profile: ConnectionProfile,
+    active: Boolean,
+    testing: Boolean,
+    testResult: ConnectionTestResult?,
+    onActivate: () -> Unit,
+    onTest: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Text(profile.name, style = MaterialTheme.typography.titleLarge)
+                if (active) Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.small) {
+                    Text("AKTIV", Modifier.padding(horizontal = 10.dp, vertical = 5.dp), color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.labelSmall)
+                }
+            }
+            Text(profile.serverUrl, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            testResult?.let {
+                Text(connectionResultText(it), color = if (it == ConnectionTestResult.Connected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            }
+            if (testing) Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.connection_testing), style = MaterialTheme.typography.bodySmall)
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (!active) TextButton(onClick = onActivate) { Text(stringResource(R.string.set_active_profile)) }
+                TextButton(onClick = onTest, enabled = !testing) { Text(stringResource(R.string.test_connection)) }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                TextButton(onClick = onEdit) { Text(stringResource(R.string.edit_profile)) }
+                TextButton(onClick = onDelete) { Text(stringResource(R.string.delete_profile), color = MaterialTheme.colorScheme.error) }
+            }
+        }
     }
 }
 

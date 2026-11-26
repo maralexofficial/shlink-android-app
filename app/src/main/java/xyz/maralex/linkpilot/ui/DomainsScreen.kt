@@ -1,9 +1,10 @@
 package xyz.maralex.linkpilot.ui
-
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -13,56 +14,54 @@ import xyz.maralex.linkpilot.domain.shorturl.ShlinkDomain
 @Composable
 fun DomainsScreen(viewModel: ShortUrlsViewModel, onSelectDomain: (String) -> Unit) {
     val state by viewModel.state.collectAsState()
+    var search by remember { mutableStateOf("") }
     LaunchedEffect(Unit) { viewModel.loadMetadata() }
-    Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("Domains deiner Shlink-Instanz", style = MaterialTheme.typography.headlineSmall)
-        Text(
-            "Hier findest du alle Domains, die in dieser Instanz für Kurzlinks oder Weiterleitungen verwendet werden.",
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-        state.error?.let {
-            Text("Domains konnten nicht geladen werden. Prüfe Verbindung und API-Berechtigungen.", color = MaterialTheme.colorScheme.error)
-        }
-        if (state.availableDomains.isEmpty() && !state.loading && state.error == null) {
-            DomainEmptyState("Noch keine Domains gefunden", "Domains erscheinen hier, sobald sie in Shlink für Kurzlinks oder Weiterleitungen verwendet bzw. konfiguriert wurden.")
-        }
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(state.availableDomains, key = ShlinkDomain::domain) { domain ->
-                DomainCard(domain, onClick = { onSelectDomain(domain.domain) })
-            }
-        }
-        Text(
-            "Hinweis: Domains werden auf dem Shlink-Server konfiguriert. Die REST-API stellt sie in der App zur Ansicht und Auswahl bereit.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    val visibleDomains = remember(state.availableDomains, search) {
+        state.availableDomains.filter { it.domain.contains(search, ignoreCase = true) }
     }
-}
-
-@Composable
-private fun DomainCard(domain: ShlinkDomain, onClick: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-        Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text(domain.domain, style = MaterialTheme.typography.titleMedium)
-                Text("Tippen, um Short URLs dieser Domain anzuzeigen", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 300.dp),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(20.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Domains", style = MaterialTheme.typography.headlineSmall)
+                Text("Übersicht der Domains, die deiner Shlink-Instanz zur Verfügung stehen.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedTextField(value = search, onValueChange = { search = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Domains durchsuchen") }, singleLine = true)
+                Text("${visibleDomains.size} Domains", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+                if (state.error != null) Text("Domains konnten nicht geladen werden. Prüfe Verbindung und API-Berechtigungen.", color = MaterialTheme.colorScheme.error)
             }
-            if (domain.isDefault) {
-                Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.small) {
-                    Text("STANDARD", Modifier.padding(horizontal = 9.dp, vertical = 5.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+        }
+        if (visibleDomains.isEmpty() && !state.loading && state.error == null) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                    Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(if (search.isBlank()) "Noch keine Domains gefunden" else "Keine passenden Domains", style = MaterialTheme.typography.titleMedium)
+                        Text("Domains werden auf dem Shlink-Server konfiguriert. Sobald sie dort verfügbar sind, erscheinen sie hier.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun DomainEmptyState(title: String, message: String) {
-    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        items(visibleDomains, key = ShlinkDomain::domain) { domain ->
+            Card(Modifier.fillMaxWidth().clickable { onSelectDomain(domain.domain) }, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Text(domain.domain, style = MaterialTheme.typography.titleMedium)
+                        if (domain.isDefault) Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.small) {
+                            Text("STANDARD", Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Text("Kurzlinks dieser Domain anzeigen  →", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        }
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Text("Domains werden serverseitig verwaltet. LinkPilot zeigt sie an und verwendet sie beim Erstellen von Short URLs.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

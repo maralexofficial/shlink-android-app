@@ -9,25 +9,38 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun SettingsScreen() {
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp),
+        modifier = Modifier.fillMaxSize().padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("Einstellungen", style = MaterialTheme.typography.headlineLarge)
-        Text("App-weite Einstellungen gelten unabhängig von der ausgewählten Shlink-Instanz.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Erscheinungsbild", style = MaterialTheme.typography.titleMedium)
+        Text("App-Einstellungen", style = MaterialTheme.typography.headlineSmall)
+        Text(
+            "Diese Einstellungen gelten unabhängig davon, welche Shlink-Instanz gerade ausgewählt ist.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Erscheinungsbild", style = MaterialTheme.typography.titleLarge)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("Dark Mode")
-                    Text("Aktiv", color = MaterialTheme.colorScheme.primary)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("Dark Mode", style = MaterialTheme.typography.titleMedium)
+                        Text("HEARO-inspirierte Navy- und Türkis-Palette", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.small) {
+                        Text("AKTIV", Modifier.padding(horizontal = 10.dp, vertical = 6.dp), color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.labelSmall)
+                    }
                 }
-                Text("Die HEARO-inspirierte dunkle Farbpalette ist aktuell der verbindliche App-Modus. Light Mode folgt als eigener Umsetzungsschritt.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                Text(
+                    "Der Dark Mode ist aktuell die verbindliche erste Designvariante. Ein Light Mode folgt separat.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
         }
-        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Über LinkPilot", style = MaterialTheme.typography.titleMedium)
+        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Über LinkPilot", style = MaterialTheme.typography.titleLarge)
                 Text("Version 0.1.0", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Deine Shlink-Verwaltung.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

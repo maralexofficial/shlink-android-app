@@ -2,8 +2,9 @@ package xyz.maralex.linkpilot.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -18,10 +19,9 @@ fun LinkPilotApp(
 ) {
     val connectionState by connectionViewModel.state.collectAsState()
     when {
-        connectionState.isLoading -> Box(
-            Modifier.fillMaxSize(),
-            contentAlignment = androidx.compose.ui.Alignment.Center,
-        ) { CircularProgressIndicator() }
+        connectionState.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
+            CircularProgressIndicator()
+        }
         connectionState.profiles.isEmpty() || connectionState.firstRunRequired -> FirstRunSetupScreen(
             viewModel = connectionViewModel,
             onComplete = connectionViewModel::completeFirstRun,
@@ -45,7 +45,9 @@ private fun MainNavigationShell(
     shortUrlsViewModel: ShortUrlsViewModel,
     activeProfile: ConnectionProfile?,
 ) {
-    var destination by remember { mutableStateOf(AppDestination.DASHBOARD) }
+    var destination by remember(activeProfile?.id) {
+        mutableStateOf(if (activeProfile == null) AppDestination.INSTANCE_MANAGER else AppDestination.DASHBOARD)
+    }
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val titles = mapOf(
@@ -71,16 +73,15 @@ private fun MainNavigationShell(
                 drawerContentColor = MaterialTheme.colorScheme.onSurface,
             ) {
                 Column(
-                    Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 28.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 26.dp),
                     verticalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
                     Text("LINKPILOT", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                    Text("Shlink-Verwaltung", style = MaterialTheme.typography.titleLarge)
+                    Text("Deine Shlink-Verwaltung", style = MaterialTheme.typography.titleLarge)
                     Text("Self-hosted. Unter deiner Kontrolle.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                DrawerSectionLabel("ALLGEMEIN")
-                DrawerItem("Dashboard", destination == AppDestination.DASHBOARD) { navigate(AppDestination.DASHBOARD) }
+                DrawerSectionLabel("APP")
                 DrawerItem("Instanz-Manager", destination == AppDestination.INSTANCE_MANAGER) { navigate(AppDestination.INSTANCE_MANAGER) }
                 DrawerItem("Einstellungen", destination == AppDestination.SETTINGS) { navigate(AppDestination.SETTINGS) }
                 if (activeProfile != null) {
@@ -91,6 +92,7 @@ private fun MainNavigationShell(
                         Text(activeProfile.serverUrl, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                     }
                     DrawerSectionLabel("VERWALTUNG")
+                    DrawerItem("Dashboard", destination == AppDestination.DASHBOARD) { navigate(AppDestination.DASHBOARD) }
                     DrawerItem("Short URLs", destination == AppDestination.SHORT_URLS) { navigate(AppDestination.SHORT_URLS) }
                     DrawerItem("Domains", destination == AppDestination.DOMAINS) { navigate(AppDestination.DOMAINS) }
                     DrawerItem("Tags", destination == AppDestination.TAGS) { navigate(AppDestination.TAGS) }
@@ -106,9 +108,16 @@ private fun MainNavigationShell(
             topBar = {
                 TopAppBar(
                     title = {
-                        Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                             Text(titles[destination].orEmpty(), style = MaterialTheme.typography.titleLarge)
-                            if (activeProfile != null && destination in listOf(AppDestination.DASHBOARD, AppDestination.SHORT_URLS, AppDestination.DOMAINS, AppDestination.TAGS, AppDestination.INSTANCE_SETTINGS)) {
+                            if (activeProfile != null && destination in listOf(
+                                    AppDestination.DASHBOARD,
+                                    AppDestination.SHORT_URLS,
+                                    AppDestination.DOMAINS,
+                                    AppDestination.TAGS,
+                                    AppDestination.INSTANCE_SETTINGS,
+                                )
+                            ) {
                                 Text(activeProfile.name, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
@@ -138,7 +147,9 @@ private fun MainNavigationShell(
                         navigate(AppDestination.SHORT_URLS)
                     }
                     AppDestination.INSTANCE_MANAGER -> ConnectionProfilesContent(connectionViewModel)
-                    AppDestination.INSTANCE_SETTINGS -> ConnectionProfilesContent(connectionViewModel)
+                    AppDestination.INSTANCE_SETTINGS -> InstanceSettingsScreen(activeProfile) {
+                        navigate(AppDestination.INSTANCE_MANAGER)
+                    }
                     AppDestination.SETTINGS -> SettingsScreen()
                 }
             }
@@ -171,37 +182,85 @@ private fun DashboardScreen(
     profile: ConnectionProfile?,
     onNavigate: (AppDestination) -> Unit,
 ) {
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp),
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 280.dp),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(20.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text("Deine Links. Deine Kontrolle.", style = MaterialTheme.typography.headlineMedium)
-        Text("Verwalte deine Shlink-Instanz übersichtlich an einem Ort.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Deine Links. Deine Kontrolle.", style = MaterialTheme.typography.headlineMedium)
+                Text("Alles für deine Shlink-Instanz an einem Ort.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
         if (profile != null) {
-            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("AKTIVE INSTANZ", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                    Text(profile.name, style = MaterialTheme.typography.titleLarge)
-                    Text(profile.serverUrl, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("AKTIVE INSTANZ", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        Text(profile.name, style = MaterialTheme.typography.titleLarge)
+                        Text(profile.serverUrl, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
         }
-        Text("VERWALTEN", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        DashboardAction("Short URLs", "Kurzlinks erstellen, durchsuchen und verwalten") { onNavigate(AppDestination.SHORT_URLS) }
-        DashboardAction("Domains", "Verfügbare Domains und Standarddomain ansehen") { onNavigate(AppDestination.DOMAINS) }
-        DashboardAction("Tags", "Tags deiner Kurzlinks ansehen und zum Filtern verwenden") { onNavigate(AppDestination.TAGS) }
+        item { DashboardAction("Short URLs", "Kurzlinks erstellen, durchsuchen und verwalten", "↗") { onNavigate(AppDestination.SHORT_URLS) } }
+        item { DashboardAction("Domains", "Verfügbare Domains ansehen und auswählen", "◎") { onNavigate(AppDestination.DOMAINS) } }
+        item { DashboardAction("Tags", "Kurzlinks thematisch organisieren", "#") { onNavigate(AppDestination.TAGS) } }
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                Row(
+                    Modifier.fillMaxWidth().padding(18.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("Instanz konfigurieren", style = MaterialTheme.typography.titleMedium)
+                        Text("Verbindungsprofil und API-Zugang verwalten.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    TextButton(onClick = { onNavigate(AppDestination.INSTANCE_SETTINGS) }) { Text("Öffnen") }
+                }
+            }
+        }
     }
 }
 
 @Composable
-private fun DashboardAction(title: String, description: String, onClick: () -> Unit) {
+private fun DashboardAction(title: String, description: String, glyph: String, onClick: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(glyph, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+            Text(title, style = MaterialTheme.typography.titleLarge)
             Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Bereich öffnen  →", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         }
+    }
+}
+
+@Composable
+private fun InstanceSettingsScreen(profile: ConnectionProfile?, onManageInstances: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text("Verbindungsdetails dieser Instanz.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (profile != null) {
+            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("AKTIVES PROFIL", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    Text(profile.name, style = MaterialTheme.typography.titleLarge)
+                    Text(profile.serverUrl, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Text("API-Zugang", style = MaterialTheme.typography.titleSmall)
+                    Text("Der API-Key wird geschützt gespeichert und aus Sicherheitsgründen nicht angezeigt.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        OutlinedButton(onClick = onManageInstances) { Text("Profile im Instanz-Manager bearbeiten") }
     }
 }
