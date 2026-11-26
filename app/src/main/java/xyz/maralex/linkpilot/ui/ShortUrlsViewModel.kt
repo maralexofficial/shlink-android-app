@@ -226,7 +226,7 @@ class ShortUrlsViewModel(
         updateShortUrl(profileId, shortCode, update, domain)
     }
 
-    fun delete(shortUrl: ShortUrl) = runMutation { profileId ->
+    fun delete(shortUrl: ShortUrl) = runMutation("DELETE_FAILED") { profileId ->
         deleteShortUrl(profileId, shortUrl.shortCode, shortUrl.domain)
     }
 
@@ -240,7 +240,7 @@ class ShortUrlsViewModel(
      * cancelling a coroutine cannot guarantee that a non-idempotent HTTP request was not
      * already received and applied by Shlink.
      */
-    private fun runMutation(action: suspend (String) -> Unit) {
+    private fun runMutation(fallback: String = "SAVE_FAILED", action: suspend (String) -> Unit) {
         val profileId = synchronized(this) {
             if (mutationInProgress) return
             val selectedProfileId = mutableState.value.profileId ?: return
@@ -271,7 +271,7 @@ class ShortUrlsViewModel(
             } catch (exception: Exception) {
                 if (mutableState.value.profileId == profileId) {
                     mutableState.value = mutableState.value.copy(
-                        error = exception.toUiError("SAVE_FAILED"),
+                        error = exception.toUiError(fallback),
                     )
                 }
             } finally {

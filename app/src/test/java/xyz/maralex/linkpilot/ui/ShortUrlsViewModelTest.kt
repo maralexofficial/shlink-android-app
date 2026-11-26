@@ -109,6 +109,25 @@ class ShortUrlsViewModelTest {
     }
 
     @Test
+    fun deleteFailureKeepsDeleteSpecificErrorAndReleasesWriteLock() = runTest(dispatcher) {
+        viewModel.load()
+        advanceUntilIdle()
+        repository.failNextMutation = true
+
+        viewModel.delete(shortUrl("current"))
+        advanceUntilIdle()
+
+        assertEquals("DELETE_FAILED", viewModel.state.value.error)
+        assertEquals(false, viewModel.state.value.saving)
+
+        viewModel.delete(shortUrl("current"))
+        advanceUntilIdle()
+
+        assertEquals(2, repository.deleteCalls)
+        assertEquals(false, viewModel.state.value.saving)
+    }
+
+    @Test
     fun inFlightMutationRemainsBoundToOriginalProfileAfterProfileSwitch() = runTest(dispatcher) {
         viewModel.load()
         advanceUntilIdle()
