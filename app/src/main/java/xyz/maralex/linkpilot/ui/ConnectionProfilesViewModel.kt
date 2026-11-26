@@ -19,6 +19,7 @@ data class ConnectionProfilesUiState(
     val profiles: List<ConnectionProfile> = emptyList(),
     val activeProfileId: String? = null,
     val isLoading: Boolean = true,
+    val firstRunRequired: Boolean = true,
     val saving: Boolean = false,
     val testingProfileId: String? = null,
     val testResults: Map<String, ConnectionTestResult> = emptyMap(),
@@ -37,10 +38,10 @@ class ConnectionProfilesViewModel(
     val state: StateFlow<ConnectionProfilesUiState> = mutableState.asStateFlow()
 
     init {
-        refresh()
+        refresh(initialLoad = true)
     }
 
-    fun refresh() {
+    fun refresh(initialLoad: Boolean = false) {
         viewModelScope.launch {
             runCatching { getProfilesUseCase() }
                 .onSuccess { snapshot ->
@@ -48,6 +49,8 @@ class ConnectionProfilesViewModel(
                         profiles = snapshot.profiles,
                         activeProfileId = snapshot.activeProfileId,
                         isLoading = false,
+                        firstRunRequired = if (initialLoad) snapshot.profiles.isEmpty()
+                            else mutableState.value.firstRunRequired,
                         error = false,
                     )
                 }.onFailure {
@@ -55,6 +58,10 @@ class ConnectionProfilesViewModel(
                     mutableState.value = mutableState.value.copy(isLoading = false, error = true)
                 }
         }
+    }
+
+    fun completeFirstRun() {
+        mutableState.value = mutableState.value.copy(firstRunRequired = false)
     }
 
     fun saveProfile(name: String, serverUrl: String, apiKey: String) {

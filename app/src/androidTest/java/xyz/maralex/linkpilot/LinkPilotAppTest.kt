@@ -11,9 +11,10 @@ class LinkPilotAppTest {
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun launchShowsWelcomeAndConnectionPlaceholder() {
-        composeRule.onNodeWithText("Deine Links. Deine Kontrolle.").assertIsDisplayed()
-        composeRule.onNodeWithText("Verbindungen").assertIsDisplayed()
-        composeRule.onNodeWithText("Noch keine Verbindung eingerichtet").assertIsDisplayed()
+    fun firstLaunchShowsGuidedInstanceSetup() {
+        composeRule.onNodeWithText("Willkommen bei LinkPilot").assertIsDisplayed()
+        composeRule.onNodeWithText("1. Instanz verbinden").assertIsDisplayed()
+        composeRule.onNodeWithText("Profilname").assertIsDisplayed()
+        composeRule.onNodeWithText("Instanz speichern und verbinden").assertIsDisplayed()
     }
 }

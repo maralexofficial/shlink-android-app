@@ -34,7 +34,7 @@ Leitlinien:
 | REST-Serialisierung | Wird in EP3 passend zum Shlink-API-Vertrag ausgewählt |
 | Lokale Einstellungen | DataStore vorgesehen; noch nicht integriert |
 | Geheimnisschutz | Android Keystore, AES-GCM-Verschlüsselung für gespeicherte API-Schlüssel |
-| Navigation | Noch nicht integriert; Auswahl in der Feature-/Navigationsphase |
+| Navigation | Jetpack-Compose ModalNavigationDrawer mit globalen und instanzbezogenen Bereichen |
 | Build | Gradle Kotlin DSL, Version Catalog, Gradle Wrapper 9.3.1 |
 | Tests | JUnit, Coroutine-Test, MockWebServer/Fakes, Compose UI Tests |
 
@@ -54,10 +54,12 @@ Eingerichtete Gradle-Struktur:
 ### :app
 
 - Android Application, Manifest und App-Einstieg.
-- Navigation und App-weite UI-Zustände.
+- App-weiter Modal-Navigation-Drawer mit globaler und instanzbezogener Navigation.
+- First-Run-Setup, das bei fehlenden Profilen automatisch angezeigt wird.
+- App-weite Einstellungen unabhängig vom aktiven Shlink-Profil.
 - Feature-Präsentation und ViewModels.
 - Dependency-Injection-Komposition.
-- Screens für Verbindungen und Short URLs; Analytics und Einstellungen folgen in späteren Phasen.
+- Screens für Instanzverwaltung, Dashboard und Short URLs.
 
 ### :core:domain
 
@@ -96,7 +98,18 @@ Die Feature-Bereiche bleiben zunächst als fachlich getrennte Packages in :app o
 
 Verbindliche Regel: Domain kennt Data und Android nicht. Data implementiert Domain-Interfaces. UI greift nicht direkt auf Retrofit/OkHttp oder DataStore zu, sondern auf ViewModels und Use Cases.
 
-## 5. Laufzeit-Datenfluss
+## 5. Navigation und First-Run-Verhalten
+
+- Beim ersten Start lädt die App die lokal gespeicherten Verbindungsprofile.
+- Ohne gespeichertes Profil wird ein geführtes Setup zur Einrichtung der ersten Shlink-Instanz angezeigt.
+- Das Setup speichert das Profil, prüft anschließend die authentifizierte Verbindung und ermöglicht bei nicht erreichbarem Server das spätere Fortfahren.
+- Nach dem Setup ist ein klassischer Modal-Navigation-Drawer über das Hamburger-Menü erreichbar.
+- Der globale Bereich enthält Instanz-Manager und App-Einstellungen.
+- Bei ausgewählter Instanz wird der Drawer dynamisch um Dashboard, Short URLs und Instanzeinstellungen ergänzt.
+- Einstellungen sind app-weit und nicht an eine Instanz gebunden.
+- Die bestehende Farb- und Typografie-Konfiguration wird durch die Navigationsänderung nicht ersetzt.
+
+## 6. Laufzeit-Datenfluss
 
 1. Compose Screen sendet eine Benutzeraktion an ein ViewModel.
 2. ViewModel ruft einen Use Case auf.
@@ -108,7 +121,7 @@ Verbindliche Regel: Domain kennt Data und Android nicht. Data implementiert Doma
 
 UI-State ist unveränderlich und enthält mindestens Ladezustand, Inhalt und darstellbaren Fehlerzustand. Benutzeraktionen laufen unidirektional; Composables enthalten keine Netzwerklogik.
 
-## 6. Verbindungsprofile und API-Key-Modell
+## 7. Verbindungsprofile und API-Key-Modell
 
 LinkPilot verwaltet eine Liste unabhängiger Verbindungsprofile. **Ein Profil entspricht genau einem API-Key-Zugang** und enthält:
 
@@ -127,7 +140,7 @@ Serverdaten und Geheimnisse werden logisch getrennt gespeichert. API-Keys werden
 
 Beim Löschen eines Profils werden nur lokale Profildaten und das zugehörige Secret gelöscht. Der API-Key auf dem Shlink-Server wird dadurch nicht widerrufen und serverseitige Short URLs werden nicht gelöscht.
 
-## 7. Netzwerk- und API-Schicht
+## 8. Netzwerk- und API-Schicht
 
 - Ausschließlich Shlinks REST API; keine direkte Datenbankverbindung.
 - Authentifizierung über `X-Api-Key`.
@@ -140,7 +153,7 @@ Beim Löschen eines Profils werden nur lokale Profildaten und das zugehörige Se
 - Keine automatischen Wiederholungen bei nicht-idempotenten Schreiboperationen.
 - Mutationen erhalten klare Erfolgs-/Fehler-Rückmeldungen und gegebenenfalls eine Bestätigung.
 
-## 8. Sicherheitsmodell
+## 9. Sicherheitsmodell
 
 - HTTPS ist für die erste Version verpflichtend.
 - Normale TLS-Zertifikatsprüfung; kein Trust-all und keine deaktivierte Hostnamenprüfung.
@@ -152,7 +165,7 @@ Beim Löschen eines Profils werden nur lokale Profildaten und das zugehörige Se
 - App-Backups dürfen keine entschlüsselbaren API-Schlüssel enthalten.
 - Bei fehlender Keystore-Schlüsselverfügbarkeit (z. B. nach Geräte-/Sicherheitsänderungen) wird eine erneute Eingabe verlangt; keine schwache Fallback-Verschlüsselung.
 
-## 9. Teststrategie
+## 10. Teststrategie
 
 - Domain: reine Unit-Tests für Use Cases und fachliche Regeln.
 - Data: Repository- und DTO-Mapping-Tests, HTTP-Vertragstests mit MockWebServer.
@@ -162,7 +175,7 @@ Beim Löschen eines Profils werden nur lokale Profildaten und das zugehörige Se
 - Integration: gegen eine definierte Shlink-Testinstanz, ohne echte Produktivschlüssel.
 - CI: Format/Lint, Unit-Tests, Android-Lint und Debug-Build; Geräte-/UI-Tests soweit in CI stabil ausführbar.
 
-## 10. Short-URL-Verwaltung (EP4)
+## 11. Short-URL-Verwaltung (EP4)
 
 - Short URLs werden über Shlink REST API v3 serverseitig paginiert geladen.
 - Suche, Domain- und Tag-Filter werden als API-Parameter übergeben.
@@ -172,7 +185,7 @@ Beim Löschen eines Profils werden nur lokale Profildaten und das zugehörige Se
 - Löschen erfordert eine UI-Bestätigung; Schreibrequests werden nicht automatisch wiederholt.
 - ViewModel-Requests und Mutationen werden an die aktive Profil-ID gebunden; verspätete Antworten eines vorherigen Profils dürfen den aktuellen Zustand nicht überschreiben.
 
-## 11. Bewusst nicht Teil der Architektur-Basis
+## 12. Bewusst nicht Teil der Architektur-Basis
 
 - Kein eigener Backenddienst.
 - Kein Account-/OAuth-System.
@@ -182,7 +195,7 @@ Beim Löschen eines Profils werden nur lokale Profildaten und das zugehörige Se
 - Keine WebView-basierte Hauptoberfläche.
 - Keine direkte QR-Code-API-Abhängigkeit von Shlink; QR-Erzeugung wird clientseitig geprüft und umgesetzt.
 
-## 12. EP2-Buildbasis
+## 13. EP2-Buildbasis
 
 - Application ID: `xyz.maralex.linkpilot`.
 - `minSdk = 26`, `compileSdk = 36`, `targetSdk = 36`.
@@ -190,7 +203,7 @@ Beim Löschen eines Profils werden nur lokale Profildaten und das zugehörige Se
 - Klartext-HTTP ist deaktiviert; App-Backups bleiben deaktiviert, bis ein Secret-sicheres Konzept vorliegt.
 - Die Startoberfläche ist ein nicht-funktionaler Platzhalter. API- und Verbindungsfunktionen folgen in späteren Phasen.
 
-## 13. Referenzen
+## 14. Referenzen
 
 - [Shlink REST API – Übersicht](https://shlink.io/documentation/api-docs/)
 - [Shlink API Authentication](https://shlink.io/documentation/api-docs/authentication/)
