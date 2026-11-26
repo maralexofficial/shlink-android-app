@@ -29,7 +29,6 @@ fun LinkPilotApp(
 ) {
     val connectionState by connectionViewModel.state.collectAsState()
     val isOnline = rememberNetworkAvailability()
-    val isOnline = rememberNetworkAvailability()
     when {
         connectionState.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
             CircularProgressIndicator()
