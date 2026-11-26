@@ -66,7 +66,7 @@ Versionen sind fest gepinnt und folgen den in DashXO und Hearo verwendeten Refer
 2. Android-36-SDK-Komponenten installieren.
 3. `./gradlew --no-daemon test lint assembleDebug` ausführen.
 
-Die reguläre CI folgt dem Validierungsmodell von DashXO und Hearo und startet keinen Emulator. UI-Instrumentierungstests bleiben im Projekt, werden aber nicht bei jedem Push ausgeführt.
+Zum ursprünglichen EP2-Zeitpunkt führte CI noch keine Emulator-Tests aus. Im weiteren Projektverlauf wurde die automatische CI erweitert: Sie führt inzwischen auch Compose-Instrumentierungstests auf einem Android-Emulator aus. Der signierte DEBUG-APK-Workflow bleibt davon strikt getrennt und wird ausschließlich manuell gestartet.
 
 Der EP2-CI-Lauf #56 auf Commit `fc68936` wurde am 2026-11-25 erfolgreich abgeschlossen. Unit-Tests, Lint und Debug-APK-Build waren erfolgreich.
 
