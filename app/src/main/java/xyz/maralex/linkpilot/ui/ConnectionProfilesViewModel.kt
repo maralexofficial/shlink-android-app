@@ -25,6 +25,7 @@ data class ConnectionProfilesUiState(
     val testingProfileId: String? = null,
     val testResults: Map<String, ConnectionTestResult> = emptyMap(),
     val draftTestResult: ConnectionTestResult? = null,
+    val saveCompleted: Boolean = false,
     val editingProfileId: String? = null,
     val error: Boolean = false,
 )
@@ -75,6 +76,7 @@ class ConnectionProfilesViewModel(
                 saving = true,
                 error = false,
                 draftTestResult = null,
+                saveCompleted = false,
             )
             try {
                 val result = testConnectionCandidateUseCase(name, serverUrl, apiKey, editingId)
@@ -92,6 +94,7 @@ class ConnectionProfilesViewModel(
                 mutableState.value = mutableState.value.copy(
                     saving = false,
                     editingProfileId = null,
+                    saveCompleted = true,
                     testResults = mutableState.value.testResults + (saved.id to ConnectionTestResult.Connected),
                 )
                 refresh()

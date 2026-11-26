@@ -34,7 +34,6 @@ class MainActivity : ComponentActivity() {
                             deleteProfileUseCase = DeleteConnectionProfileUseCase(profiles),
                             setActiveProfileUseCase = SetActiveConnectionProfileUseCase(profiles),
                             testConnectionUseCase = TestConnectionUseCase(profiles, connectionTester),
-                            testConnectionCandidateUseCase = TestConnectionCandidateUseCase(profiles, connectionTester),
                         )
                     modelClass.isAssignableFrom(ShortUrlsViewModel::class.java) ->
                         ShortUrlsViewModel(
