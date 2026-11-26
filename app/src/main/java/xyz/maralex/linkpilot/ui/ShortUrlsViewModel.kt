@@ -83,38 +83,9 @@ class ShortUrlsViewModel(
                 )
                 val defaultDomain = current.availableDomains.firstOrNull { it.isDefault }?.domain
                 val result = if (current.domain != null && current.domain == defaultDomain) {
-                    // Shlink treats its default domain as an unassigned domain on short URLs.
-                    // Fetch all matching records without the domain parameter and filter locally.
-                    val allDefaultDomainItems = mutableListOf<ShortUrl>()
-                    var apiPage = 1
-                    var apiPagesCount: Int
-                    do {
-                        val apiResult = listShortUrls(
-                            profileId,
-                            query.copy(page = apiPage, itemsPerPage = 100, domain = null),
-                        )
-                        allDefaultDomainItems += apiResult.items.filter {
-                            it.domain == null || it.domain == defaultDomain
-                        }
-                        apiPagesCount = apiResult.pagination.pagesCount
-                        apiPage++
-                    } while (apiPage <= apiPagesCount)
-
-                    val totalItems = allDefaultDomainItems.size
-                    val pagesCount = (totalItems + query.itemsPerPage - 1) / query.itemsPerPage
-                    val pageItems = allDefaultDomainItems
-                        .drop((page - 1) * query.itemsPerPage)
-                        .take(query.itemsPerPage)
-                    ShortUrlPage(
-                        items = pageItems,
-                        pagination = ShortUrlPagination(
-                            currentPage = page,
-                            pagesCount = pagesCount,
-                            itemsPerPage = query.itemsPerPage,
-                            itemsInCurrentPage = pageItems.size,
-                            totalItems = totalItems,
-                        ),
-                    )
+                    // Shlink v3 defines the literal DEFAULT domain filter. Keep server-side
+                    // pagination so each UI page costs one bounded API request.
+                    listShortUrls(profileId, query.copy(domain = "DEFAULT"))
                 } else {
                     listShortUrls(profileId, query)
                 }

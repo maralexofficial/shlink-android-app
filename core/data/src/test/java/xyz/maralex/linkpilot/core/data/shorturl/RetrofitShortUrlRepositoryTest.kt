@@ -104,6 +104,25 @@ class RetrofitShortUrlRepositoryTest {
         }
     }
 
+    @Test
+    fun defaultDomainUsesServerSideDefaultFilterAndSinglePageRequest() = runBlocking {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setResponseCode(200).setBody(
+                """{"shortUrls":{"data":[{"shortCode":"default","shortUrl":"https://s.test/default","longUrl":"https://destination.test","dateCreated":"2026-01-01T00:00:00+00:00","visitsSummary":{"total":0,"nonBots":0,"bots":0},"tags":[],"domain":null,"meta":{}}],"pagination":{"currentPage":2,"pagesCount":8,"itemsPerPage":20,"itemsInCurrentPage":1,"totalItems":141}}}""",
+            ))
+            val repository = RetrofitShortUrlRepository(FakeProfiles(server, "profile-a", "secret-a"))
+
+            val result = repository.list("profile-a", ShortUrlQuery(page = 2, domain = "DEFAULT"))
+
+            assertEquals(2, result.pagination.currentPage)
+            assertEquals(8, result.pagination.pagesCount)
+            assertEquals(141, result.pagination.totalItems)
+            assertEquals("default", result.items.single().shortCode)
+            assertEquals(1, server.requestCount)
+            assertTrue(server.takeRequest().path!!.contains("domain=DEFAULT"))
+        }
+    }
+
     private class FakeProfiles(
         private val server: MockWebServer,
         private val id: String,
