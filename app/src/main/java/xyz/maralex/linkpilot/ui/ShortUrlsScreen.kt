@@ -86,7 +86,7 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
-                            TextButton(onClick = {
+                            SecondaryActionButton(onClick = {
                                 viewModel.filterDomain(null)
                                 viewModel.filterTags(emptyList())
                             }) { Text("Zurücksetzen") }
@@ -95,12 +95,8 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
                 }
                 if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
                 state.error?.let {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    ) {
-                        Text(
-                            when (it) {
+                    StatusBanner(
+                        message = when (it) {
                                 "NO_ACTIVE_PROFILE" -> stringResource(R.string.short_urls_no_profile)
                                 "DETAIL_FAILED" -> stringResource(R.string.short_urls_detail_error)
                                 "DELETE_FAILED" -> stringResource(R.string.short_urls_delete_error)
@@ -115,10 +111,8 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
                                 "VALIDATION_FAILED" -> stringResource(R.string.short_urls_validation_error)
                                 else -> stringResource(R.string.short_urls_load_error)
                             },
-                            Modifier.padding(16.dp),
-                            color = MaterialTheme.colorScheme.error,
-                        )
-                    }
+                        success = false,
+                    )
                 }
             }
         }
@@ -160,10 +154,10 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Row {
-                        TextButton(onClick = { viewModel.load(state.page - 1) }, enabled = state.page > 1 && !state.loading) {
+                        SecondaryActionButton(onClick = { viewModel.load(state.page - 1) }, enabled = state.page > 1 && !state.loading) {
                             Text(stringResource(R.string.short_urls_previous))
                         }
-                        TextButton(onClick = { viewModel.load(state.page + 1) }, enabled = state.page < state.pagesCount && !state.loading) {
+                        SecondaryActionButton(onClick = { viewModel.load(state.page + 1) }, enabled = state.page < state.pagesCount && !state.loading) {
                             Text(stringResource(R.string.short_urls_next))
                         }
                     }
@@ -204,14 +198,14 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = { editTarget = selected; viewModel.closeDetails() }) {
+                SecondaryActionButton(onClick = { editTarget = selected; viewModel.closeDetails() }) {
                     Text(stringResource(R.string.short_urls_edit))
                 }
             },
             dismissButton = {
                 Row {
-                    TextButton(onClick = { deleteTarget = selected }) { Text(stringResource(R.string.short_urls_delete), color = MaterialTheme.colorScheme.error) }
-                    TextButton(onClick = viewModel::closeDetails) { Text(stringResource(R.string.cancel_edit)) }
+                    DestructiveActionButton(onClick = { deleteTarget = selected }) { Text(stringResource(R.string.short_urls_delete)) }
+                    SecondaryActionButton(onClick = viewModel::closeDetails) { Text(stringResource(R.string.cancel_edit)) }
                 }
             },
         )
@@ -240,11 +234,11 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
             title = { Text(stringResource(R.string.short_urls_delete)) },
             text = { Text(stringResource(R.string.short_urls_confirm_delete, selected.shortUrl)) },
             confirmButton = {
-                TextButton(onClick = { viewModel.delete(selected); deleteTarget = null }) {
+                DestructiveActionButton(onClick = { viewModel.delete(selected); deleteTarget = null }) {
                     Text(stringResource(R.string.short_urls_delete), color = MaterialTheme.colorScheme.error)
                 }
             },
-            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text(stringResource(R.string.cancel_edit)) } },
+            dismissButton = { SecondaryActionButton(onClick = { deleteTarget = null }) { Text(stringResource(R.string.cancel_edit)) } },
         )
     }
 }
@@ -266,7 +260,7 @@ private fun ShortUrlCard(item: ShortUrl, onClick: () -> Unit) {
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
             ) {
                 Text(stringResource(R.string.short_urls_visits, item.totalVisits), style = MaterialTheme.typography.labelMedium)
-                Text("Details anzeigen  →", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
+                SecondaryActionButton(onClick = onClick) { Text("Details anzeigen  →") }
             }
             if (item.tags.isNotEmpty()) {
                 Text(item.tags.joinToString("  ·  "), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
@@ -316,7 +310,7 @@ private fun ShortUrlEditorDialog(
                 OutlinedTextField(itemTitle, { itemTitle = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.short_urls_title_field)) }, singleLine = true)
                 Text(stringResource(R.string.short_urls_tags, selectedTags.joinToString().ifBlank { "—" }))
                 OutlinedTextField(newTag, { newTag = it }, Modifier.fillMaxWidth(), label = { Text("Neuen Tag hinzufügen") }, singleLine = true)
-                TextButton(
+                SecondaryActionButton(
                     onClick = {
                         val value = newTag.trim()
                         if (value.isNotEmpty() && selectedTags.none { it.equals(value, ignoreCase = true) }) selectedTags = selectedTags + value
@@ -350,6 +344,6 @@ private fun ShortUrlEditorDialog(
                 enabled = !saving && longUrl.isNotBlank(),
             ) { Text(if (saving) "Speichert …" else "Short URL speichern") }
         },
-        dismissButton = { TextButton(onClick = onDismiss, enabled = !saving) { Text(stringResource(R.string.cancel_edit)) } },
+        dismissButton = { SecondaryActionButton(onClick = onDismiss, enabled = !saving) { Text(stringResource(R.string.cancel_edit)) } },
     )
 }
