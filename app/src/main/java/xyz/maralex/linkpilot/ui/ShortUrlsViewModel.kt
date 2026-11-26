@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import xyz.maralex.linkpilot.core.data.shorturl.ShlinkApiException
 import xyz.maralex.linkpilot.domain.connection.GetConnectionProfilesUseCase
 import xyz.maralex.linkpilot.domain.shorturl.*
 
@@ -100,7 +101,7 @@ class ShortUrlsViewModel(
                 throw exception
             } catch (_: Exception) {
                 if (generation == requestGeneration) {
-                    mutableState.value = mutableState.value.copy(loading = false, error = "LOAD_FAILED")
+                    mutableState.value = mutableState.value.copy(loading = false, error = exception.toUiError("LOAD_FAILED"))
                 }
             }
         }
@@ -134,7 +135,7 @@ class ShortUrlsViewModel(
                 throw exception
             } catch (_: Exception) {
                 if (mutableState.value.profileId == profileId) {
-                    mutableState.value = mutableState.value.copy(error = "DETAIL_FAILED")
+                    mutableState.value = mutableState.value.copy(error = exception.toUiError("DETAIL_FAILED"))
                 }
             }
         }
@@ -168,7 +169,7 @@ class ShortUrlsViewModel(
                 throw exception
             } catch (_: Exception) {
                 if (mutableState.value.profileId == profileId) {
-                    mutableState.value = mutableState.value.copy(saving = false, error = "DELETE_FAILED")
+                    mutableState.value = mutableState.value.copy(saving = false, error = exception.toUiError("DELETE_FAILED"))
                 }
             }
         }
@@ -189,9 +190,24 @@ class ShortUrlsViewModel(
                 throw exception
             } catch (_: Exception) {
                 if (mutableState.value.profileId == profileId) {
-                    mutableState.value = mutableState.value.copy(saving = false, error = "SAVE_FAILED")
+                    mutableState.value = mutableState.value.copy(saving = false, error = exception.toUiError("SAVE_FAILED"))
                 }
             }
         }
     }
+}
+
+private fun Exception.toUiError(fallback: String): String = when (this) {
+    is ShlinkApiException -> when (status) {
+        401 -> "AUTH_FAILED"
+        403 -> "PERMISSION_DENIED"
+        404 -> "RESOURCE_NOT_FOUND"
+        409 -> "CONFLICT"
+        422 -> "OPERATION_REJECTED"
+        429 -> "RATE_LIMITED"
+        in 500..599 -> "SERVER_ERROR"
+        in 400..499 -> "VALIDATION_FAILED"
+        else -> fallback
+    }
+    else -> fallback
 }
