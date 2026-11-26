@@ -44,3 +44,25 @@
 - Fehlgeschlagene Tests erzeugen Findings oder blockieren die Schließung des zugehörigen Findings.
 - Keine Emulator-Pflicht in der bestehenden CI-Strategie.
 undefined
+
+## Phase 3 – Shlink API & Datenintegrität
+
+| Finding | Testfall | Erwartetes Ergebnis | Testebene |
+| --- | --- | --- | --- |
+| API-001 | Default-Domain-Ergebnis über mehrere API-Seiten | korrekte gefilterte Daten und Pagination | MockWebServer/ViewModel |
+| API-001 | sehr großer Datenbestand | begrenzte Request-Anzahl und Speicherstrategie; kein unbeschränktes Laden pro UI-Seite | MockWebServer |
+| API-001 | Serverbestand ändert sich zwischen Seiten | definierter, dokumentierter Umgang ohne stillschweigende falsche Seitenmetadaten | MockWebServer |
+| API-001 | Profilwechsel oder Cancellation während Default-Domain-Abfrage | alte Abfrage wird abgebrochen/ignoriert; kein Cross-Profile-State | Coroutine Unit |
+| API-002 | Tags über mehrere API-Seiten | alle Tags gemäß Vertrag werden zurückgegeben | MockWebServer |
+| API-002 | Fehler beim Abruf einer Folgeseite | kontrollierter Fehler statt unvollständiger stiller Liste | MockWebServer |
+| API-003 | Pflichtfeld fehlt oder hat falschen JSON-Typ | kontrollierter Mapping-Fehler | MockWebServer |
+| API-003 | optionales Feld ist null/nicht vorhanden | vertraglich definierter Default/null-Wert | MockWebServer |
+| API-003 | unbekannte zusätzliche Felder | Antwort bleibt vorwärtskompatibel parsebar | MockWebServer |
+| API-004 | gültige und ungültige Ziel-URLs | Domain-Regeln werden unabhängig von UI durchgesetzt | Domain Unit |
+| API-004 | ungültige Create-/Update-Felder und bestätigte Grenzwerte | Domain-Use-Case lehnt Eingabe kontrolliert ab | Domain Unit |
+| API-005 | standardkonforme Problem-Details | strukturierte Fehlerfelder werden gemappt | MockWebServer |
+| API-005 | fehlendes/abweichendes Problem-Details-status | HTTP-Status bleibt maßgeblich; Abweichung führt nicht zu falschem Status-Mapping | MockWebServer |
+| API-005 | leerer Body, ungültiges JSON, Plain-Text oder HTML | kontrollierter generischer API-Fehler | MockWebServer |
+| API-005 | Secret im Fehlertext | API-Key erscheint nicht in Exception/diagnostischen Daten | MockWebServer |
+| API-006 | Kombination aus Suche, Tags, Tags-Modus, Domain und Sortierung | Request-Parameter und Resultat stimmen mit Vertrag überein | MockWebServer |
+

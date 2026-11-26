@@ -84,3 +84,16 @@ Die Umsetzung sollte in kleinen Teilpaketen erfolgen. ARC-001 bis ARC-003 sind z
 4. Architekturgrenzen und Wartbarkeit.
 5. Lokalisierung, UI-Konsistenz und niedrige Prioritäten.
 undefined
+
+## Behebungsplan Phase 3 – Shlink API & Datenintegrität
+
+| Reihenfolge | Findings | Maßnahme | Abnahmekriterium |
+| --- | --- | --- | --- |
+| 1 | API-001 | Default-Domain-Abfrage begrenzen und konsistente Paging-Strategie festlegen | Mehrseitige Datenbestände, Request-Limits, Abbruch und Profilwechsel getestet |
+| 2 | API-002 | Tag-Pagination gemäß verifiziertem Shlink-v3-Vertrag vollständig auswerten | Alle vertraglich gelieferten Tags verfügbar; Folgefehler kontrolliert |
+| 3 | API-003 | Pflichtfelder strikt, optionale Felder vertragskonform mappen | Fehlende/falsch typisierte Pflichtfelder erzeugen kontrollierten Mapping-Fehler |
+| 4 | API-004 | Domain-Validierung für Create und Update ergänzen | Domain-Tests decken bestätigte Regeln und Grenzwerte ab |
+| 5 | API-005 | Problem-Details robust parsen; HTTP-Status bleibt maßgeblich | Standard-, leere, ungültige und widersprüchliche Fehlerpayloads getestet |
+| 6 | API-006 | MockWebServer- und Domain-Regressionstests ergänzen | Alle API-001–API-005-Testfälle laufen in JVM-CI |
+
+Umsetzung in dieser Reihenfolge, sofern keine Abhängigkeit eine andere Reihenfolge erfordert. API-Verhalten muss anhand des dokumentierten Shlink-v3-Vertrags belegt werden; keine nicht dokumentierten Parameter oder Semantiken voraussetzen. Findings bleiben bis erfolgreicher Umsetzung und Verifikation offen.

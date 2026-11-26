@@ -17,7 +17,7 @@ Dieses Audit bewertet Repository, Android-App, Architektur, Sicherheit, API-Verh
 | 0 | Baseline & Repository-Inventur | Abgeschlossen | Projektstruktur, Toolchain, Module, Tests, CI und Dokumente erfasst |
 | 1 | Architektur & Codequalität | Abgeschlossen | 8 Findings ARC-001 bis ARC-008 |
 | 2 | Security Audit | Korrekturen implementiert; Gerätetests ausstehend | SEC-001 bis SEC-003 adressiert; Unit-CI und echte Android-Keystore-Instrumentierung getrennt ausweisen |
-| 3 | Shlink API & Datenintegrität | Offen | API-Vertrag, Paging, Fehler, Mutationen, Profilisolation |
+| 3 | Shlink API & Datenintegrität | Audit dokumentiert; Umsetzung ausstehend | API-001 bis API-006, Behebungs- und Testplan festgehalten |
 | 4 | UI/UX & Design | Offen | Navigation, Zustände, Accessibility, Responsive Verhalten |
 | 5 | Stabilität & Performance | Offen | Concurrency, Lifecycle, Speicher, Netzwerk, Caching |
 | 6 | Tests & CI/CD | Offen | Testabdeckung, CI-Gates, Instrumentation und Dependency Checks |
