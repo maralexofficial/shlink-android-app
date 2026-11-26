@@ -318,7 +318,7 @@ private fun UrlPreview(url: String) {
     val uriHandler = LocalUriHandler.current
     val preview by produceState(initialValue = UrlPreviewState(loading = true), key1 = url) {
         value = UrlPreviewState(loading = true)
-        val bitmap = UrlPreviewCache.load(context, url)
+        val bitmap = runCatching { UrlPreviewCache.load(context, url) }.getOrNull()
         value = UrlPreviewState(bitmap = bitmap, loading = false)
     }
     Box(
@@ -329,7 +329,7 @@ private fun UrlPreview(url: String) {
             .clickable {
                 runCatching { uriHandler.openUri(url) }
             }
-            .semantics { contentDescription = "Open destination website preview" },
+            .semantics { contentDescription = "Zielseite öffnen" },
         contentAlignment = Alignment.Center,
     ) {
         when {
