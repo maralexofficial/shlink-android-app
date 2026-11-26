@@ -413,8 +413,9 @@ private object UrlPreviewCache {
                 }
                 webView.setBackgroundColor(Color.WHITE)
                 webView.settings.apply {
-                    javaScriptEnabled = false
-                    domStorageEnabled = false
+                    javaScriptEnabled = true
+                    domStorageEnabled = true
+                    safeBrowsingEnabled = true
                     allowFileAccess = false
                     allowContentAccess = false
                     javaScriptCanOpenWindowsAutomatically = false
