@@ -5,6 +5,13 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+val manualDebugSigning = listOf(
+    "LINKPILOT_KEYSTORE_PATH",
+    "LINKPILOT_KEYSTORE_PASSWORD",
+    "LINKPILOT_KEY_ALIAS",
+    "LINKPILOT_KEY_PASSWORD",
+).all { !System.getenv(it).isNullOrBlank() }
+
 android {
     namespace = "xyz.maralex.linkpilot"
     compileSdk = 36
@@ -15,6 +22,23 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+    signingConfigs {
+        if (manualDebugSigning) {
+            create("manualDebug") {
+                storeFile = file(System.getenv("LINKPILOT_KEYSTORE_PATH")!!)
+                storePassword = System.getenv("LINKPILOT_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("LINKPILOT_KEY_ALIAS")
+                keyPassword = System.getenv("LINKPILOT_KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        getByName("debug") {
+            if (manualDebugSigning) {
+                signingConfig = signingConfigs.getByName("manualDebug")
+            }
+        }
     }
     buildFeatures { compose = true }
     compileOptions {
