@@ -16,7 +16,7 @@ jobs:
   validate:
     name: Validate Android project
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -38,8 +38,9 @@ jobs:
       - name: Run Compose UI tests on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: 34
           target: google_apis
           arch: x86_64
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -wipe-data
+          disable-animations: true
           script: ./gradlew --no-daemon connectedDebugAndroidTest
-
