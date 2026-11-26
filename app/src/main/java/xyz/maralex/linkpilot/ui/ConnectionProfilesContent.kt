@@ -212,7 +212,7 @@ private fun InstanceProfileCard(
 }
 
 @Composable
-private fun connectionResultText(result: ConnectionTestResult): String = when (result) {
+internal fun connectionResultText(result: ConnectionTestResult): String = when (result) {
     ConnectionTestResult.Connected -> stringResource(R.string.connection_connected)
     ConnectionTestResult.Unauthorized -> stringResource(R.string.connection_unauthorized)
     ConnectionTestResult.CredentialUnavailable -> stringResource(R.string.connection_credential_unavailable)
