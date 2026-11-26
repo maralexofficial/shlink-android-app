@@ -1,5 +1,41 @@
 package xyz.maralex.linkpilot.ui
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.net.Uri
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.material3.CircularProgressIndicator
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import java.io.File
+import java.security.MessageDigest
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.coroutines.resume
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -250,14 +286,23 @@ private fun ShortUrlCard(item: ShortUrl, onClick: () -> Unit) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            Text(item.title ?: item.shortCode, style = MaterialTheme.typography.titleLarge)
-            Text(item.shortUrl, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text(item.title ?: item.shortCode, style = MaterialTheme.typography.titleLarge)
+                    Text(item.shortUrl, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+                }
+                UrlPreview(item.longUrl)
+            }
             Text(item.longUrl, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(stringResource(R.string.short_urls_visits, item.totalVisits), style = MaterialTheme.typography.labelMedium)
                 SecondaryActionButton(onClick = onClick) { Text("Details anzeigen  →") }
@@ -265,6 +310,164 @@ private fun ShortUrlCard(item: ShortUrl, onClick: () -> Unit) {
             if (item.tags.isNotEmpty()) {
                 Text(item.tags.joinToString("  ·  "), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }
+        }
+    }
+}
+
+@Composable
+private fun UrlPreview(url: String) {
+    val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
+    val preview by produceState(initialValue = UrlPreviewState(loading = true), key1 = url) {
+        value = UrlPreviewState(loading = true)
+        val bitmap = UrlPreviewCache.load(context, url)
+        value = UrlPreviewState(bitmap = bitmap, loading = false)
+    }
+    Box(
+        modifier = Modifier
+            .size(width = 112.dp, height = 76.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .clickable {
+                runCatching { uriHandler.openUri(url) }
+            }
+            .semantics { contentDescription = "Open destination website preview" },
+        contentAlignment = Alignment.Center,
+    ) {
+        when {
+            preview.bitmap != null -> Image(
+                bitmap = preview.bitmap.asImageBitmap(),
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+            )
+            preview.loading -> CircularProgressIndicator(
+                modifier = Modifier.size(22.dp),
+                strokeWidth = 2.dp,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            else -> Text("WEB", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+private data class UrlPreviewState(
+    val bitmap: Bitmap? = null,
+    val loading: Boolean,
+)
+
+/**
+ * Generates small, JavaScript-disabled WebView snapshots on demand.
+ * Work is lazy (only composed cards request it), serialized, time-limited and disk-cached.
+ * Preview failures never affect the Short URL list or its loading state.
+ */
+private object UrlPreviewCache {
+    private const val PREVIEW_WIDTH = 480
+    private const val PREVIEW_HEIGHT = 300
+    private const val CACHE_TTL_MS = 7L * 24 * 60 * 60 * 1000
+    private const val MAX_CACHE_BYTES = 40L * 1024 * 1024
+    private val renderSemaphore = Semaphore(1)
+
+    suspend fun load(context: android.content.Context, url: String): Bitmap? {
+        val parsed = runCatching { Uri.parse(url) }.getOrNull() ?: return null
+        if (parsed.scheme !in setOf("http", "https") || parsed.host.isNullOrBlank()) return null
+        val file = File(File(context.cacheDir, "url-previews"), sha256(url) + ".webp")
+        val cached = withContext(Dispatchers.IO) {
+            if (file.isFile && System.currentTimeMillis() - file.lastModified() < CACHE_TTL_MS) {
+                BitmapFactory.decodeFile(file.absolutePath)
+            } else {
+                file.delete()
+                null
+            }
+        }
+        if (cached != null) return cached
+
+        return renderSemaphore.withPermit {
+            val secondCheck = withContext(Dispatchers.IO) {
+                if (file.isFile && System.currentTimeMillis() - file.lastModified() < CACHE_TTL_MS) {
+                    BitmapFactory.decodeFile(file.absolutePath)
+                } else null
+            }
+            if (secondCheck != null) return@withPermit secondCheck
+
+            val bitmap = withTimeoutOrNull(12_000L) { render(context, url) } ?: return@withPermit null
+            withContext(Dispatchers.IO) {
+                file.parentFile?.mkdirs()
+                runCatching {
+                    file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.WEBP_LOSSY, 76, it) }
+                    pruneCache(file.parentFile)
+                }
+            }
+            bitmap
+        }
+    }
+
+    private suspend fun render(context: android.content.Context, url: String): Bitmap? =
+        withContext(Dispatchers.Main.immediate) {
+            suspendCancellableCoroutine { continuation ->
+                val webView = WebView(context)
+                val destroyed = AtomicBoolean(false)
+                fun dispose() {
+                    if (destroyed.compareAndSet(false, true)) {
+                        runCatching { webView.stopLoading() }
+                        runCatching { webView.destroy() }
+                    }
+                }
+                webView.setBackgroundColor(Color.WHITE)
+                webView.settings.apply {
+                    javaScriptEnabled = false
+                    domStorageEnabled = false
+                    allowFileAccess = false
+                    allowContentAccess = false
+                    javaScriptCanOpenWindowsAutomatically = false
+                    setSupportMultipleWindows(false)
+                    mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                }
+                webView.webViewClient = object : WebViewClient() {
+                    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                        return request.url.scheme !in setOf("http", "https")
+                    }
+
+                    override fun onPageFinished(view: WebView, loadedUrl: String) {
+                        view.postDelayed({
+                            if (!continuation.isActive || destroyed.get()) return@postDelayed
+                            val bitmap = runCatching {
+                                view.measure(
+                                    android.view.View.MeasureSpec.makeMeasureSpec(PREVIEW_WIDTH, android.view.View.MeasureSpec.EXACTLY),
+                                    android.view.View.MeasureSpec.makeMeasureSpec(PREVIEW_HEIGHT, android.view.View.MeasureSpec.EXACTLY),
+                                )
+                                view.layout(0, 0, PREVIEW_WIDTH, PREVIEW_HEIGHT)
+                                Bitmap.createBitmap(PREVIEW_WIDTH, PREVIEW_HEIGHT, Bitmap.Config.RGB_565).also {
+                                    view.draw(Canvas(it))
+                                }
+                            }.getOrNull()
+                            if (continuation.isActive) continuation.resume(bitmap)
+                            dispose()
+                        }, 650L)
+                    }
+                }
+                continuation.invokeOnCancellation {
+                    webView.post { dispose() }
+                }
+                runCatching { webView.loadUrl(url) }.onFailure {
+                    if (continuation.isActive) continuation.resume(null)
+                    dispose()
+                }
+            }
+        }
+
+    private fun sha256(value: String): String =
+        MessageDigest.getInstance("SHA-256")
+            .digest(value.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
+
+    private fun pruneCache(directory: File?) {
+        val files = directory?.listFiles()?.filter { it.isFile }?.sortedBy { it.lastModified() } ?: return
+        var total = files.sumOf { it.length() }
+        for (entry in files) {
+            if (total <= MAX_CACHE_BYTES) break
+            total -= entry.length()
+            entry.delete()
         }
     }
 }
