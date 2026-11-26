@@ -8,32 +8,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import xyz.maralex.linkpilot.domain.connection.ConnectionTestResult
+
 @Composable
 fun FirstRunSetupScreen(viewModel: ConnectionProfilesViewModel, onComplete: () -> Unit) {
     val state by viewModel.state.collectAsState()
     var profileName by remember { mutableStateOf("") }
     var serverUrl by remember { mutableStateOf("https://") }
     var apiKey by remember { mutableStateOf("") }
-    var setupSubmitted by remember { mutableStateOf(false) }
-    var testStarted by remember { mutableStateOf(false) }
-    LaunchedEffect(setupSubmitted, state.activeProfileId, state.profiles) {
-        val id = state.activeProfileId
-        if (setupSubmitted && !testStarted && id != null && state.profiles.any { it.id == id }) {
-            testStarted = true
-            viewModel.testProfile(id)
-        }
+
+    LaunchedEffect(state.saveCompleted) {
+        if (state.saveCompleted) onComplete()
     }
-    LaunchedEffect(state.error, state.saving, state.profiles) {
-        if (state.error && !state.saving && state.profiles.isEmpty()) {
-            setupSubmitted = false
-            testStarted = false
-        }
-    }
-    val activeProfileId = state.activeProfileId
-    val testResult = activeProfileId?.let(state.testResults::get)
-    LaunchedEffect(testResult) {
-        if (testResult == ConnectionTestResult.Connected) onComplete()
-    }
+
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
@@ -49,36 +35,25 @@ fun FirstRunSetupScreen(viewModel: ConnectionProfilesViewModel, onComplete: () -
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text("1. Instanz verbinden", style = MaterialTheme.typography.titleLarge)
-                OutlinedTextField(profileName, { profileName = it }, Modifier.fillMaxWidth(), label = { Text("Profilname") }, singleLine = true, enabled = !state.saving && !setupSubmitted)
-                OutlinedTextField(serverUrl, { serverUrl = it }, Modifier.fillMaxWidth(), label = { Text("Shlink-Server-URL (HTTPS)") }, placeholder = { Text("https://shlink.example.com") }, singleLine = true, enabled = !state.saving && !setupSubmitted)
-                OutlinedTextField(apiKey, { apiKey = it }, Modifier.fillMaxWidth(), label = { Text("API-Key") }, visualTransformation = PasswordVisualTransformation(), singleLine = true, enabled = !state.saving && !setupSubmitted)
-                if (state.error) StatusBanner("Das Profil konnte nicht gespeichert werden. Prüfe Server-Adresse und Eingaben.", success = false)
-                if (setupSubmitted && state.testingProfileId != null) {
-                    StatusBanner("Verbindung und API-Key werden geprüft …", success = true)
-                }
-                if (testResult != null && testResult != ConnectionTestResult.Connected) {
-                    StatusBanner("Die Verbindung konnte nicht bestätigt werden. Du kannst die Angaben prüfen oder später fortfahren.", success = false)
+                OutlinedTextField(profileName, { profileName = it }, Modifier.fillMaxWidth(), label = { Text("Profilname") }, singleLine = true, enabled = !state.saving)
+                OutlinedTextField(serverUrl, { serverUrl = it }, Modifier.fillMaxWidth(), label = { Text("Shlink-Server-URL (HTTPS)") }, placeholder = { Text("https://shlink.example.com") }, singleLine = true, enabled = !state.saving)
+                OutlinedTextField(apiKey, { apiKey = it }, Modifier.fillMaxWidth(), label = { Text("API-Key") }, visualTransformation = PasswordVisualTransformation(), singleLine = true, enabled = !state.saving)
+                if (state.error) StatusBanner("Profil konnte nicht gespeichert werden. Bitte Eingaben prüfen.", success = false)
+                state.draftTestResult?.let { result ->
+                    StatusBanner(connectionResultText(result), success = result == ConnectionTestResult.Connected)
                 }
                 Button(
-                    onClick = { setupSubmitted = true; viewModel.saveProfile(profileName, serverUrl, apiKey) },
+                    onClick = { viewModel.saveProfile(profileName, serverUrl, apiKey) },
                     modifier = Modifier.fillMaxWidth(),
-                    enabled = !state.saving && !setupSubmitted && profileName.isNotBlank() && serverUrl.startsWith("https://", true) && apiKey.isNotBlank(),
+                    enabled = !state.saving && profileName.isNotBlank() && serverUrl.startsWith("https://", true) && apiKey.isNotBlank(),
                 ) {
                     if (state.saving) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                    else Text("Instanz speichern und verbinden")
-                }
-                if (testResult != null && testResult != ConnectionTestResult.Connected) {
-                    OutlinedButton(onClick = { activeProfileId?.let(viewModel::testProfile) }, modifier = Modifier.fillMaxWidth(), enabled = state.testingProfileId == null) {
-                        Text("Erneut testen")
-                    }
-                    SecondaryActionButton(onClick = onComplete, modifier = Modifier.fillMaxWidth()) {
-                        Text("Trotzdem fortfahren")
-                    }
+                    else Text("Verbindung prüfen & speichern")
                 }
             }
         }
         Text(
-            "Dein API-Key wird lokal geschützt auf diesem Gerät gespeichert und direkt an deine Shlink-Instanz gesendet.",
+            "Der API-Key wird erst nach erfolgreicher Verbindungsprüfung lokal geschützt gespeichert.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

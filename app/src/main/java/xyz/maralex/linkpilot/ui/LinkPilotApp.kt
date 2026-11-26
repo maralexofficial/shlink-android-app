@@ -47,6 +47,8 @@ fun LinkPilotApp(
 private fun MainNavigationShell(
     connectionViewModel: ConnectionProfilesViewModel,
     shortUrlsViewModel: ShortUrlsViewModel,
+    isOnline: Boolean,
+    onRetry: () -> Unit,
     activeProfile: ConnectionProfile?,
 ) {
     var navigationState by remember(activeProfile?.id) {
@@ -147,7 +149,9 @@ private fun MainNavigationShell(
                 )
             },
         ) { padding ->
-            Column(Modifier.fillMaxSize().padding(padding)) {\n                if (!isOnline) {\n                    OfflineStatusBanner(onRetry = onRetry)\n                }\n                Box(Modifier.weight(1f).fillMaxWidth()) {
+            Column(Modifier.fillMaxSize().padding(padding)) {
+                if (!isOnline) {\n                    OfflineStatusBanner(onRetry = onRetry)\n                }
+                Box(Modifier.weight(1f).fillMaxWidth()) {
                 when (destination) {
                     AppDestination.DASHBOARD -> DashboardScreen(activeProfile, onNavigate = ::navigate)
                     AppDestination.SHORT_URLS -> ShortUrlsScreen(shortUrlsViewModel)
@@ -164,6 +168,7 @@ private fun MainNavigationShell(
                         navigate(AppDestination.INSTANCE_MANAGER)
                     }
                     AppDestination.SETTINGS -> SettingsScreen()
+                }
                 }
             }
         }
