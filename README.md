@@ -13,6 +13,7 @@ Native Android client for self-hosted Shlink URL shortener instances.
 - [EP3 – Server connections and security](docs/EP3-IMPLEMENTATION-PLAN.md)
 - [EP4 – Short URL management plan](docs/EP4-IMPLEMENTATION-PLAN.md)
 - [EP4 – Shlink API contract](docs/EP4-API-CONTRACT.md)
+- [Manual signed DEBUG APK](docs/DEBUG-BUILD.md)
 - [Architecture Decision Records](docs/adr/README.md)
 
 ## Planned capabilities
@@ -29,6 +30,11 @@ Each saved connection entry binds one API key to exactly one server URL and one 
 ## Development status
 
 EP0 recorded the repository baseline, EP1 documented the architecture, and EP2 established the Android/Gradle foundation. EP3 implements secure per-key connection profiles and authenticated Shlink connection checks. EP4 adds profile-isolated Short URL listing, pagination, search, domain/tag filters, creation, details, editing, and confirmed deletion. Analytics remains planned for a later phase.
+
+## Build workflows
+
+- **Android CI:** automatically validates pushes to `main` with unit tests, lint, assembly, and Compose emulator tests.
+- **Manual DEBUG APK:** a separate workflow, started only with GitHub Actions → Actions → Manual DEBUG APK → Run workflow. It signs and publishes the APK as a downloadable artifact. See [the setup guide](docs/DEBUG-BUILD.md).
 
 ## Technology direction
 
