@@ -222,3 +222,66 @@
 - **Risiko:** Die Theme-API suggeriert eine Umschaltbarkeit, die nicht implementiert ist. Aufrufer können einen Parameter übergeben, ohne dass sich die Darstellung ändert.
 - **Behebungsplan:** Solange Dark Mode die verbindliche einzige Variante ist, den wirkungslosen Parameter entfernen und Aufrufstellen anpassen. Falls Light Mode separat freigegeben wird, stattdessen echte Light-/Dark-Schemes samt Systemmodus-Auswahl implementieren.
 - **Verifikation:** Theme-Aufrufstellen kompilieren; Tests/Previews bestätigen das tatsächlich unterstützte Scheme; keine wirkungslosen Theme-Parameter verbleiben.
+
+
+## Stabilität & Performance (Phase 5)
+
+### STAB-001 – Profiloperationen sind nicht durchgehend gegen Parallelität geschützt
+
+- **Status:** Offen – Audit-Finding, Umsetzung nicht freigegeben
+- **Priorität:** Mittel
+- **Datei:** app/src/main/java/xyz/maralex/linkpilot/ui/ConnectionProfilesViewModel.kt
+- **Befund:** saveProfile() prüft saving vor dem Coroutine-Start, setzt saving jedoch erst innerhalb der Coroutine. Mehrere schnelle Aufrufe können die Prüfung gleichzeitig passieren. refresh() besitzt keine Request-Generation/Job-Koordination; setActive(), deleteProfile() und testProfile() können ebenfalls überlappen. Ein älterer Refresh kann einen neueren Profilzustand überschreiben. Verwandter Befund: ARC-002.
+- **Risiko:** Doppelte Verbindungstests/Speicheroperationen, konkurrierende Profiländerungen und veralteter UI-State.
+- **Behebungsplan:** Save-Operation synchron/atomar reservieren; parallele Profilmutationen gezielt serialisieren oder pro Profil koordinieren; Refresh-Requests abbrechen bzw. mit Generation-Guard absichern; Lade-/Teststatus pro Operation konsistent verwalten.
+- **Verifikation:** Coroutine-Tests für doppelte Save-Aufrufe, Save plus Delete/SetActive, zwei überlappende Refreshes mit umgekehrter Abschlussreihenfolge sowie parallele Tests verschiedener Profile.
+
+### STAB-002 – Metadatenabfragen besitzen keine Request-Koordination
+
+- **Status:** Offen – Audit-Finding, Umsetzung nicht freigegeben
+- **Priorität:** Mittel
+- **Datei:** app/src/main/java/xyz/maralex/linkpilot/ui/ShortUrlsViewModel.kt
+- **Befund:** loadMetadata() startet bei jedem Aufruf eine neue Coroutine ohne Job-/Generation-Guard. Die Funktion setzt denselben loading- und error-State wie load(). Ein älterer Metadatenrequest kann nach einem neueren Listenrequest dessen Loading-/Fehleranzeige oder Metadaten überschreiben.
+- **Risiko:** Flackernde Ladezustände, veraltete Domain-/Tag-Auswahl und widersprüchlicher UI-State bei Profilwechseln oder schneller Navigation.
+- **Behebungsplan:** Metadatenrequests deduplizieren oder abbrechen; Profil-ID und Generation vor jeder State-Veröffentlichung prüfen; Listen- und Metadaten-Ladezustände voneinander trennen, sofern beide unabhängig laufen dürfen.
+- **Verifikation:** Verzögerte A-/B-Metadatenrequests mit umgekehrter Abschlussreihenfolge, Profilwechsel während des Abrufs und paralleler Listen-/Metadatenrequest.
+
+### STAB-003 – Default-Domain-Filter lädt unbeschränkt alle API-Seiten
+
+- **Status:** Offen – bereits als API-001 erfasst; Performance-Auswirkung in Phase 5 bestätigt
+- **Priorität:** Hoch
+- **Datei:** app/src/main/java/xyz/maralex/linkpilot/ui/ShortUrlsViewModel.kt
+- **Befund:** Für die Default-Domain werden sämtliche Shlink-API-Seiten sequenziell abgerufen, lokal gefiltert und in einer MutableList gesammelt, bevor die gewünschte UI-Seite gebildet wird.
+- **Risiko:** Request-Anzahl und Speicherbedarf wachsen mit dem gesamten Instanzbestand; UI-Seitenwechsel wiederholen die Vollabfrage. Bei sehr großen Instanzen verlängert dies Ladezeiten und erhöht die Wahrscheinlichkeit von Timeouts oder inkonsistenten Snapshots.
+- **Behebungsplan:** Zusammen mit API-001 eine vertraglich korrekte, begrenzte Paging-Strategie definieren. Keine unbelegte Shlink-Filtersemantik voraussetzen; Abbruch, Profilwechsel und Request-Limits berücksichtigen.
+- **Verifikation:** MockWebServer-Tests mit großen Datenmengen, Request-Zählung, Seitenwechsel, Cancellation und Profilwechsel; ergänzend Laufzeit-/Speichermessung auf Zielgerät.
+
+### STAB-004 – Suchanfragen werden bei jeder Texteingabe ausgelöst
+
+- **Status:** Offen – Audit-Finding, Umsetzung nicht freigegeben
+- **Priorität:** Mittel
+- **Dateien:** app/src/main/java/xyz/maralex/linkpilot/ui/ShortUrlsScreen.kt; app/src/main/java/xyz/maralex/linkpilot/ui/ShortUrlsViewModel.kt
+- **Befund:** Das Suchfeld ruft viewModel.search() direkt bei jeder Änderung auf. search() startet unmittelbar load(1); ein Debounce oder eine Mindest-Stabilisierungszeit ist nicht vorhanden.
+- **Risiko:** Schnelles Tippen erzeugt eine Folge von HTTP-Requests und wiederholte Cancellation/Client-Erzeugung. Das belastet Client und Shlink-Instanz und kann bei langsamen Verbindungen zu unnötigem Request-Churn führen.
+- **Behebungsplan:** Suchtext-State sofort lokal aktualisieren, Netzwerkabfrage nach kurzer Debounce-Zeit ausführen und vorherige Suchabfrage abbrechen. Filteränderungen und explizite Refresh-Aktionen sollen weiterhin unmittelbar reagieren.
+- **Verifikation:** Coroutine-Test: mehrere Eingaben innerhalb des Debounce-Fensters führen zu genau einer Abfrage mit dem letzten Suchbegriff; Eingabe nach Ablauf führt zu einer weiteren Abfrage; Cancellation verhindert Veröffentlichung veralteter Ergebnisse.
+
+### STAB-005 – OkHttp-/Retrofit-Client wird pro API-Aufruf neu erstellt
+
+- **Status:** Offen – bereits als ARC-006 erfasst; Performance-Auswirkung in Phase 5 bestätigt
+- **Priorität:** Mittel
+- **Datei:** core/data/src/main/java/xyz/maralex/linkpilot/core/data/shorturl/RetrofitShortUrlRepository.kt
+- **Befund:** apiFor() erstellt bei jedem Repository-Aufruf Auth-Interceptor, OkHttpClient, Retrofit und API-Service neu. Damit kann der Connection-Pool nicht sinnvoll zwischen Requests desselben Profils wiederverwendet werden.
+- **Risiko:** Zusätzliche Objekt-/Thread-/Socket-Ressourcen und schlechtere Verbindungsausnutzung, besonders bei Listen-, Metadaten- und Detailrequests.
+- **Behebungsplan:** Profilbezogene Service-/Client-Fabrik mit Wiederverwendung und expliziter Invalidierung bei Profil-URL-/API-Key-Änderung oder Profil-Löschung. Keine langlebige ungeschützte Klartext-Key-Kopie halten; Profilisolation sicherstellen.
+- **Verifikation:** Tests für Client-Wiederverwendung, Profilisolation, Credential-/URL-Invalidierung und parallele Requests; Messung von Request-Latenz/Client-Erzeugung vor und nach der Änderung.
+
+### STAB-006 – URL-Vorschau-Lifecycle und Cacheverhalten sind nicht automatisiert abgesichert
+
+- **Status:** Offen – Testlücke
+- **Priorität:** Niedrig
+- **Datei:** app/src/main/java/xyz/maralex/linkpilot/ui/ShortUrlsScreen.kt
+- **Befund:** UrlPreviewCache implementiert bereits Semaphore(1), 12-Sekunden-Timeout, Cancellation-Dispose, WebView.destroy(), 7-Tage-TTL und 40-MiB-Cache-Pruning. Es fehlen jedoch dedizierte Tests, die diese Schutzmechanismen unter parallelen Aufrufen, Timeout, Cancellation, ungültigen URLs und Cache-Pruning absichern.
+- **Risiko:** Regressionen können zu hängenbleibenden WebViews, unnötiger Renderlast oder wachsendem Cache führen, ohne durch bestehende Tests erkannt zu werden.
+- **Behebungsplan:** Preview-Renderer und Cache-Zugriff testbar kapseln; Tests für Semaphore-Limit, Timeout, Cancellation/Dispose, Cache-Hit/TTL und Größenbegrenzung ergänzen. UI-/WebView-spezifische Tests auf Android-Gerät separat halten.
+- **Verifikation:** Unit-/Instrumentationsfälle für alle genannten Pfade; wiederholtes Öffnen/Schließen von Preview-Karten auf Gerät und Kontrolle, dass WebViews freigegeben und Cache-Gesamtgröße begrenzt bleiben.

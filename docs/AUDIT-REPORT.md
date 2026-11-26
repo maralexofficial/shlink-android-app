@@ -3,7 +3,7 @@
 **Audit-Basis:** `main`  
 **Baseline-Commit:** `79c61e8654866f781993b30ab807aced6b2fc298`  
 **Stand:** 2026-11-26  
-**Status:** Phase 0 und Phase 1 abgeschlossen; Phase 2 implementiert mit Geräteverifikation ausstehend; Phase 3 und Phase 4 dokumentiert, Umsetzung ausstehend  
+**Status:** Phase 0 und Phase 1 abgeschlossen; Phase 2 implementiert mit Geräteverifikation ausstehend; Phase 3 bis Phase 5 dokumentiert, Umsetzung ausstehend  
 **Änderungsregel:** Auditphasen sind zunächst read-only. Produktivcode wird erst nach separater Freigabe geändert.
 
 ## Ziel und Vorgehen
@@ -19,7 +19,7 @@ Dieses Audit bewertet Repository, Android-App, Architektur, Sicherheit, API-Verh
 | 2 | Security Audit | Korrekturen implementiert; Gerätetests ausstehend | SEC-001 bis SEC-003 adressiert; Unit-CI und echte Android-Keystore-Instrumentierung getrennt ausweisen |
 | 3 | Shlink API & Datenintegrität | Audit dokumentiert; Umsetzung ausstehend | API-001 bis API-006, Behebungs- und Testplan festgehalten |
 | 4 | UI/UX & Design | Audit dokumentiert; Umsetzung ausstehend | UI-001 bis UI-004 mit Behebungs- und Testplänen festgehalten |
-| 5 | Stabilität & Performance | Offen | Concurrency, Lifecycle, Speicher, Netzwerk, Caching |
+| 5 | Stabilität & Performance | Audit dokumentiert; Umsetzung ausstehend | STAB-001 bis STAB-006 mit Behebungs- und Testplänen festgehalten |
 | 6 | Tests & CI/CD | Offen | Testabdeckung, CI-Gates, Instrumentation und Dependency Checks |
 | 7 | Dokumentation & Release Readiness | Offen | Dokumentationsabgleich, Signing, Versionierung, Store-Bereitschaft |
 | 8 | Abschluss & Maßnahmenplan | Offen | Priorisierung, Restrisiken, Abschlussentscheidung |
@@ -142,3 +142,35 @@ Die vollständigen Befunde, Risiken, Behebungspläne und Akzeptanzkriterien steh
 - Kontrast, Touch-Target-Größen, TalkBack-Semantik, große Schrift, Landscape und Tablet-Verhalten benötigen gezielte Accessibility-/Geräteprüfungen; aus der Codeprüfung allein wird keine vollständige Accessibility-Konformität abgeleitet.
 - Die Prüfung des Manifest-/Ressourcenbestands ergab keine eigenständige Splashscreen-Implementierung; das ist als Verifikationspunkt, nicht als bestätigter Fehler, für die Release-Readiness zu behandeln.
 - Tastatur-/IME-Verhalten, Icon-Maskierung und Themed-Icon-Darstellung müssen auf realen Android-Versionen und Geräten abgenommen werden.
+
+
+## Phase 5 – Stabilität & Performance (Audit dokumentiert)
+
+**Status:** Findings STAB-001 bis STAB-006 dokumentiert; keine Produktivcodeänderungen. Umsetzung benötigt eine separate Freigabe.
+
+Die Prüfung umfasste ViewModel-Concurrency und Request-Lifecycle, Profiloperationen, Shlink-HTTP-Client-Erzeugung, Default-Domain-Pagination, Suchverhalten sowie URL-Vorschau mit WebView, Coroutine-Timeout, Semaphore und Dateicache.
+
+### Positive Kontrollen
+
+- Short-URL-Listenrequests besitzen Job-Abbruch und einen Generation-Guard; verspätete Antworten werden dadurch teilweise abgefangen.
+- Schreibmutationen für Short-URLs werden im ViewModel serialisiert und während eines laufenden Schreibvorgangs nicht durch weitere UI-Schreibaktionen ersetzt.
+- Retrofit-Clients setzen Connect-, Read- und Call-Timeouts und folgen Redirects nicht.
+- Die URL-Vorschau begrenzt parallele WebView-Renderings über ein Semaphore, begrenzt die Renderdauer, zerstört die WebView bei Abschluss/Abbruch und begrenzt den Cache nach Schreibvorgängen auf 40 MiB.
+- Profilbezogene Requests lesen Profil und API-Key jeweils anhand der Profil-ID; die geprüften Pfade verwenden keine globale aktive-Key-Variable.
+
+### Findings STAB-001 bis STAB-006
+
+- **STAB-001 (Mittel):** Profil-ViewModel-Operationen sind nicht durchgehend gegen parallele Aufrufe und veraltete Refresh-Ergebnisse geschützt. Der Save-Lock wird erst innerhalb der gestarteten Coroutine gesetzt; Set-Active, Delete, Test und Refresh können überlappen.
+- **STAB-002 (Mittel):** loadMetadata() startet unkoordinierte parallele Requests und verwendet denselben Loading-/Error-State wie die Listenabfrage. Alte Metadatenantworten können neuere UI-Zustände beeinflussen.
+- **STAB-003 (Hoch):** Die Default-Domain-Ansicht lädt alle API-Seiten sequenziell und hält die gefilterte Gesamtmenge im Speicher, bevor sie eine UI-Seite erzeugt. Das skaliert schlecht mit großen Instanzen und ist bereits als API-001 dokumentiert.
+- **STAB-004 (Mittel):** Die Suche löst bei jeder Texteingabe unmittelbar einen neuen Netzwerk-Load aus; ein Debounce-/Stabilisierungsschritt fehlt.
+- **STAB-005 (Mittel):** apiFor() baut pro Repository-Aufruf einen neuen OkHttpClient samt Connection-Pool und Retrofit-Service auf. Dies erzeugt vermeidbaren Ressourcen- und Verbindungsaufwand und überschneidet sich mit ARC-006.
+- **STAB-006 (Niedrig):** Für URL-Vorschau, Cache-Limits, Timeout-/Abbruchpfade und WebView-Ressourcenfreigabe fehlen dedizierte automatisierte Regressionstests. Der Code enthält bereits Schutzmaßnahmen; ihre Wirkung bei wiederholten, abgebrochenen und fehlerhaften Renderings ist aber nicht testseitig abgesichert.
+
+Vollständige Befunde, Risiken, Behebungspläne und Akzeptanzkriterien stehen in [AUDIT-FINDINGS.md](AUDIT-FINDINGS.md). Reihenfolge und Abhängigkeiten stehen in [AUDIT-ROADMAP.md](AUDIT-ROADMAP.md); die Testfälle in [AUDIT-TEST-MATRIX.md](AUDIT-TEST-MATRIX.md).
+
+### Abgrenzung
+
+- Es wurde keine Laufzeit- oder Speicherprofilierung auf einem Gerät durchgeführt. Aussagen zu Performance sind daher aus dem Codepfad abgeleitete Risiken, keine gemessenen Latenz- oder Speicherwerte.
+- WebView-Rendering, Cacheverhalten und Lifecycle müssen auf dem Zielgerät mit Netzwerkwechsel, Navigation und Abbruch geprüft werden.
+- STAB-003 und STAB-005 verweisen auf bereits erfasste API-/Architekturprobleme; diese werden nicht als unabhängige zusätzliche Root Causes gezählt.

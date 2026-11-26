@@ -91,3 +91,29 @@ undefined
 | Phase 4 | Kontrast und visuelle Hierarchie | Text-/Komponenten-Kontrast und Statusunterscheidung sind auf Zielgeräten lesbar | Manual/Accessibility |
 | Phase 4 | Tablet/adaptive Breiten | Adaptive Grids und Dialoge bleiben bei breiten und schmalen Layouts bedienbar | Android Device |
 | Phase 4 | Splashscreen | System-Splashscreen zeigt korrekte Markenassets und Hintergrundfarbe | Android Device |
+
+
+## Phase 5 – Stabilität & Performance
+
+| Finding / Bereich | Testfall | Erwartetes Ergebnis | Testebene |
+| --- | --- | --- | --- |
+| STAB-001 | Zwei Save-Aufrufe unmittelbar nacheinander | Genau ein Kandidatentest und eine Speicheroperation | Coroutine Unit |
+| STAB-001 | Save parallel zu Delete/SetActive | Definierte Serialisierung; kein verlorener/inkonsistenter Profilzustand | Coroutine Unit |
+| STAB-001 | Zwei Refreshes schließen in umgekehrter Reihenfolge ab | Nur das Ergebnis des neuesten Refresh wird veröffentlicht | Coroutine Unit |
+| STAB-001 | Zwei Profiltests parallel | Status und Ergebnis bleiben pro Profil korrekt | Coroutine Unit |
+| STAB-002 | Metadatenrequest A langsam, danach Request B | Verspätete A-Antwort überschreibt B nicht | Coroutine Unit |
+| STAB-002 | Profilwechsel während Metadatenabruf | Keine Metadaten des alten Profils im aktuellen State | Coroutine Unit |
+| STAB-002 | Listen- und Metadatenrequest parallel | Loading-/Error-State bleibt konsistent | Coroutine Unit |
+| STAB-003 | Große Default-Domain-Datenmenge | Begrenzte Requests und Speicherverwendung; korrekte Seiten | MockWebServer/Device |
+| STAB-003 | Cancellation/Profilwechsel während Paging | Alte Abfrage wird abgebrochen/ignoriert | Coroutine Unit |
+| STAB-004 | Schnelle Folge von Texteingaben | Genau eine Abfrage mit letztem Suchbegriff nach Debounce | Coroutine Unit |
+| STAB-004 | Neue Eingabe während laufender Suche | Vorherige Abfrage wird abgebrochen; kein stale State | Coroutine Unit |
+| STAB-005 | Mehrere Requests desselben Profils | OkHttp-/Retrofit-Service wird wiederverwendet | Data Unit |
+| STAB-005 | Zwei Profile parallel mit unterschiedlichen API-Keys | Keine Credential-Vermischung | MockWebServer |
+| STAB-005 | Profil-Key/URL geändert oder Profil gelöscht | Alte Client-Konfiguration wird invalidiert | Data Unit |
+| STAB-006 | Zwei Preview-Loads parallel | Höchstens ein WebView-Render aktiv | Unit/Instrumentation |
+| STAB-006 | Preview-Timeout oder Coroutine-Cancellation | WebView stoppt und wird zerstört; Semaphore wird freigegeben | Android Instrumentation |
+| STAB-006 | Cache-Hit, TTL-Ablauf und Cache über 40 MiB | Cache wird korrekt genutzt, abgelaufene Einträge entfernt und Größenlimit eingehalten | Unit |
+| Phase 5 | Wiederholtes Öffnen/Schließen von Preview-Karten | Keine anwachsenden WebView-/Bitmap-Ressourcen | Android Device/Profiler |
+| Phase 5 | Netzwerkwechsel/Offline während API-Request | Timeout/Fehlerzustand bleibt kontrolliert; Retry möglich | MockWebServer/Device |
+| Phase 5 | Profilwechsel während Request/Mutation | Kein Cross-Profile-State oder Credential-Leak | Coroutine/MockWebServer |

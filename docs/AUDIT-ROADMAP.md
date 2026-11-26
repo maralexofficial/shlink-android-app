@@ -50,10 +50,8 @@ Die Umsetzung sollte in kleinen Teilpaketen erfolgen. ARC-001 bis ARC-003 sind z
 - Umsetzung und Abnahmekriterien siehe Behebungsplan Phase 4 am Ende dieses Dokuments.
 
 ### Phase 5 – Stabilität & Performance
-- Nebenläufigkeit, Lifecycle, Cancellation und stale responses.
-- Client-/Connection-Pool-Lebensdauer, Paging und große Datenmengen.
-- WebView-Vorschau: Timeouts, Cache-Limits, Abbruch und Ressourcenfreigabe.
-- Speicher-/Bitmap-Verhalten und Offline-/Netzwechsel.
+- Audit abgeschlossen und dokumentiert; STAB-001 bis STAB-006 sind offen.
+- Umsetzung und Abnahmekriterien siehe Behebungsplan Phase 5 am Ende dieses Dokuments.
 
 ### Phase 6 – Tests & CI/CD
 - Domain-/Data-/ViewModel-Testabdeckung und kritische Negativpfade.
@@ -108,3 +106,17 @@ Umsetzung in dieser Reihenfolge, sofern keine Abhängigkeit eine andere Reihenfo
 | 6 | Ergänzend | Splashscreen- und IME-Verhalten gegen Release-Zielgeräte prüfen | Vorhandene System-Splash-Konfiguration und Tastaturverhalten auf Gerät verifiziert |
 
 Umsetzung erst nach separater Freigabe. UI-001 bis UI-004 bleiben bis zur Umsetzung und erfolgreichen Verifikation offen. Die dokumentierten Designvorgaben aus EP6/EP7 – insbesondere Navy-/Türkis-Dark-Palette, adaptive Layouts und scrollbare Dialoge – bleiben maßgeblich.
+
+
+## Behebungsplan Phase 5 – Stabilität & Performance
+
+| Reihenfolge | Findings | Maßnahme | Abnahmekriterium |
+| --- | --- | --- | --- |
+| 1 | STAB-001 | Profilmutationen koordinieren; Save atomar reservieren; Refresh gegen stale responses schützen | Coroutine-Race-Tests und Profilwechseltests erfolgreich |
+| 2 | STAB-002 | Metadatenrequests abbrechen/deduplizieren und State-Veröffentlichung absichern | Verzögerte Requests überschreiben keinen neueren State |
+| 3 | STAB-003 / API-001 | Default-Domain-Paging begrenzen und API-Vertrag berücksichtigen | Request-Limits, große Datenmengen und Cancellation getestet |
+| 4 | STAB-004 | Suchanfragen debouncen und alte Abfragen abbrechen | Mehrere schnelle Eingaben erzeugen nur eine finale Abfrage |
+| 5 | STAB-005 / ARC-006 | Profilbezogene OkHttp-/Retrofit-Clients wiederverwenden und sicher invalidieren | Wiederverwendungs-, Isolations- und Invalidierungstests erfolgreich |
+| 6 | STAB-006 | URL-Preview-Renderer/Cache testbar machen und Lifecycle regressionssichern | Timeout, Cancellation, Semaphore und Cache-Limit getestet |
+
+Die Umsetzung benötigt eine separate Freigabe. STAB-003 und STAB-005 sind Performance-Aspekte bereits dokumentierter Findings und sollen in deren Umsetzung integriert werden, nicht als doppelte unabhängige Fehlerbehebungen laufen. Laufzeit-/Speicherwerte sind nach Umsetzung auf einem realen Android-Zielgerät zu messen.
