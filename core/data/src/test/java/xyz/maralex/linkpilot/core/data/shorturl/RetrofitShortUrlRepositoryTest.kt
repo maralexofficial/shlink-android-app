@@ -1,0 +1,122 @@
+package xyz.maralex.linkpilot.core.data.shorturl
+
+import kotlinx.coroutines.runBlocking
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import xyz.maralex.linkpilot.domain.connection.ConnectionProfile
+import xyz.maralex.linkpilot.domain.connection.ConnectionProfileRepository
+import xyz.maralex.linkpilot.domain.shorturl.ShortUrlDraft
+import xyz.maralex.linkpilot.domain.shorturl.ShortUrlQuery
+
+class RetrofitShortUrlRepositoryTest {
+    @Test
+    fun listUsesProfileCredentialAndMapsPaginationAndItems() = runBlocking {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setResponseCode(200).setBody(
+                """{"shortUrls":{"data":[{"shortCode":"abc","shortUrl":"https://s.test/abc","longUrl":"https://destination.test","dateCreated":"2026-01-01T00:00:00+00:00","visitsSummary":{"total":8,"nonBots":6,"bots":2},"tags":["news"],"domain":"s.test","meta":{"validSince":null,"validUntil":null,"maxVisits":null}}],"pagination":{"currentPage":2,"pagesCount":4,"itemsPerPage":20,"itemsInCurrentPage":1,"totalItems":61}}}""",
+            ))
+
+            val repository = RetrofitShortUrlRepository(FakeProfiles(server, "profile-a", "secret-a"))
+            val result = repository.list("profile-a", ShortUrlQuery(page = 2, searchTerm = "abc", tags = listOf("news"), domain = "s.test"))
+
+            assertEquals(2, result.pagination.currentPage)
+            assertEquals(4, result.pagination.pagesCount)
+            assertEquals(61, result.pagination.totalItems)
+            assertEquals("abc", result.items.single().shortCode)
+            assertEquals(8L, result.items.single().totalVisits)
+            assertEquals(listOf("news"), result.items.single().tags)
+
+            val request = server.takeRequest()
+            assertEquals("secret-a", request.getHeader("X-Api-Key"))
+            assertEquals("application/json", request.getHeader("Accept"))
+            assertTrue(request.path!!.contains("page=2"))
+            assertTrue(request.path!!.contains("searchTerm=abc"))
+            assertTrue(request.path!!.contains("tags%5B%5D=news"))
+            assertTrue(request.path!!.contains("domain=s.test"))
+        }
+    }
+
+    @Test
+    fun createSendsOnlySupportedDraftFieldsAndMapsResponse() = runBlocking {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setResponseCode(200).setBody(
+                """{"shortCode":"custom","shortUrl":"https://s.test/custom","longUrl":"https://destination.test","dateCreated":"2026-01-01T00:00:00+00:00","visitsSummary":{"total":0,"nonBots":0,"bots":0},"tags":["one","two"],"domain":"s.test","title":"Example","meta":{}}""",
+            ))
+
+            val repository = RetrofitShortUrlRepository(FakeProfiles(server, "profile-a", "secret-a"))
+            val result = repository.create(
+                "profile-a",
+                ShortUrlDraft(
+                    longUrl = " https://destination.test ",
+                    customSlug = "custom",
+                    domain = "s.test",
+                    title = "Example",
+                    tags = listOf("one", "two", "one"),
+                ),
+            )
+
+            assertEquals("custom", result.shortCode)
+            val request = server.takeRequest()
+            assertEquals("POST", request.method)
+            assertEquals("/rest/v3/short-urls", request.path)
+            val body = request.body.readUtf8()
+            assertTrue(body.contains("\"longUrl\":\"https://destination.test\""))
+            assertTrue(body.contains("\"customSlug\":\"custom\""))
+            assertTrue(body.contains("\"domain\":\"s.test\""))
+            assertTrue(body.contains("\"tags\":[\"one\",\"two\"]"))
+            assertFalse(body.contains("secret-a"))
+        }
+    }
+
+    @Test
+    fun doesNotFollowRedirectsOrForwardApiKeyToAnotherHost() = runBlocking {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setResponseCode(302).setHeader("Location", "https://attacker.example/collect"))
+            val repository = RetrofitShortUrlRepository(FakeProfiles(server, "profile-a", "secret-a"))
+
+            runCatching { repository.list("profile-a", ShortUrlQuery()) }
+
+            assertEquals(1, server.requestCount)
+            assertEquals("secret-a", server.takeRequest().getHeader("X-Api-Key"))
+        }
+    }
+
+    @Test
+    fun mapsProblemDetailsWithoutIncludingCredentialInException() = runBlocking {
+        MockWebServer().use { server ->
+            server.enqueue(
+                MockResponse().setResponseCode(401)
+                    .setHeader("Content-Type", "application/problem+json")
+                    .setBody("""{"type":"https://example.test/auth","title":"Invalid key","detail":"secret-a is invalid","status":401}"""),
+            )
+            val repository = RetrofitShortUrlRepository(FakeProfiles(server, "profile-a", "secret-a"))
+
+            val error = runCatching { repository.list("profile-a", ShortUrlQuery()) }.exceptionOrNull()
+
+            assertTrue(error is ShlinkApiException)
+            assertEquals(401, (error as ShlinkApiException).status)
+            assertFalse(error.message.orEmpty().contains("secret-a"))
+            assertFalse(error.detail.orEmpty().contains("secret-a"))
+        }
+    }
+
+    private class FakeProfiles(
+        private val server: MockWebServer,
+        private val id: String,
+        private val key: String,
+    ) : ConnectionProfileRepository {
+        override suspend fun getProfiles() = listOf(profile)
+        override suspend fun getProfile(profileId: String): ConnectionProfile? = profile.takeIf { profileId == id }
+        override suspend fun saveProfile(profile: ConnectionProfile, apiKey: String?) = Unit
+        override suspend fun deleteProfile(profileId: String) = Unit
+        override suspend fun getActiveProfileId(): String? = id
+        override suspend fun setActiveProfile(profileId: String?) = Unit
+        override suspend fun getApiKey(profileId: String): String? = key.takeIf { profileId == id }
+
+        private val profile = ConnectionProfile(id, "Test", server.url("/").toString().trimEnd('/'))
+    }
+}
