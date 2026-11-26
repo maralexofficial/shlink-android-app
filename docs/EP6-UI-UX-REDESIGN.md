@@ -66,13 +66,12 @@ Die bisherigen Screens werden in eine moderne, konsistente und responsive Androi
 - [ ] Gradle Unit-Tests erfolgreich.
 - [ ] Android Lint erfolgreich.
 - [ ] Debug-Build erfolgreich.
-- [ ] Compose UI Tests erfolgreich.
+- [ ] Navigation und Back-Verhalten per DEBUG.apk auf dem Samsung-Gerät geprüft.
 - [ ] Layout auf Smartphone geprüft.
-- [ ] Layout auf Tablet-/breiterem Emulator geprüft.
-- [ ] Navigation und Filterwechsel geprüft.
+- [ ] Navigation und Filterwechsel manuell geprüft.
 - [ ] Keine Regression der Shlink-API-Funktionen.
 - [ ] Vollständiger CI-Lauf auf dem finalen Commit grün.
 
 ## Abnahme
 
-EP6 wird erst abgeschlossen, wenn CI grün ist und die App auf dem Samsung-Gerät des Nutzers manuell geprüft wurde. Light Mode ist nicht Bestandteil von EP6.
+EP6 wird erst abgeschlossen, wenn der reguläre CI-Lauf (Unit-Tests, Lint und Debug-Build) grün ist und die App per DEBUG.apk auf dem Samsung-Gerät manuell geprüft wurde. Emulator-Tests sind kein Bestandteil der CI. Light Mode ist nicht Bestandteil von EP6.

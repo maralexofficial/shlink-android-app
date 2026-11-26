@@ -1,7 +1,7 @@
 # EP5 – First-Run, HEARO Dark Theme und fachliche Navigation
 
 **Stand:** 2026-11-26  
-**Status:** Navigations-Back-Verhalten implementiert; CI- und Geräteabnahme ausstehend
+**Status:** Navigation implementiert; automatisierte Prüfungen und manuelle Geräteabnahme ausstehend
 
 ## Verbindliche Designrichtung
 
@@ -41,4 +41,4 @@ Domains und Tags erhalten eigene Screens und sind nicht länger lediglich Dropdo
 
 ## Abnahme
 
-EP5 bleibt offen, bis CI grün ist und die Darstellung auf einem realen Gerät geprüft wurde. Light Mode ist nicht Bestandteil dieser Korrekturrunde.
+EP5 bleibt offen, bis der reguläre CI-Lauf grün ist und die Navigation per DEBUG.apk auf einem realen Gerät geprüft wurde. Es werden keine Android-Emulatoren in CI gestartet. Light Mode ist nicht Bestandteil dieser Korrekturrunde.
