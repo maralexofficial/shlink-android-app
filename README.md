@@ -2,7 +2,7 @@
 
 Native Android client for self-hosted Shlink URL shortener instances.
 
-> **Project status:** EP4 – Short-URL-Verwaltung wird final qualitätsgesichert.
+> **Project status:** EP0–EP6 implementation is present; repository audit and final device validation are in progress.
 
 ## Project documentation
 
@@ -13,31 +13,33 @@ Native Android client for self-hosted Shlink URL shortener instances.
 - [EP3 – Server connections and security](docs/EP3-IMPLEMENTATION-PLAN.md)
 - [EP4 – Short URL management plan](docs/EP4-IMPLEMENTATION-PLAN.md)
 - [EP4 – Shlink API contract](docs/EP4-API-CONTRACT.md)
+- [EP6 – UI/UX redesign](docs/EP6-UI-UX-REDESIGN.md)
 - [Manual signed DEBUG APK](docs/DEBUG-BUILD.md)
 - [Architecture Decision Records](docs/adr/README.md)
 - [Lessons learned and engineering rules](docs/LESSONS-LEARNED.md)
 
-## Planned capabilities
+## Implemented capabilities
 
-- Save multiple API credentials, each with its own display name and Shlink server URL
-- Manage multiple Shlink server instances and multiple keys for the same instance
-- Create, browse, edit and delete short URLs
-- Manage tags and available domains
-- Review visit statistics
-- Share short URLs and generate QR codes locally
-
-Each saved connection entry binds one API key to exactly one server URL and one user-defined name. The application connects directly to the configured Shlink instance through its REST API. No hosted account or project-operated backend is planned.
+- Save and manage multiple Shlink connection profiles
+- Securely store API keys
+- Test server connectivity and API credentials
+- Create, browse, search, filter, edit and delete short URLs
+- Browse domains and tags
+- Dashboard and adaptive Compose layouts
+- Dark-first LinkPilot design
+- Cached asynchronous webpage snapshots in Short URL cards
+- Adaptive launcher icon with monochrome layer
 
 ## Development status
 
-EP0 recorded the repository baseline, EP1 documented the architecture, and EP2 established the Android/Gradle foundation. EP3 implements secure per-key connection profiles and authenticated Shlink connection checks. EP4 adds profile-isolated Short URL listing, pagination, search, domain/tag filters, creation, details, editing, and confirmed deletion. Analytics remains planned for a later phase.
+EP0 recorded the repository baseline, EP1 documented the architecture, EP2 established the Android/Gradle foundation, EP3 implemented secure per-key connection profiles and authenticated Shlink connection checks, and EP4 added profile-isolated Short URL management. EP6 introduced the redesigned navigation and dark UI. The current audit validates implementation, security, navigation, API behavior, tests, documentation, and release assets. Features such as analytics, QR generation, sharing, and light theme remain future scope unless explicitly planned in a later phase.
 
 ## Build workflows
 
-- **Android CI:** automatically validates pushes to `main` with unit tests, lint, and Android debug compilation/assembly. Emulator-based instrumentation tests are kept separate because the GitHub-hosted Linux runner used here lacks the required hardware acceleration.
+- **Android CI:** automatically validates pushes to `main` with unit tests, lint, and Android debug compilation/assembly. Emulator-based instrumentation tests are kept separate.
 - **Manual DEBUG APK:** a separate workflow, started only with GitHub Actions → Actions → Manual DEBUG APK → Run workflow. It signs and publishes the APK as a downloadable artifact. See [the setup guide](docs/DEBUG-BUILD.md).
 
-## Technology direction
+## Technology
 
 - Kotlin
 - Jetpack Compose and Material 3
@@ -45,6 +47,14 @@ EP0 recorded the repository baseline, EP1 documented the architecture, and EP2 e
 - Layered architecture with domain/data separation
 
 The pinned toolchain and build instructions are documented in [EP2](docs/EP2-IMPLEMENTATION-BASELINE.md).
+
+## App icon assets
+
+The launcher uses the supplied LinkPilot LP artwork over the supplied dark full-bleed background. The same foreground artwork and proportions are used for the Play Store master delivered in the LinkPilot Android assets package. The Play Store master is a square full-bleed image with no white surround or pre-rounded outer corners. Android launchers may apply their own device-specific mask.
+
+- Adaptive launcher layers: `app/src/main/res/drawable-nodpi/`
+- Adaptive launcher declaration: `app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml`
+- Play Store master: `play-store-icon-512.png` in the supplied asset ZIP.
 
 ## License
 
