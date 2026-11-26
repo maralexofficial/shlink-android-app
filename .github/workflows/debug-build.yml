@@ -50,7 +50,7 @@ jobs:
           set -euo pipefail
           for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
             if [[ -z "${!name}" ]]; then
-              echo "::error::Required GitHub Actions secret is missing: LINKPILOT_${name#KEYSTORE_}"
+              echo "::error::One or more required LINKPILOT signing secrets are missing. See docs/DEBUG-BUILD.md."
               exit 1
             fi
           done
@@ -71,8 +71,8 @@ jobs:
           set -euo pipefail
           APK="app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          apksigner verify --verbose "$APK"
-          aapt dump badging "$APK" | grep -F "package: name='xyz.maralex.linkpilot'"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | grep -F "package: name='xyz.maralex.linkpilot'"
 
       - name: Upload signed DEBUG APK
         uses: actions/upload-artifact@v4
