@@ -5,7 +5,9 @@
 **Branch:** `main`  
 **Freigabe:** 2026-11-25 – ausdrücklich erteilt  
 **Voraussetzung:** EP3 abgeschlossen; CI für den EP3-Stand grün  
-**Status:** Planung abgeschlossen – Umsetzung beginnt
+**Status:** Umsetzung implementiert – abschließende CI- und Abnahmeprüfung ausstehend
+
+**Implementierungsstand:** EP4.1–EP4.5 umgesetzt; API-Vertragstests ergänzt; Profilwechsel-/Request-Lifecycle gehärtet. EP4.6 wird mit der finalen grünen CI abgeschlossen.
 
 ## Ziel
 
@@ -78,8 +80,8 @@ Alle Requests, Ergebnisse und UI-Daten müssen strikt an die Profil-ID gebunden 
 - Erstellen unterstützt die verifizierten optionalen Felder inklusive Custom Slug, Domain und Tags.
 - Details und Bearbeiten entsprechen exakt dem unterstützten Shlink-API-Vertrag.
 - Löschen erfordert eine explizite Bestätigung.
-- 400/401/403/404/409/429/5xx und Netzwerkfehler werden nachvollziehbar behandelt.
+- 400/401/403/404/409/422/429/5xx und Netzwerkfehler werden nachvollziehbar und lokalisiert behandelt.
 - Profilwechsel und parallele Requests können keine fremden oder veralteten Ergebnisse anzeigen.
-- Domain-, Data-, ViewModel- und Compose-Tests decken kritische Pfade und Fehlerfälle ab.
+- Domain- und Data-Tests decken kritische Pfade und Fehlerfälle ab; Compose-/ViewModel-Testabdeckung ist vor Abschluss noch explizit zu verifizieren.
 - Dokumentation entspricht dem implementierten Verhalten.
 - Vollständiger CI-Lauf (`test`, `lint`, `assembleDebug`) ist grün.
