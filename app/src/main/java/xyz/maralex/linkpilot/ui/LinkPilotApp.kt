@@ -220,7 +220,7 @@ private fun DashboardScreen(
                         Text("Instanz konfigurieren", style = MaterialTheme.typography.titleMedium)
                         Text("Verbindungsprofil und API-Zugang verwalten.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    TextButton(onClick = { onNavigate(AppDestination.INSTANCE_SETTINGS) }) { Text("Öffnen") }
+                    SecondaryActionButton(onClick = { onNavigate(AppDestination.INSTANCE_SETTINGS) }) { Text("Öffnen") }
                 }
             }
         }
@@ -237,7 +237,7 @@ private fun DashboardAction(title: String, description: String, glyph: String, o
             Text(glyph, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
             Text(title, style = MaterialTheme.typography.titleLarge)
             Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text("Bereich öffnen  →", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            SecondaryActionButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) { Text("Bereich öffnen  →") }
         }
     }
 }
