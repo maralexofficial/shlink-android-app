@@ -1,0 +1,75 @@
+# LinkPilot – Repository- und App-Audit
+
+**Audit-Basis:** `main`  
+**Baseline-Commit:** `79c61e8654866f781993b30ab807aced6b2fc298`  
+**Stand:** 2026-11-26  
+**Status:** Phase 0 und Phase 1 abgeschlossen; Phase 2 Security Audit in Prüfung  
+**Änderungsregel:** Auditphasen sind zunächst read-only. Produktivcode wird erst nach separater Freigabe geändert.
+
+## Ziel und Vorgehen
+
+Dieses Audit bewertet Repository, Android-App, Architektur, Sicherheit, API-Verhalten, UI/UX, Stabilität, Tests, CI und Release-Bereitschaft. Feststellungen werden nur mit nachvollziehbarem Codebezug aufgenommen. Jede Feststellung erhält eine ID, Priorität, betroffene Datei, Risiko, Behebungsplan und Verifikation.
+
+## Phasenstatus
+
+| Phase | Thema | Status | Ergebnis |
+| --- | --- | --- | --- |
+| 0 | Baseline & Repository-Inventur | Abgeschlossen | Projektstruktur, Toolchain, Module, Tests, CI und Dokumente erfasst |
+| 1 | Architektur & Codequalität | Abgeschlossen | 8 Findings ARC-001 bis ARC-008 |
+| 2 | Security Audit | In Prüfung | Erste Befunde SEC-001 bis SEC-003; Prüfung noch nicht als vollständig abgenommen |
+| 3 | Shlink API & Datenintegrität | Offen | API-Vertrag, Paging, Fehler, Mutationen, Profilisolation |
+| 4 | UI/UX & Design | Offen | Navigation, Zustände, Accessibility, Responsive Verhalten |
+| 5 | Stabilität & Performance | Offen | Concurrency, Lifecycle, Speicher, Netzwerk, Caching |
+| 6 | Tests & CI/CD | Offen | Testabdeckung, CI-Gates, Instrumentation und Dependency Checks |
+| 7 | Dokumentation & Release Readiness | Offen | Dokumentationsabgleich, Signing, Versionierung, Store-Bereitschaft |
+| 8 | Abschluss & Maßnahmenplan | Offen | Priorisierung, Restrisiken, Abschlussentscheidung |
+
+## Phase 0 – Baseline
+
+- Repository: `maralexofficial/shlink-android-app`, Standardbranch `main`.
+- Aktueller Baseline-Commit: `79c61e8654866f781993b30ab807aced6b2fc298`.
+- 4 Gradle-Module: `:app`, `:core:domain`, `:core:data`, `:core:designsystem`.
+- Kotlin, Jetpack Compose, Material 3; minSdk 26, targetSdk 36.
+- CI führt Unit-Tests, Android Lint und `assembleDebug` aus; Emulator-/Instrumentationstests sind nicht Teil dieses CI-Jobs.
+- Vorhandene Dokumentation umfasst Architektur, technische Spezifikation, EP-Baselines/-Pläne, API-Vertrag, ADRs und Build-Anleitungen.
+
+## Phase 1 – Architektur & Codequalität
+
+Die Architektur ist grundsätzlich tragfähig: Domain-Modelle und Repository-Ports sind getrennt, Data implementiert die Ports, ViewModels publizieren StateFlow und die HTTP-/Persistenzschicht ist vom UI-Code überwiegend getrennt. Ein Architektur-Rewrite ist nicht angezeigt.
+
+Die Findings ARC-001 bis ARC-008 sind in [AUDIT-FINDINGS.md](AUDIT-FINDINGS.md) beschrieben. Die geplante Reihenfolge und Abhängigkeiten stehen in [AUDIT-ROADMAP.md](AUDIT-ROADMAP.md).
+
+## Phase 2 – Security Audit (Zwischenstand)
+
+### Positive Kontrollen
+
+- `AndroidManifest.xml`: `android:allowBackup="false"` und `android:usesCleartextTraffic="false"`.
+- Profilvalidierung verlangt HTTPS und weist URL-Userinfo, Query und Fragment zurück.
+- API-Keys werden getrennt von Profilmetadaten gespeichert und über AES/GCM/NoPadding mit Android Keystore geschützt; die Profil-ID wird als GCM-AAD gebunden.
+- Shlink-HTTP-Clients deaktivieren HTTP- und HTTPS-Redirect-Following.
+- Der Health-Check sendet den API-Key nicht; der authentifizierte API-Aufruf sendet ihn über `X-Api-Key`.
+- Vorschau-WebView: Safe Browsing aktiv, Datei-/Content-Zugriff deaktiviert, Mixed Content verboten und keine JavaScript-Bridge zur nativen App dokumentiert/im geprüften Code vorhanden.
+
+### Vorläufige Findings
+
+- SEC-001: Fehlerhafte Credential-Payload kann ungefangene Ausnahme auslösen.
+- SEC-002: API-Key-Eingabe kann nach Abbruch/erfolgreichem Schließen eines neu angelegten Profils im Compose-State verbleiben.
+- SEC-003: Keystore-/Credential-Lifecycle besitzt keine erkennbare dedizierte automatisierte Testabdeckung in den geprüften Data-Unit-Tests.
+
+Diese Befunde und ihre Behebungspläne sind in [AUDIT-FINDINGS.md](AUDIT-FINDINGS.md) festgehalten. Die Security-Prüfung ist ein Zwischenstand, keine externe Penetrationstest- oder Release-Security-Freigabe.
+
+## Bewertungsmaßstab
+
+- **Kritisch:** unmittelbare, schwerwiegende Kompromittierung oder Datenverlust.
+- **Hoch:** erhebliche Sicherheits-/Integritäts-/Architekturgefährdung oder weitreichender Funktionsausfall.
+- **Mittel:** relevantes Risiko mit begrenztem Scope oder reproduzierbarer Fehlerklasse.
+- **Niedrig:** begrenzte Auswirkungen, Wartbarkeit oder Konsistenz.
+
+## Änderungs- und Abschlussregeln
+
+1. Audit-Findings werden nicht stillschweigend als behoben markiert.
+2. Implementierung benötigt eine explizite Freigabe der jeweiligen Umsetzungsphase.
+3. Änderungen erfolgen direkt auf `main`; keine Branches und keine Pull Requests.
+4. Jede Korrektur erhält Regressionstests und eine dokumentierte Verifikation.
+5. CI gilt erst nach erfolgreichem Lauf als bestanden.
+6. Ein Finding wird erst geschlossen, wenn Codeänderung, Tests und Review nachvollziehbar sind.
