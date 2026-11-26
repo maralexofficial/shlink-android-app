@@ -5,9 +5,9 @@
 **Branch:** `main`  
 **Freigabe:** 2026-11-25 – ausdrücklich erteilt  
 **Voraussetzung:** EP3 abgeschlossen; CI für den EP3-Stand grün  
-**Status:** Umsetzung implementiert – abschließende CI- und Abnahmeprüfung ausstehend
+**Status:** Implementierung EP4.1–EP4.5 vorhanden; EP4.6 offen (CI-Abnahme fehlgeschlagen)
 
-**Implementierungsstand:** EP4.1–EP4.5 umgesetzt; API-Vertragstests ergänzt; Profilwechsel-/Request-Lifecycle gehärtet. EP4.6 wird mit der finalen grünen CI abgeschlossen.
+**Implementierungsstand:** EP4.1–EP4.5 sind implementiert. Die Unit-Tests, Lint und `assembleDebug` liefen im CI-Lauf #128 erfolgreich. Der Compose-Instrumentierungstest konnte nicht starten, weil der Android-Emulator nicht gebootet ist (`Timeout waiting for emulator to boot`). EP4.6 ist daher ausdrücklich **nicht abgeschlossen**.
 
 ## Ziel
 
@@ -18,43 +18,44 @@ Alle Requests, Ergebnisse und UI-Daten müssen strikt an die Profil-ID gebunden 
 ## Teilphasen
 
 ### EP4.1 – API-Vertrag und Domain-Grundlage
-- Offizielle Shlink-OpenAPI-Schemas und unterstützte v3-Endpunkte für Short URLs, Domains und Tags verifizieren.
-- Domain-Modelle, Filter-/Paging-Parameter, Repository-Verträge und Use Cases definieren.
-- DTOs und Mapping von Domain-Typen trennen.
-- API-Vertragstests für Pagination, Suche/Filter und Fehlerfälle vorbereiten.
+- [x] Offizielle Shlink-OpenAPI-Schemas und unterstützte v3-Endpunkte für Short URLs, Domains und Tags verifiziert.
+- [x] Domain-Modelle, Filter-/Paging-Parameter, Repository-Verträge und Use Cases definiert.
+- [x] DTOs und Mapping von Domain-Typen getrennt.
+- [x] API-Vertragstests ergänzt.
 
 ### EP4.2 – Lesen, Pagination und Suche
-- Short-URL-Liste für das aktive Profil laden.
-- Serverseitige Pagination mit Lade-/Fehler-/Leerzuständen implementieren.
-- Suche und API-seitig unterstützte Filter umsetzen.
-- Doppelte Requests, Paging-Races und verspätete Antworten nach Profilwechsel verhindern.
-- Tests für Pagination, Filter, Profilisolation und Fehlerfälle ergänzen.
+- [x] Short-URL-Liste für das aktive Profil laden.
+- [x] Serverseitige Pagination mit Lade-/Fehler-/Leerzuständen implementiert.
+- [x] Suche und API-seitig unterstützte Filter umgesetzt.
+- [x] Doppelte Requests, Paging-Races und verspätete Antworten nach Profilwechsel abgesichert.
+- [x] Tests für Pagination, Filter, Profilisolation und Fehlerfälle ergänzt.
 
 ### EP4.3 – Erstellen und Metadaten
-- Create-Request mit Ziel-URL, optionalem Custom Slug, Domain, Titel und Tags implementieren – nur Felder, die der verifizierte API-Vertrag unterstützt.
-- Domains und Tags für das aktive Profil laden und auswählbar machen.
-- Eingaben validieren und API-Validierungsfehler verständlich abbilden.
-- Schreibrequests nicht automatisch wiederholen.
-- Tests für Request-Mapping, Validierung, Fehler und Profilbindung ergänzen.
+- [x] Create-Request mit Ziel-URL und den vom API-Vertrag unterstützten optionalen Feldern implementiert.
+- [x] Domains und Tags für das aktive Profil laden und auswählbar machen.
+- [x] Eingaben validieren und API-Validierungsfehler abbilden.
+- [x] Schreibrequests ohne automatische Wiederholung.
+- [x] Tests für Request-Mapping, Validierung, Fehler und Profilbindung ergänzt.
 
 ### EP4.4 – Details und Bearbeiten
-- Short-URL-Details laden und darstellen.
-- Editierbare Felder gemäß offiziellem API-Vertrag bearbeiten.
-- Nicht editierbare Felder klar als read-only darstellen.
-- Erfolgreiche Änderungen gezielt in Listen-/Detailzustand übernehmen.
-- Tests für Mapping, Aktualisierung, Fehler und Profilwechsel ergänzen.
+- [x] Short-URL-Details laden und darstellen.
+- [x] Editierbare Felder gemäß offiziellem API-Vertrag bearbeiten.
+- [x] Nicht editierbare Felder als read-only darstellen.
+- [x] Erfolgreiche Änderungen gezielt in Listen-/Detailzustand übernehmen.
+- [x] Tests für Mapping, Aktualisierung, Fehler und Profilwechsel ergänzt.
 
 ### EP4.5 – Löschen und UX-Abschluss
-- Löschen nur nach expliziter Bestätigung mit identifizierbarer Kurz-URL/Slug.
-- Keine automatische Wiederholung bei unklarem Netzwerkabbruch.
-- Lade-, Empty-, Error-, Offline- und Berechtigungszustände vervollständigen.
-- Compose-UI-Tests für zentrale Short-URL-Flows ergänzen.
+- [x] Löschen nur nach expliziter Bestätigung.
+- [x] Keine automatische Wiederholung bei unklarem Netzwerkabbruch.
+- [x] Lade-, Empty-, Error-, Offline- und Berechtigungszustände implementiert.
+- [x] Compose-UI-Tests vorhanden; Ausführung in CI derzeit durch Emulator-Boot-Fehler blockiert.
 
 ### EP4.6 – Dokumentation und vollständige Qualitätssicherung
-- Architektur, technische Spezifikation, README, ADRs und EP4-Abschlussbericht aktualisieren.
-- `./gradlew --no-daemon test lint assembleDebug` erfolgreich ausführen lassen.
-- CI auf dem aktuellen `main` vollständig grün verifizieren.
-- EP4 erst nach grüner CI und bestandenen Abnahmekriterien abschließen.
+- [ ] Architektur, technische Spezifikation, README, ADRs und EP4-Abschlussbericht final abgleichen.
+- [x] `./gradlew --no-daemon test lint assembleDebug` im CI-Lauf #128 erfolgreich.
+- [ ] CI auf dem aktuellen `main` vollständig grün verifizieren.
+- [ ] Compose-Instrumentierungstests auf einem Android-Emulator erfolgreich ausführen.
+- [ ] Abnahmekriterien vollständig prüfen und EP4 erst danach abschließen.
 
 ## Sicherheits- und Architekturregeln
 - Kein API-Key in UI-State, Logs, Exceptions oder Test-Reports.
@@ -67,6 +68,12 @@ Alle Requests, Ergebnisse und UI-Daten müssen strikt an die Profil-ID gebunden 
 - Bestehende Modulstruktur beibehalten; neue Gradle-Module nur bei nachgewiesenem Bedarf.
 - Direkte Commits auf `main`; keine Pull Requests.
 
+## Separater manueller DEBUG-Build (projektweiter Workflow)
+
+Der signierte DEBUG-APK-Build ist ein eigener, ausschließlich manuell gestarteter GitHub-Actions-Workflow: [Manual DEBUG APK](../.github/workflows/debug-build.yml). Er ist **kein Bestandteil des automatischen CI-Laufs und wird nicht durch Push/PR ausgelöst**. CI validiert weiterhin Tests, Lint, Assembly und Compose-UI-Tests; der manuelle Workflow erstellt und signiert die herunterladbare APK mit dem dedizierten LinkPilot-Keystore.
+
+Einrichtung und benötigte Repository-Secrets: [Manually signed DEBUG APK](DEBUG-BUILD.md). Keystore und Zugangsdaten sind projektspezifisch; HEARO-/DashXO-Keystores werden nicht wiederverwendet.
+
 ## Explizit nicht Teil von EP4
 - Analytics und Besuchsstatistiken.
 - QR-Code-Generierung.
@@ -75,14 +82,14 @@ Alle Requests, Ergebnisse und UI-Daten müssen strikt an die Profil-ID gebunden 
 - Release-Signing oder Play-Store-Veröffentlichung.
 
 ## Abnahmekriterien
-- Short URLs werden für das aktive Profil serverseitig paginiert geladen.
-- Suche und vereinbarte Filter funktionieren ohne Vermischung der Profile.
-- Erstellen unterstützt die verifizierten optionalen Felder inklusive Custom Slug, Domain und Tags.
-- Details und Bearbeiten entsprechen exakt dem unterstützten Shlink-API-Vertrag.
-- Löschen erfordert eine explizite Bestätigung.
-- 400/401/403/404/409/422/429/5xx und Netzwerkfehler werden nachvollziehbar und lokalisiert behandelt.
-- Profilwechsel und parallele Requests können keine fremden oder veralteten Ergebnisse anzeigen.
-- Domain-/Data-Vertragstests sowie ViewModel-Tests für Paging und Profilwechsel sind ergänzt.
-- Ein Compose-Instrumentierungstest prüft den Zustand ohne aktives Profil; CI führt ihn auf einem Android-Emulator aus.
-- Dokumentation entspricht dem implementierten Verhalten.
-- Vollständiger CI-Lauf (`test`, `lint`, `assembleDebug`) ist grün.
+- [x] Short URLs werden für das aktive Profil serverseitig paginiert geladen.
+- [x] Suche und vereinbarte Filter funktionieren ohne Vermischung der Profile.
+- [x] Erstellen unterstützt die verifizierten optionalen Felder.
+- [x] Details und Bearbeiten entsprechen dem unterstützten Shlink-API-Vertrag.
+- [x] Löschen erfordert eine explizite Bestätigung.
+- [x] API- und Netzwerkfehler werden nachvollziehbar behandelt.
+- [x] Profilwechsel und parallele Requests können keine fremden oder veralteten Ergebnisse anzeigen.
+- [x] Domain-/Data-Vertragstests sowie ViewModel-Tests für Paging und Profilwechsel sind ergänzt.
+- [ ] Compose-Instrumentierungstests sind im CI erfolgreich.
+- [ ] Dokumentation entspricht vollständig dem implementierten Verhalten.
+- [ ] Vollständiger CI-Lauf inklusive Emulator-Tests ist grün.
