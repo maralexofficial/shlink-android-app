@@ -103,7 +103,7 @@ class ShortUrlsViewModel(
                 )
             } catch (exception: CancellationException) {
                 throw exception
-            } catch (_: Exception) {
+            } catch (exception: Exception) {
                 if (generation == requestGeneration) {
                     mutableState.value = mutableState.value.copy(loading = false, error = exception.toUiError("LOAD_FAILED"))
                 }
@@ -137,7 +137,7 @@ class ShortUrlsViewModel(
                 }
             } catch (exception: CancellationException) {
                 throw exception
-            } catch (_: Exception) {
+            } catch (exception: Exception) {
                 if (mutableState.value.profileId == profileId) {
                     mutableState.value = mutableState.value.copy(error = exception.toUiError("DETAIL_FAILED"))
                 }
@@ -171,7 +171,7 @@ class ShortUrlsViewModel(
                 }
             } catch (exception: CancellationException) {
                 throw exception
-            } catch (_: Exception) {
+            } catch (exception: Exception) {
                 if (mutableState.value.profileId == profileId) {
                     mutableState.value = mutableState.value.copy(saving = false, error = exception.toUiError("DELETE_FAILED"))
                 }
@@ -192,7 +192,7 @@ class ShortUrlsViewModel(
                 }
             } catch (exception: CancellationException) {
                 throw exception
-            } catch (_: Exception) {
+            } catch (exception: Exception) {
                 if (mutableState.value.profileId == profileId) {
                     mutableState.value = mutableState.value.copy(saving = false, error = exception.toUiError("SAVE_FAILED"))
                 }
