@@ -4,7 +4,7 @@
 **Repository:** [maralexofficial/shlink-android-app](https://github.com/maralexofficial/shlink-android-app)  
 **Branch:** `main`  
 **Freigabe:** 2026-11-25 – ausdrücklich erteilt  
-**Status:** In Umsetzung
+**Status:** Implementierung als Grundlage für EP4 abgeschlossen; EP4 setzt EP3 voraus. Die ursprüngliche EP3-CI-Abnahme ist im Verlauf nicht separat dokumentiert.
 
 ## Ziel
 
