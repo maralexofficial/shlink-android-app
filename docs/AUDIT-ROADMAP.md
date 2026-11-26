@@ -83,3 +83,4 @@ Die Umsetzung sollte in kleinen Teilpaketen erfolgen. ARC-001 bis ARC-003 sind z
 3. Nebenläufigkeitsfehler und API-Korrektheit.
 4. Architekturgrenzen und Wartbarkeit.
 5. Lokalisierung, UI-Konsistenz und niedrige Prioritäten.
+undefined

@@ -43,3 +43,4 @@
 - CI-Tests sind von manuellen Gerätetests zu unterscheiden.
 - Fehlgeschlagene Tests erzeugen Findings oder blockieren die Schließung des zugehörigen Findings.
 - Keine Emulator-Pflicht in der bestehenden CI-Strategie.
+undefined

@@ -85,3 +85,30 @@ Die Implementierung der drei initialen Findings ist erfolgt. Die Verifikation is
 4. Jede Korrektur erhält Regressionstests und eine dokumentierte Verifikation.
 5. CI gilt erst nach erfolgreichem Lauf als bestanden.
 6. Ein Finding wird erst geschlossen, wenn Codeänderung, Tests und Review nachvollziehbar sind.
+
+
+## Phase 3 – Shlink API & Datenintegrität (Audit abgeschlossen)
+
+**Status:** Findings dokumentiert; keine Produktivcodeänderungen in dieser Phase.
+
+Die Prüfung umfasste den Shlink-v3-Vertrag in `docs/EP4-API-CONTRACT.md`, die Retrofit-Implementierung, Domain-Use-Cases, ViewModel-Verarbeitung und vorhandene MockWebServer-Tests.
+
+### Positive Kontrollen
+
+- API-Key wird über `X-Api-Key` übertragen; `Accept: application/json` wird gesetzt.
+- HTTP- und HTTPS-Redirects sind deaktiviert.
+- Create, Update und Delete verwenden die vorgesehenen v3-Endpunkte.
+- `customSlug` und `domain` werden nicht als PATCH-Felder gesendet.
+- Schreiboperationen werden im ViewModel serialisiert; automatische Wiederholung nicht-idempotenter Mutationen ist nicht implementiert.
+- Problem-Details werden grundsätzlich ausgewertet und API-Key-Inhalte in den relevanten Fehlerfeldern redigiert.
+
+### Findings API-001 bis API-006
+
+- **API-001 (Hoch):** Default-Domain-Pagination lädt alle API-Seiten ohne Domain-Parameter und filtert anschließend lokal. Das erzeugt potenziell viele Requests und hohen Speicherbedarf; zudem ist die lokale Seite von einem vollständigen, während des Abrufs stabilen Datenbestand abhängig.
+- **API-002 (Mittel):** `getTags()` liest nur `tags.data` und wertet keine Pagination aus. Bei mehrseitigen Tag-Daten können Tags fehlen.
+- **API-003 (Mittel):** Das Response-Mapping verwendet optionale JSON-Zugriffe mit Defaultwerten. Fehlende oder falsch typisierte Werte können als scheinbar gültige Null-/False-/Zero-Werte erscheinen.
+- **API-004 (Mittel):** Domain-Use-Cases prüfen fachliche Create-/Update-Eingaben nur begrenzt. UI-Validierung ersetzt keine Domain-Validierung.
+- **API-005 (Mittel):** Problem-Details werden nicht vollständig gegen das standardisierte Fehlerobjekt validiert; insbesondere wird dessen `status`-Feld nicht als Konsistenzprüfung verwendet und unerwartete Fehlerantworten bleiben teilweise unstrukturiert.
+- **API-006 (Niedrig):** Vorhandene Vertragstests decken Standardfälle ab; mehrseitige Tags, partielle/fehlerhafte JSON-Antworten und komplexe Filterkombinationen benötigen zusätzliche Regressionstests.
+
+Die vollständigen Befunde, Risiken, Behebungspläne und Akzeptanzkriterien stehen in [AUDIT-FINDINGS.md](AUDIT-FINDINGS.md). Die Reihenfolge ist in [AUDIT-ROADMAP.md](AUDIT-ROADMAP.md) festgehalten; die erforderlichen Regressionstests in [AUDIT-TEST-MATRIX.md](AUDIT-TEST-MATRIX.md).

@@ -116,3 +116,66 @@
 - **In Umsetzung:** Nur nach Freigabe und tatsächlichem Beginn der Korrektur.
 - **Verifiziert:** Korrektur umgesetzt, Regressionstests erfolgreich und Ergebnis dokumentiert.
 - **Akzeptiertes Risiko:** Nur nach expliziter Entscheidung, mit Begründung und Restrisiko.
+
+
+## Shlink API & Datenintegrität (Phase 3)
+
+### API-001 – Default-Domain-Pagination lädt den vollständigen Datenbestand
+
+- **Status:** Offen – Audit-Finding, Umsetzung nicht freigegeben
+- **Priorität:** Hoch
+- **Dateien:** `app/src/main/java/xyz/maralex/linkpilot/ui/ShortUrlsViewModel.kt`, `core/data/src/main/java/xyz/maralex/linkpilot/core/data/shorturl/RetrofitShortUrlRepository.kt`
+- **Befund:** Für die Default-Domain lädt das ViewModel alle Short-URL-Seiten ohne Domain-Parameter (bis zu 100 Einträge pro API-Seite), filtert danach lokal und baut die UI-Pagination neu auf.
+- **Risiko:** Große Instanzen verursachen viele sequenzielle Requests und halten den vollständigen gefilterten Datenbestand im Speicher. Ändert sich der Serverbestand während der mehrseitigen Abfrage, kann das Ergebnis Duplikate, Lücken oder inkonsistente Seiten enthalten. Die aktuelle Strategie ist nicht serverseitig begrenzt.
+- **Behebungsplan:** Semantik des Shlink-Default-Domain-Filters anhand des API-Vertrags und unterstützter Serverversionen präzisieren. Wenn der API-Filter die gewünschte Semantik nicht ausdrücken kann, eine begrenzte und konsistente Strategie definieren (z. B. explizite Einschränkung/Continuation oder dokumentierter Kompromiss), statt unbeschränkt alle Seiten für jede UI-Seite abzurufen. Abbruch, Profilwechsel und Request-Limits berücksichtigen.
+- **Verifikation:** MockWebServer-Tests mit mehreren API-Seiten, >100 Einträgen, leerem Ergebnis, wechselndem Datenbestand und Profilwechsel; Request-Anzahl und Seitenmetadaten prüfen.
+
+### API-002 – Tag-Metadaten berücksichtigen keine Pagination
+
+- **Status:** Offen
+- **Priorität:** Mittel
+- **Datei:** `core/data/src/main/java/xyz/maralex/linkpilot/core/data/shorturl/RetrofitShortUrlRepository.kt`
+- **Befund:** `getTags()` liest ausschließlich `tags.data`; Pagination bzw. weitere Seiten werden nicht ausgewertet.
+- **Risiko:** Bei Instanzen mit mehr Tags als einer Antwortseite fehlen auswählbare Tags in der UI. Filter und Tag-Zuordnungen wirken dadurch unvollständig.
+- **Behebungsplan:** Shlink-v3-Tag-Antwort und Pagination-Felder vertraglich prüfen. Alle erforderlichen Seiten mit begrenzter Request-Strategie abrufen und Abbruch/Fehler sauber behandeln. Falls die eingesetzte API-Antwort keine Pagination anbietet, dies mit Vertragstest belegen und Finding entsprechend korrigieren.
+- **Verifikation:** MockWebServer mit mehrseitiger Tag-Antwort, leerer letzter Seite, Fehler auf Folgeseite und korrekter Reihenfolge/Deduplizierung.
+
+### API-003 – Response-Mapping akzeptiert fehlende oder falsch typisierte Felder zu tolerant
+
+- **Status:** Offen
+- **Priorität:** Mittel
+- **Dateien:** `core/data/src/main/java/xyz/maralex/linkpilot/core/data/shorturl/RetrofitShortUrlRepository.kt`
+- **Befund:** Mapping nutzt u. a. `optInt`, `optLong` und `optBoolean` mit Defaultwerten für Pagination und Short-URL-Felder. Fehlende oder fehlerhaft typisierte Daten können als 0/false interpretiert werden.
+- **Risiko:** API-Vertragsbrüche bleiben unbemerkt und die UI zeigt fachlich falsche Daten (z. B. Besuchszahlen oder Flags), statt einen kontrollierten Ladefehler zu signalisieren.
+- **Behebungsplan:** Pflichtfelder und optionale Felder explizit unterscheiden. Pflichtfelder strikt parsen und bei Verletzung einen typisierten Mapping-/API-Fehler auslösen. Optionale Felder nur dann mit Defaults versehen, wenn der Vertrag dies erlaubt. Unbekannte zusätzliche Felder weiterhin tolerieren.
+- **Verifikation:** Tests für fehlende Pflichtfelder, falsche JSON-Typen, null bei optionalen Feldern, unbekannte Zusatzfelder und gültige Minimalantwort.
+
+### API-004 – Domain-Use-Cases validieren Create-/Update-Daten nur begrenzt
+
+- **Status:** Offen
+- **Priorität:** Mittel
+- **Dateien:** `core/domain/src/main/kotlin/xyz/maralex/linkpilot/domain/shorturl/ShortUrlUseCases.kt`, `core/domain/src/main/kotlin/xyz/maralex/linkpilot/domain/shorturl/ShortUrl.kt`
+- **Befund:** Create prüft im Wesentlichen auf nicht-leere Ziel-URL und nicht-leeren optionalen Slug. Update wird ohne entsprechende fachliche Validierung an das Repository weitergereicht.
+- **Risiko:** Aufrufer außerhalb der aktuellen UI können ungültige Zieladressen oder unzulässige Update-Werte an die API senden. Fehlermeldungen hängen unnötig von der Serverantwort ab.
+- **Behebungsplan:** Domain-Regeln für absolute HTTP(S)-Ziel-URLs, Slug-/Titel-/Tag-Eingaben und zulässige Update-Felder definieren. Zeit-/Limit-Felder (validSince, validUntil, maxVisits) nur anhand bestätigter Shlink-Regeln validieren; keine Regeln erfinden. UI-Validierung für unmittelbares Feedback beibehalten.
+- **Verifikation:** Domain-Unit-Tests für gültige/ungültige URL, leere/Whitespace-Werte, Slug, Tags sowie Update-Kombinationen und Grenzwerte, die durch den Vertrag gestützt sind.
+
+### API-005 – Problem-Details werden nicht vollständig validiert
+
+- **Status:** Offen
+- **Priorität:** Mittel
+- **Datei:** `core/data/src/main/java/xyz/maralex/linkpilot/core/data/shorturl/RetrofitShortUrlRepository.kt`
+- **Befund:** Fehlerantworten werden nach Möglichkeit als JSON gelesen und Felder wie type/title/detail/invalidElements übernommen. Das standardisierte `status`-Feld wird nicht zur Konsistenzprüfung mit dem HTTP-Status verwendet; fehlerhafte oder nicht-JSON Fehlerantworten fallen auf generische Werte zurück.
+- **Risiko:** Widersprüchliche bzw. fehlerhafte Fehlerpayloads können unbemerkt verarbeitet werden; Diagnose und UI-Mapping verlieren strukturierte Informationen.
+- **Behebungsplan:** Problem-Details robust und defensiv parsen, tatsächlichen HTTP-Status als maßgeblich behandeln und Payload-Status nur als optionale Konsistenzinformation werten. Content-Type, leere Bodies, HTML/Plain-Text und ungültiges JSON gezielt behandeln. Keine vollständigen Serverantworten oder Secrets loggen.
+- **Verifikation:** Tests für standardkonforme Problem-Details, fehlendes status, abweichendes status, ungültiges JSON, leeren Body, Plain-Text/HTML sowie Secret-Redaktion.
+
+### API-006 – Vertragstests decken kritische Grenzfälle nicht ausreichend ab
+
+- **Status:** Offen – Testlücke
+- **Priorität:** Niedrig
+- **Dateien:** `core/data/src/test/java/xyz/maralex/linkpilot/core/data/shorturl/RetrofitShortUrlRepositoryTest.kt` und Domain-Tests
+- **Befund:** Vorhandene MockWebServer-Tests decken grundlegendes List-/Create-Mapping, Auth-Header, Redirect-Verhalten und einen Problem-Details-Fehlerfall ab. Mehrseitige Tags, komplexe Filterkombinationen und partielle/fehlerhafte Antworten sind nicht ausreichend abgedeckt.
+- **Risiko:** Regressionen in Paging, Filterserialisierung und tolerantem Mapping können trotz grüner Standardtests auftreten.
+- **Behebungsplan:** Tests entlang API-001 bis API-005 ergänzen. Testdaten sollen reale, aus dem dokumentierten Shlink-v3-Vertrag abgeleitete Payloads verwenden; keine nicht belegten API-Annahmen.
+- **Verifikation:** Neue Data-/Domain-Tests laufen in bestehender JVM-CI; relevante Request-URLs, Header, Bodies, Pagination und Fehlertypen werden explizit geprüft.
