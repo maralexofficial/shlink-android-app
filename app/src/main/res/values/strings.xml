@@ -62,4 +62,12 @@
     <string name="short_urls_valid_until">Gültig bis: %1$s</string>
     <string name="short_urls_max_visits">Besuchslimit: %1$d</string>
     <string name="short_urls_slug_readonly">Kurzcode und Domain können nach dem Erstellen nicht geändert werden.</string>
+    <string name="short_urls_auth_error">API-Key ungültig oder nicht mehr gültig (401).</string>
+    <string name="short_urls_permission_error">Der API-Key darf diese Aktion nicht ausführen (403).</string>
+    <string name="short_urls_not_found_error">Die Short URL wurde nicht gefunden (404).</string>
+    <string name="short_urls_conflict_error">Die Änderung kollidiert mit vorhandenen Daten (409).</string>
+    <string name="short_urls_rejected_error">Shlink hat die Aktion abgelehnt, möglicherweise wegen eines Besuchslimits (422).</string>
+    <string name="short_urls_rate_limit_error">Zu viele Anfragen. Bitte später erneut versuchen (429).</string>
+    <string name="short_urls_server_error">Der Shlink-Server meldet einen Fehler (5xx).</string>
+    <string name="short_urls_validation_error">Shlink hat die Eingaben abgelehnt. Bitte Angaben prüfen (4xx).</string>
 </resources>
