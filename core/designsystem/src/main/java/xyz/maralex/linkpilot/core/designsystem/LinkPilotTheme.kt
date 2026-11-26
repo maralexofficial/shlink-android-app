@@ -1,4 +1,5 @@
 package xyz.maralex.linkpilot.core.designsystem
+
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
@@ -16,17 +17,18 @@ private val LinkPilotDarkColors = darkColorScheme(
     onSecondaryContainer = Color(0xFFDCE7F2),
     tertiary = Color(0xFF70D9B8),
     onTertiary = Color(0xFF08251F),
-    background = Color(0xFF0B1421),
+    background = Color(0xFF080F19),
     onBackground = Color(0xFFF3F7FB),
-    surface = Color(0xFF142337),
+    surface = Color(0xFF101C2A),
     onSurface = Color(0xFFF3F7FB),
-    surfaceVariant = Color(0xFF1A2C40),
+    surfaceVariant = Color(0xFF172638),
     onSurfaceVariant = Color(0xFFAAB8C8),
-    outline = Color(0xFF35485D),
+    surfaceTint = Color(0xFF14B98A),
+    outline = Color(0xFF34495F),
     outlineVariant = Color(0xFF26384B),
     error = Color(0xFFFF7777),
     onError = Color(0xFF3B0909),
-    scrim = Color(0xB3000000),
+    scrim = Color(0xCC02070D),
 )
 
 @Composable
