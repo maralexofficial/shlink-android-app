@@ -48,7 +48,7 @@ fun TagsScreen(viewModel: ShortUrlsViewModel, onSelectTag: (String) -> Unit) {
                 )
                 if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
                 if (state.error != null) {
-                    Text("Tags konnten nicht geladen werden. Prüfe Verbindung und API-Berechtigungen.", color = MaterialTheme.colorScheme.error)
+                    StatusBanner("Tags konnten nicht geladen werden. Prüfe Verbindung und API-Berechtigungen.", success = false)
                 }
             }
         }
@@ -67,7 +67,7 @@ fun TagsScreen(viewModel: ShortUrlsViewModel, onSelectTag: (String) -> Unit) {
         }
         items(visibleTags, key = { it }) { tag ->
             Card(
-                modifier = Modifier.fillMaxWidth().clickable { onSelectTag(tag) },
+                modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             ) {
                 Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -82,7 +82,7 @@ fun TagsScreen(viewModel: ShortUrlsViewModel, onSelectTag: (String) -> Unit) {
                         }
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    Text("Zugehörige Short URLs anzeigen  →", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
+                    SecondaryActionButton(onClick = { onSelectTag(tag) }, modifier = Modifier.fillMaxWidth()) { Text("Zugehörige Short URLs anzeigen  →") }
                 }
             }
         }
