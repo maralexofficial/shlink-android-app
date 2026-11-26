@@ -154,7 +154,7 @@ class ShortUrlsViewModel(
     }
 
     fun delete(shortUrl: ShortUrl) {
-        mutationJob?.cancel()
+        if (mutationJob?.isActive == true) return
         mutationJob = viewModelScope.launch {
             val profileId = mutableState.value.profileId ?: return@launch
             mutableState.value = mutableState.value.copy(saving = true, error = null)
