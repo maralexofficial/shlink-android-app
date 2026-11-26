@@ -2,7 +2,7 @@
 
 Native Android client for self-hosted Shlink URL shortener instances.
 
-> **Project status:** EP3 – server connections and credential security are in implementation.
+> **Project status:** EP4 – Short-URL-Verwaltung wird final qualitätsgesichert.
 
 ## Project documentation
 
@@ -11,6 +11,8 @@ Native Android client for self-hosted Shlink URL shortener instances.
 - [Technical specification](docs/TECHNICAL-SPECIFICATION.md)
 - [EP2 – Android foundation](docs/EP2-IMPLEMENTATION-BASELINE.md)
 - [EP3 – Server connections and security](docs/EP3-IMPLEMENTATION-PLAN.md)
+- [EP4 – Short URL management plan](docs/EP4-IMPLEMENTATION-PLAN.md)
+- [EP4 – Shlink API contract](docs/EP4-API-CONTRACT.md)
 - [Architecture Decision Records](docs/adr/README.md)
 
 ## Planned capabilities
@@ -26,7 +28,7 @@ Each saved connection entry binds one API key to exactly one server URL and one 
 
 ## Development status
 
-EP0 recorded the repository baseline, EP1 documented the architecture, and EP2 established the Android/Gradle foundation. EP3 implements secure per-key connection profiles and authenticated Shlink connection checks. Short URL management and analytics remain planned for later phases.
+EP0 recorded the repository baseline, EP1 documented the architecture, and EP2 established the Android/Gradle foundation. EP3 implements secure per-key connection profiles and authenticated Shlink connection checks. EP4 adds profile-isolated Short URL listing, pagination, search, domain/tag filters, creation, details, editing, and confirmed deletion. Analytics remains planned for a later phase.
 
 ## Technology direction
 
