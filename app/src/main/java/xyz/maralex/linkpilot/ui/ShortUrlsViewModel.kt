@@ -83,7 +83,11 @@ class ShortUrlsViewModel(
                 val result = listShortUrls(profileId, query)
                 val domains = metadata.domains(profileId)
                 val tags = metadata.tags(profileId)
-                if (generation != requestGeneration || getProfiles().activeProfileId != profileId) return@launch
+                if (generation != requestGeneration) return@launch
+                if (getProfiles().activeProfileId != profileId) {
+                    load(1)
+                    return@launch
+                }
                 mutableState.value = mutableState.value.copy(
                     profileId = profileId,
                     profileName = profile.name,
