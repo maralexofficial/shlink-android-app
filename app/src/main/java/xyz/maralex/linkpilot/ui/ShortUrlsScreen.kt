@@ -486,8 +486,15 @@ private fun ShortUrlEditorDialog(
     var newTag by remember(initial) { mutableStateOf("") }
     val creating = initial == null
     val validUrl = runCatching { Uri.parse(longUrl.trim()).let { it.scheme in setOf("http", "https") && !it.host.isNullOrBlank() } }.getOrDefault(false)
+    val dialogColors = AlertDialogDefaults.colors(
+        containerColor = MaterialTheme.colorScheme.surface,
+        titleContentColor = MaterialTheme.colorScheme.onSurface,
+        textContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        iconContentColor = MaterialTheme.colorScheme.primary,
+    )
     AlertDialog(
         onDismissRequest = { if (!saving) onDismiss() },
+        colors = dialogColors,
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(title)
@@ -498,7 +505,13 @@ private fun ShortUrlEditorDialog(
             }
         },
         text = {
-            Column(Modifier.fillMaxWidth().heightIn(max = 480.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                shape = MaterialTheme.shapes.large,
+            ) {
+            Column(Modifier.fillMaxWidth().heightIn(max = 480.dp).verticalScroll(rememberScrollState()).padding(4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 when (step) {
                     0 -> {
                         Text("Wohin soll dein Kurzlink weiterleiten?", style = MaterialTheme.typography.titleMedium)
@@ -548,6 +561,7 @@ private fun ShortUrlEditorDialog(
                         Text("Tags: " + selectedTags.joinToString().ifBlank { "Keine Tags" })
                     }
                 }
+            }
             }
         },
         confirmButton = {
