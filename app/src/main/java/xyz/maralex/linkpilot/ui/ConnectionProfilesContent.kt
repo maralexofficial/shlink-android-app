@@ -89,10 +89,36 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
             }
         }
         if (state.isLoading) item(span = { GridItemSpan(maxLineSpan) }) {
-            LinearProgressIndicator(Modifier.fillMaxWidth())
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Card(
+                    Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(20.dp),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    ) {
+                        CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("Instanzen werden geladen", style = MaterialTheme.typography.titleMedium)
+                            Text("Gespeicherte Verbindungsprofile werden eingelesen.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
         }
         if (state.error) item(span = { GridItemSpan(maxLineSpan) }) {
-            StatusBanner("Eine Aktion ist fehlgeschlagen. Bitte prüfe deine Eingaben und versuche es erneut.", success = false)
+            Card(
+                Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+            ) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Eine Aktion ist fehlgeschlagen", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onErrorContainer)
+                    Text("Die Instanzdaten konnten nicht aktualisiert werden oder die Aktion wurde abgelehnt. Prüfe deine Verbindung und versuche es erneut.", color = MaterialTheme.colorScheme.onErrorContainer)
+                    OutlinedButton(onClick = { viewModel.refresh() }) { Text("Instanzen erneut laden") }
+                }
+            }
         }
         if (state.profiles.isEmpty() && !state.isLoading) {
             item(span = { GridItemSpan(maxLineSpan) }) {
