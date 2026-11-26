@@ -33,7 +33,7 @@ fun DomainsScreen(viewModel: ShortUrlsViewModel, onSelectDomain: (String) -> Uni
                 OutlinedTextField(value = search, onValueChange = { search = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Domains durchsuchen") }, singleLine = true)
                 Text("${visibleDomains.size} Domains", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-                if (state.error != null) Text("Domains konnten nicht geladen werden. Prüfe Verbindung und API-Berechtigungen.", color = MaterialTheme.colorScheme.error)
+                if (state.error != null) StatusBanner("Domains konnten nicht geladen werden. Prüfe Verbindung und API-Berechtigungen.", success = false)
             }
         }
         if (visibleDomains.isEmpty() && !state.loading && state.error == null) {
@@ -47,7 +47,7 @@ fun DomainsScreen(viewModel: ShortUrlsViewModel, onSelectDomain: (String) -> Uni
             }
         }
         items(visibleDomains, key = ShlinkDomain::domain) { domain ->
-            Card(Modifier.fillMaxWidth().clickable { onSelectDomain(domain.domain) }, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         Text(domain.domain, style = MaterialTheme.typography.titleMedium)
@@ -56,7 +56,7 @@ fun DomainsScreen(viewModel: ShortUrlsViewModel, onSelectDomain: (String) -> Uni
                         }
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    Text("Kurzlinks dieser Domain anzeigen  →", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
+                    SecondaryActionButton(onClick = { onSelectDomain(domain.domain) }, modifier = Modifier.fillMaxWidth()) { Text("Kurzlinks dieser Domain anzeigen  →") }
                 }
             }
         }
