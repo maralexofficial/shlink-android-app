@@ -90,6 +90,8 @@ Domain kennt Data und Android nicht. Data implementiert Domain-Interfaces. UI gr
 - Mit aktiver Instanz erweitert sich der Drawer um Dashboard, Short URLs, Domains, Tags und Instanzeinstellungen.
 - App-Einstellungen sind unabhängig von der aktiven Instanz.
 - Domains und Tags besitzen eigenständige Übersichtsscreens. Die Auswahl führt zur entsprechend gefilterten Short-URL-Liste.
+- Die App-Navigation führt einen eigenen Back-Stack für aufeinanderfolgende Bereiche. System-Zurück und Android-Zurückgeste schließen zuerst einen geöffneten Navigation-Drawer und navigieren danach zur vorherigen App-Ansicht zurück.
+- Erst am Root-Ziel ohne weitere interne Navigation wird das System-Zurück-Verhalten an Android weitergegeben; dadurch beendet Zurück die App nicht mehr vorzeitig aus Unterseiten.
 - Domains werden auf dem Shlink-Server konfiguriert. Die App kann sie anzeigen und bei der Erstellung von Short URLs auswählen.
 - Tags werden einer oder mehreren Short URLs zugeordnet und entstehen durch entsprechende Mutationen; es gibt keine unabhängige Tag-Erstellung in Shlink.
 
