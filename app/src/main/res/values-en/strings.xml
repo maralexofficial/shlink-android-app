@@ -62,4 +62,12 @@
     <string name="short_urls_valid_until">Valid until: %1$s</string>
     <string name="short_urls_max_visits">Visit limit: %1$d</string>
     <string name="short_urls_slug_readonly">The slug and domain cannot be changed after creation.</string>
+    <string name="short_urls_auth_error">API key is invalid or no longer valid (401).</string>
+    <string name="short_urls_permission_error">This API key is not allowed to perform this action (403).</string>
+    <string name="short_urls_not_found_error">The short URL was not found (404).</string>
+    <string name="short_urls_conflict_error">The change conflicts with existing data (409).</string>
+    <string name="short_urls_rejected_error">Shlink rejected the action, possibly due to a visit limit (422).</string>
+    <string name="short_urls_rate_limit_error">Too many requests. Please try again later (429).</string>
+    <string name="short_urls_server_error">The Shlink server reported an error (5xx).</string>
+    <string name="short_urls_validation_error">Shlink rejected the input. Please check the values (4xx).</string>
 </resources>
