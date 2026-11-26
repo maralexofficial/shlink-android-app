@@ -80,6 +80,14 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
                     "DETAIL_FAILED" -> stringResource(R.string.short_urls_detail_error)
                     "DELETE_FAILED" -> stringResource(R.string.short_urls_delete_error)
                     "SAVE_FAILED" -> stringResource(R.string.short_urls_save_error)
+                    "AUTH_FAILED" -> stringResource(R.string.short_urls_auth_error)
+                    "PERMISSION_DENIED" -> stringResource(R.string.short_urls_permission_error)
+                    "RESOURCE_NOT_FOUND" -> stringResource(R.string.short_urls_not_found_error)
+                    "CONFLICT" -> stringResource(R.string.short_urls_conflict_error)
+                    "OPERATION_REJECTED" -> stringResource(R.string.short_urls_rejected_error)
+                    "RATE_LIMITED" -> stringResource(R.string.short_urls_rate_limit_error)
+                    "SERVER_ERROR" -> stringResource(R.string.short_urls_server_error)
+                    "VALIDATION_FAILED" -> stringResource(R.string.short_urls_validation_error)
                     else -> stringResource(R.string.short_urls_load_error)
                 },
                 color = MaterialTheme.colorScheme.error,
