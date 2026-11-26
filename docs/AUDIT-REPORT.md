@@ -254,3 +254,92 @@ README, ARCHITECTURE, TECHNICAL-SPECIFICATION, EP0–EP7-Dokumente, EP4 API-Vert
 - CI #213 bestätigt Unit-Tests, Lint und Debug-Assembly, nicht Android-Instrumentation, Geräteabnahme, Release-Build oder Play-Store-Readiness.
 - Kein manueller DEBUG-Workflow wurde in dieser Phase gestartet; Secret-Konfiguration und tatsächliche APK-Installation wurden nicht verifiziert.
 - Keine Play-Store-Daten-Safety-/Privacy-Erklärung wurde als vollständig verifiziert bewertet. Diese muss vor Veröffentlichung anhand tatsächlicher Datenflüsse und Google-Play-Anforderungen separat erstellt/geprüft werden.
+
+## Phase 8 – Audit-Abschluss und priorisierter Maßnahmenplan
+
+**Stand:** 2026-11-26  
+**Audit-Baseline:** Main-Stand cc896fe2735be04141f563c309d7e719fdc74866  
+**Abschlussstatus:** Analyse und Priorisierung abgeschlossen; technische Behebung und Release-Freigabe ausdrücklich nicht erfolgt.
+
+### Gesamtergebnis
+
+Die Findings-Register enthalten 37 IDs in sieben fachlichen Gruppen:
+
+| Gruppe | IDs | Anzahl | Status |
+| --- | --- | ---: | --- |
+| Architektur / Codequalität | ARC-001–ARC-008 | 8 | Offen |
+| Security | SEC-001–SEC-003 | 3 | Korrekturen implementiert; Verifikation teilweise offen |
+| Shlink API / Datenintegrität | API-001–API-006 | 6 | Offen |
+| UI/UX | UI-001–UI-004 | 4 | Offen |
+| Stabilität / Performance | STAB-001–STAB-006 | 6 | Offen |
+| Tests / CI | TEST-001–TEST-005 | 5 | Offen |
+| Dokumentation / Release | DOC-001–DOC-004, REL-001 | 5 | Offen |
+
+Die 37 IDs sind keine 37 voneinander unabhängigen Root Causes. Dokumentierte Überschneidungen:
+- ARC-002 und STAB-001 betreffen Profiloperationen und Race Conditions.
+- ARC-003 und STAB-002 betreffen Metadaten-Request-Koordination.
+- ARC-006 und STAB-005 betreffen die Wiederverwendung profilgebundener HTTP-Clients.
+- API-001 und STAB-003 betreffen dieselbe unbeschränkte Default-Domain-Pagination.
+- UI-003 und TEST-002 überschneiden sich bei fehlender Compose-/Interaktions-Testabdeckung.
+- TEST-003 und REL-001 überschneiden sich bei der fehlenden Release-Artefaktkette.
+
+Diese Überschneidungen müssen bei der Umsetzung als gemeinsame technische Arbeitspakete behandelt werden; die einzelnen Finding-IDs bleiben zur Rückverfolgbarkeit erhalten.
+
+### Status der bisherigen Umsetzung
+
+- Phase 1: ARC-001 bis ARC-008 sind dokumentiert; eine Umsetzung ist im Audit-Verlauf nicht freigegeben/nachgewiesen.
+- Phase 2: SEC-001 bis SEC-003 wurden implementiert und in Commits dokumentiert. Die Keystore-Instrumentation auf Android-Gerät sowie die manuellen Compose-Editor-Flows sind weiterhin nicht nachgewiesen. Daher keine vollständige Schließung der Security-Findings.
+- Phase 3 bis Phase 7: Findings und Behebungs-/Testpläne sind dokumentiert; die jeweiligen technischen Umsetzungen sind nicht freigegeben/nachgewiesen.
+- Phase 8: konsolidierte Priorisierung und Release-Gate dokumentiert.
+
+### CI- und Verifikationsnachweis
+
+- Android CI Run #214 für Commit cc896fe2735be04141f563c309d7e719fdc74866 ist erfolgreich abgeschlossen.
+- Der Standardworkflow führt ./gradlew --no-daemon test lint assembleDebug aus.
+- Dieser Erfolg belegt JVM-Tests, Lint und Debug-Assembly gemäß Workflow; er belegt weder Instrumentation-/Gerätetests noch den manuellen DEBUG-Signing-Workflow, einen Release-Build oder eine Play-Store-Abnahme.
+- Frühere erfolgreiche Runs #208 und #210 sowie #211–#213 sind historische Nachweise für ihre jeweiligen Commits; sie ersetzen keine Geräte- oder Release-Verifikation.
+- Der manuelle DEBUG-Workflow wurde im Audit nicht als erfolgreich ausgeführt nachgewiesen.
+- Kein Release-AAB/APK wurde im Rahmen dieses Audits erstellt oder geprüft.
+
+### Priorisierte Umsetzungsempfehlung
+
+**P0 – Vor jeder öffentlichen Release-Entscheidung**
+1. SEC-001 bis SEC-003: vorhandene Korrekturen auf echtem Android-Gerät/Keystore verifizieren; Editor Cancel-/Save-Flows prüfen; Secret-Fluss und Logs abschließend prüfen.
+2. API-001 / STAB-003: Paging-Strategie und Ressourcenbegrenzung korrigieren; API-Vertrag und Datenkonsistenz absichern.
+3. ARC-002 / STAB-001 sowie ARC-003 / STAB-002: Profil- und Metadaten-Races beheben und mit Coroutine-Regressionstests absichern.
+4. API-003 bis API-005: Response-Mapping, Domain-Validierung und Fehlerbehandlung robust machen.
+5. TEST-001 / TEST-002: kritische Keystore-, DataStore-, ViewModel-, API- und UI-Pfade auf geeigneter Laufzeit ausführen und Ergebnisse dokumentieren.
+6. REL-001 / TEST-003: Release-Versionierung, geschützte Release-Signierung, reproduzierbaren Release-Build/AAB und Artefaktprüfung definieren und verifizieren.
+7. Privacy/Data-Safety, Store-Metadaten und bekannte Einschränkungen anhand realer Datenflüsse fachlich prüfen.
+
+**P1 – Vor breiter Nutzung / vor stabiler Produktabnahme**
+- API-002, API-006: Tags-Paging und API-Grenzfalltests.
+- ARC-001, ARC-004 bis ARC-008: Fehlerabstraktion, Verantwortlichkeiten, Client-Wiederverwendung, Theme-API und Lokalisierung.
+- UI-001 bis UI-004: Ressourcen, Themed Icon, kritische UI-Flows und Theme-Konsistenz.
+- STAB-004 bis STAB-006: Such-Debounce, Client-Pooling und Preview-/WebView-Lifecycle-Tests.
+- TEST-004 und TEST-005: manuellen DEBUG-Signing-Pfad ausführen und Coverage-Berichte als Messbasis einführen.
+- DOC-001 bis DOC-004: CI-Aussagen, Feature-Scope, historische Statusangaben und Release-Readiness-Dokumentation konsistent halten.
+
+**P2 – Geplante Qualitätsverbesserungen**
+- ARC-004 strukturelle ViewModel-Entlastung nur inkrementell, ohne Architektur-Rewrite.
+- TEST-005 zunächst Coverage-Bericht als Baseline; eine harte Mindestquote erst nach belastbarer Baseline festlegen.
+- Zusätzliche Accessibility-, Tablet-, Landscape-, IME- und Performance-Messungen als gezielte Abnahme ergänzen.
+
+### Release-Gate
+
+**Release-Entscheidung: NICHT FREIGEGEBEN.**
+
+Ein öffentlicher Release ist erst vertretbar, wenn mindestens:
+- P0-Findings behoben oder mit dokumentierter Risikoakzeptanz entschieden sind,
+- kritische Security-/Keystore- und Profilisolationsprüfungen auf Android erfolgreich sind,
+- API-Paging und Fehler-/Mapping-Grenzfälle regressionsgetestet sind,
+- der Release-Build/AAB mit eigener geschützter Signing-Identität reproduzierbar gebaut und geprüft wurde,
+- Version, Package-ID, Manifest und Signatur des Release-Artefakts geprüft sind,
+- Privacy-/Data-Safety-Aussagen und Store-Metadaten fachlich bestätigt sind,
+- alle offenen Einschränkungen transparent dokumentiert sind.
+
+Ein grüner Standard-CI-Lauf allein ist kein Release-Gate. Kein Play-Store-Upload und keine Veröffentlichung ist durch diese Auditphase autorisiert.
+
+### Audit-Abschluss
+
+Die Auditphasen 0–8 sind inhaltlich abgeschlossen. Das bedeutet: Bestandsaufnahme, Findings, Risiken, Behebungspläne, Testmatrix und Priorisierung liegen vor. Es bedeutet ausdrücklich nicht, dass alle Findings behoben, alle Gerätetests ausgeführt oder das Produkt releasefähig sind.

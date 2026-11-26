@@ -144,3 +144,19 @@ Abhängigkeiten: TEST-001 und TEST-002 vor dem finalen Release-Readiness-Gate; T
 | 5 | REL-001 | Release-Artefakt-, Signing-, Versionierungs- und Play-Store-Prozess spezifizieren und validieren | Reproduzierbares Release-AAB/APK, Signatur, Version und Store-/Privacy-Checkliste bestätigt |
 
 REL-001 ist ein Release-Blocker und muss vor einer öffentlichen Veröffentlichung geschlossen sein. Keine Veröffentlichung und kein Store-Upload ist Bestandteil der Audit- oder Dokumentationskorrektur. Umsetzung erst nach separater Freigabe.
+
+## Phase 8 – Abschluss und priorisierter Maßnahmenplan (Audit abgeschlossen)
+
+**Status:** Analyse/Priorisierung abgeschlossen; keine Produktivcodeänderung und keine Release-Freigabe.
+
+- 37 Finding-IDs in sieben Gruppen sind im AUDIT-FINDINGS.md konsolidiert.
+- Überlappende Root Causes sind gemeinsam zu bearbeiten, ohne Finding-IDs für die Nachverfolgbarkeit zu verlieren.
+- SEC-001 bis SEC-003 sind implementiert, aber wegen ausstehender Geräte-/Keystore-Verifikation nicht vollständig geschlossen.
+- Phase 3–7 bleiben Umsetzungsarbeitspakete; Dokumentation der Findings ist keine technische Behebung.
+- Android CI #214 ist grün für JVM-Tests, Lint und Debug-Assembly. Instrumentation, manuelles DEBUG-Signing und Release-Build sind davon nicht umfasst.
+
+**Prioritäten:** P0 Security-/Credential-Verifikation, API-Paging/Datenintegrität, Profil-/Request-Races, Mapping/Validierung, kritische Instrumentation und Release-Artefaktkette. P1 umfasst API-/UI-/Architektur-/Performance- und Dokumentationskorrekturen. P2 umfasst inkrementelle Wartbarkeit, Coverage-Baseline und zusätzliche Geräte-/Accessibility-Prüfungen.
+
+**Release-Gate:** Nicht freigegeben. REL-001 bleibt Release-Blocker bis ein reproduzierbarer Release-Build/AAB, geschützte Signierung, Artefaktprüfung, Versionierungsstrategie sowie Privacy-/Store-Abnahme nachgewiesen sind. Ein erfolgreicher Standard-CI-Lauf ersetzt diese Nachweise nicht.
+
+Die vollständige Bewertung, Gruppenübersicht, Nachweise und Abnahmekriterien stehen im Phase-8-Abschlussabschnitt des AUDIT-REPORT.md.
