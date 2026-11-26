@@ -89,21 +89,19 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
             }
         }
         if (state.isLoading) item(span = { GridItemSpan(maxLineSpan) }) {
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                Card(
-                    Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            Card(
+                Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(20.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                 ) {
-                    Row(
-                        Modifier.fillMaxWidth().padding(20.dp),
-                        horizontalArrangement = Arrangement.spacedBy(14.dp),
-                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                    ) {
-                        CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
-                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text("Instanzen werden geladen", style = MaterialTheme.typography.titleMedium)
-                            Text("Gespeicherte Verbindungsprofile werden eingelesen.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
+                    CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("Instanzen werden geladen", style = MaterialTheme.typography.titleMedium)
+                        Text("Gespeicherte Verbindungsprofile werden eingelesen.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
