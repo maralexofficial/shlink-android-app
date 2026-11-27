@@ -27,10 +27,10 @@ repository secret** and add:
 
 | Secret | Value |
 | --- | --- |
-| `LINKPILOT_KEYSTORE_BASE64` | Base64-encoded contents of `linkpilot-debug.jks` |
-| `LINKPILOT_KEYSTORE_PASSWORD` | Keystore password |
-| `LINKPILOT_KEY_ALIAS` | `linkpilot` |
-| `LINKPILOT_KEY_PASSWORD` | Key password |
+| `LINKPILOT_DEBUG_KEYSTORE_BASE64` | Base64-encoded contents of `linkpilot-debug.jks` |
+| `LINKPILOT_DEBUG_KEYSTORE_PASSWORD` | Keystore password |
+| `LINKPILOT_DEBUG_KEY_ALIAS` | `linkpilot` |
+| `LINKPILOT_DEBUG_KEY_PASSWORD` | Key password |
 
 Linux/macOS: create the Base64 value with
 `base64 -w 0 linkpilot-debug.jks` (on macOS use `base64 < linkpilot-debug.jks | tr -d '\n'`).
@@ -57,3 +57,8 @@ It does not run Android Instrumentation or Compose emulator tests, does not use
 the persistent LinkPilot signing key, and does not publish a DEBUG APK artifact.
 A successful CI run does not trigger the manual DEBUG workflow. Instrumentation
 must be executed separately on an emulator or physical Android device.
+
+
+## Gemeinsamer Signing-Key
+
+Der manuelle DEBUG-Workflow und der manuelle Release-AAB-Workflow verwenden denselben LinkPilot-Keystore und dieselben vier `LINKPILOT_DEBUG_*` GitHub Secrets. Der Release-Build benötigt keine separaten `LINKPILOT_RELEASE_*` Secrets. Gradle erhält den temporären Keystore-Pfad als `LINKPILOT_KEYSTORE_PATH`.
