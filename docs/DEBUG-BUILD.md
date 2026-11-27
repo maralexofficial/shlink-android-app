@@ -51,7 +51,9 @@ temporary keystore even if a later step fails.
 
 ## Separation from CI
 
-The regular **Android CI** workflow remains responsible for unit tests, lint,
-assembly validation, and Compose emulator tests. It does not use the persistent
-LinkPilot signing key and does not publish a DEBUG APK artifact. A successful
-CI run does not trigger the manual DEBUG workflow.
+The regular **Android CI** workflow runs JVM unit tests, lint, and Debug
+assembly validation via `./gradlew --no-daemon test lint assembleDebug`.
+It does not run Android Instrumentation or Compose emulator tests, does not use
+the persistent LinkPilot signing key, and does not publish a DEBUG APK artifact.
+A successful CI run does not trigger the manual DEBUG workflow. Instrumentation
+must be executed separately on an emulator or physical Android device.
