@@ -101,11 +101,11 @@ class RetrofitShortUrlRepository(
         return ShortUrlPage(
             items = root.getJSONArray("data").toShortUrls(),
             pagination = ShortUrlPagination(
-                currentPage = pagination.optInt("currentPage", query.page),
-                pagesCount = pagination.optInt("pagesCount", 0),
-                itemsPerPage = pagination.optInt("itemsPerPage", query.itemsPerPage),
-                itemsInCurrentPage = pagination.optInt("itemsInCurrentPage", 0),
-                totalItems = pagination.optInt("totalItems", 0),
+                currentPage = pagination.requireInt("currentPage"),
+                pagesCount = pagination.requireInt("pagesCount"),
+                itemsPerPage = pagination.requireInt("itemsPerPage"),
+                itemsInCurrentPage = pagination.requireInt("itemsInCurrentPage"),
+                totalItems = pagination.requireInt("totalItems"),
             ),
         )
     }
@@ -241,24 +241,46 @@ class RetrofitShortUrlRepository(
 
 private fun JSONArray?.toStringList(): List<String> {
     if (this == null) return emptyList()
-    return List(length()) { index -> optString(index) }
+    return toStrictStringList()
+}
+
+private fun JSONArray.toStrictStringList(): List<String> = List(length()) { index ->
+    get(index) as? String ?: throw IllegalStateException("Shlink returned an invalid string array.")
+}
+
+private fun JSONObject.requireString(name: String): String =
+    opt(name) as? String ?: throw IllegalStateException("Shlink response is missing a valid '$name' field.")
+
+private fun JSONObject.requireLong(name: String): Long =
+    (opt(name) as? Number)?.toLong()
+        ?: throw IllegalStateException("Shlink response is missing a valid '$name' field.")
+
+private fun JSONObject.requireInt(name: String): Int {
+    val value = opt(name) as? Number
+        ?: throw IllegalStateException("Shlink response is missing a valid '$name' field.")
+    val longValue = value.toLong()
+    if (longValue !in Int.MIN_VALUE..Int.MAX_VALUE || value.toDouble() != longValue.toDouble()) {
+        throw IllegalStateException("Shlink response contains an invalid '$name' field.")
+    }
+    return longValue.toInt()
 }
 
 private fun JSONArray.toShortUrls(): List<ShortUrl> =
     List(length()) { index -> getJSONObject(index).toShortUrl() }
 
 private fun JSONObject.toShortUrl(): ShortUrl {
-    val visits = optJSONObject("visitsSummary") ?: JSONObject()
+    val visits = getJSONObject("visitsSummary")
     val meta = optJSONObject("meta") ?: JSONObject()
+    val tagsArray = getJSONArray("tags")
     return ShortUrl(
-        shortCode = getString("shortCode"),
-        shortUrl = getString("shortUrl"),
-        longUrl = getString("longUrl"),
-        dateCreated = getString("dateCreated"),
-        totalVisits = visits.optLong("total"),
-        nonBotVisits = visits.optLong("nonBots"),
-        botVisits = visits.optLong("bots"),
-        tags = optJSONArray("tags").toStringList(),
+        shortCode = requireString("shortCode"),
+        shortUrl = requireString("shortUrl"),
+        longUrl = requireString("longUrl"),
+        dateCreated = requireString("dateCreated"),
+        totalVisits = visits.requireLong("total"),
+        nonBotVisits = visits.requireLong("nonBots"),
+        botVisits = visits.requireLong("bots"),
+        tags = tagsArray.toStrictStringList(),
         validSince = meta.optNullableString("validSince"),
         validUntil = meta.optNullableString("validUntil"),
         maxVisits = meta.optNullableLong("maxVisits"),
