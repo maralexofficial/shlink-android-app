@@ -1,6 +1,8 @@
 package xyz.maralex.linkpilot.ui
 
 import xyz.maralex.linkpilot.ThemeMode
+import xyz.maralex.linkpilot.AppLanguage
+import xyz.maralex.linkpilot.LocaleStrings
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -13,14 +15,18 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
-private enum class SettingsTab(val title: String) {
-    APPEARANCE("Aussehen"),
-    LANGUAGE("Sprache"),
-    ABOUT("Über"),
+private enum class SettingsTab(val key: String) {
+    APPEARANCE("settings.appearance"), LANGUAGE("settings.language"), ABOUT("settings.about")
 }
 
 @Composable
-fun SettingsScreen(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit) {
+fun SettingsScreen(
+    themeMode: ThemeMode,
+    onThemeModeChange: (ThemeMode) -> Unit,
+    appLanguage: AppLanguage,
+    onAppLanguageChange: (AppLanguage) -> Unit,
+    strings: LocaleStrings,
+) {
     var selectedTab by remember { mutableStateOf(SettingsTab.APPEARANCE) }
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val wideLayout = maxWidth >= 600.dp
@@ -32,9 +38,9 @@ fun SettingsScreen(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit)
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("App-Einstellungen", style = MaterialTheme.typography.headlineSmall)
+                Text(strings["settings.title"], style = MaterialTheme.typography.headlineSmall)
                 Text(
-                    "Diese Einstellungen gelten unabhängig davon, welche Shlink-Instanz gerade ausgewählt ist.",
+                    strings["settings.intro"],
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -45,7 +51,7 @@ fun SettingsScreen(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit)
                         Tab(
                             selected = selectedTab == tab,
                             onClick = { selectedTab = tab },
-                            text = { Text(tab.title, maxLines = 1) },
+                            text = { Text(strings[tab.key], maxLines = 1) },
                         )
                     }
                 }
@@ -76,7 +82,7 @@ fun SettingsScreen(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit)
                                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    tab.title,
+                                    strings[tab.key],
                                     style = MaterialTheme.typography.titleSmall.copy(
                                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                     ),
@@ -85,7 +91,7 @@ fun SettingsScreen(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit)
                                 )
                                 if (selected) {
                                     Text(
-                                        "AUSGEWÄHLT",
+                                        strings["actions.selected"],
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.primary,
                                     )
@@ -97,9 +103,9 @@ fun SettingsScreen(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit)
             }
 
             when (selectedTab) {
-                SettingsTab.APPEARANCE -> AppearanceSettingsContent(themeMode, onThemeModeChange)
-                SettingsTab.LANGUAGE -> LanguageSettingsContent()
-                SettingsTab.ABOUT -> AboutSettingsContent()
+                SettingsTab.APPEARANCE -> AppearanceSettingsContent(themeMode, onThemeModeChange, strings)
+                SettingsTab.LANGUAGE -> LanguageSettingsContent(appLanguage, onAppLanguageChange, strings)
+                SettingsTab.ABOUT -> AboutSettingsContent(strings)
             }
         }
     }
@@ -109,18 +115,19 @@ fun SettingsScreen(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit)
 private fun AppearanceSettingsContent(
     themeMode: ThemeMode,
     onThemeModeChange: (ThemeMode) -> Unit,
+    strings: LocaleStrings,
 ) {
     SettingsCard {
-        Text("Erscheinungsbild", style = MaterialTheme.typography.titleLarge)
+        Text(strings["settings.appearance.title"], style = MaterialTheme.typography.titleLarge)
         Text(
-            "Wähle, wie LinkPilot dargestellt werden soll.",
+            strings["settings.appearance.description"],
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         listOf(
-            ThemeMode.SYSTEM to "Systemstandard",
-            ThemeMode.LIGHT to "Hell",
-            ThemeMode.DARK to "Dunkel",
+            ThemeMode.SYSTEM to strings["settings.appearance.system"],
+            ThemeMode.LIGHT to strings["settings.appearance.light"],
+            ThemeMode.DARK to strings["settings.appearance.dark"],
         ).forEach { (mode, label) ->
             Row(
                 modifier = Modifier
@@ -140,7 +147,7 @@ private fun AppearanceSettingsContent(
                     Text(label, style = MaterialTheme.typography.titleMedium)
                     if (mode == ThemeMode.SYSTEM) {
                         Text(
-                            "Übernimmt die Darstellung deines Android-Geräts.",
+                            strings["settings.appearance.systemHint"],
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -152,48 +159,54 @@ private fun AppearanceSettingsContent(
 }
 
 @Composable
-private fun LanguageSettingsContent() {
+private fun LanguageSettingsContent(
+    appLanguage: AppLanguage,
+    onAppLanguageChange: (AppLanguage) -> Unit,
+    strings: LocaleStrings,
+) {
     SettingsCard {
-        Text("Sprache", style = MaterialTheme.typography.titleLarge)
-        Text(
-            "App-Sprache",
-            style = MaterialTheme.typography.titleMedium,
-        )
-        Text(
-            "Deutsch",
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.primary,
-        )
-        Text(
-            "Die Sprachauswahl wird in einer späteren Ausbaustufe ergänzt.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Text(strings["settings.language.title"], style = MaterialTheme.typography.titleLarge)
+        Text(strings["settings.language.appLanguage"], style = MaterialTheme.typography.titleMedium)
+        listOf(
+            AppLanguage.SYSTEM to strings["language.system"],
+            AppLanguage.GERMAN to strings["language.german"],
+            AppLanguage.ENGLISH to strings["language.english"],
+        ).forEach { (language, label) ->
+            Row(
+                modifier = Modifier.fillMaxWidth().clickable { onAppLanguageChange(language) }.padding(vertical = 5.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            ) {
+                RadioButton(selected = appLanguage == language, onClick = { onAppLanguageChange(language) })
+                Text(label, modifier = Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleMedium)
+            }
+        }
+        Text(strings["settings.language.description"], style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
 @Composable
-private fun AboutSettingsContent() {
+private fun AboutSettingsContent(strings: LocaleStrings) {
     val uriHandler = LocalUriHandler.current
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         SettingsCard {
-            Text("Über Maralex", style = MaterialTheme.typography.titleLarge)
+            Text(strings["settings.about.m ralex".replace(" ", "")], style = MaterialTheme.typography.titleLarge)
             Text(
-                "Entwicklung, Projekte und Open-Source-Arbeit.",
+                strings["settings.about.m ralexDescription".replace(" ", "")],
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                MaralexLink("Website", "www.maralex.xyz") { uriHandler.openUri("https://www.maralex.xyz") }
+                MaralexLink(strings["settings.about.website"], "www.maralex.xyz") { uriHandler.openUri("https://www.maralex.xyz") }
                 MaralexLink("X", "x.com/maralexxyz") { uriHandler.openUri("https://x.com/maralexxyz") }
-                MaralexLink("GitHub", "github.com/maralexofficial") { uriHandler.openUri("https://github.com/maralexofficial") }
+                MaralexLink(strings["settings.about.github"], "github.com/maralexofficial") { uriHandler.openUri("https://github.com/maralexofficial") }
             }
         }
         SettingsCard {
-            Text("Über LinkPilot", style = MaterialTheme.typography.titleLarge)
+            Text(strings["settings.about.linkpilot"], style = MaterialTheme.typography.titleLarge)
             Text("Version 0.1.0", color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(
-                "Deine Shlink-Verwaltung.",
+                strings["settings.about.tagline"],
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
