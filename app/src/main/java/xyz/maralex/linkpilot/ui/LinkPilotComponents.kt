@@ -25,6 +25,14 @@ import androidx.compose.ui.unit.dp
 
 private val ActionShape = RoundedCornerShape(14.dp)
 
+object LinkPilotSpacing {
+    val compact = 8.dp
+    val standard = 12.dp
+    val section = 16.dp
+    val screen = 20.dp
+    val spacious = 24.dp
+}
+
 @Composable
 fun LinkPilotCard(
     modifier: Modifier = Modifier,
