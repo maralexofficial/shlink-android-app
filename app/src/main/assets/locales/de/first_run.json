@@ -1,0 +1,11 @@
+{
+  "title": "Willkommen bei LinkPilot",
+  "intro": "Richte deine erste Shlink-Instanz ein. Danach kannst du weitere Instanzen jederzeit im Instanz-Manager hinzufügen.",
+  "step": "1. Instanz verbinden",
+  "profileName": "Profilname",
+  "serverUrl": "Shlink-Server-URL (HTTPS)",
+  "apiKey": "API-Key",
+  "error": "Profil konnte nicht gespeichert werden. Bitte Eingaben prüfen.",
+  "save": "Verbindung prüfen & speichern",
+  "apiHint": "Der API-Key wird erst nach erfolgreicher Verbindungsprüfung lokal geschützt gespeichert."
+}
