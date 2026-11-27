@@ -1,6 +1,26 @@
 {
   "intro": "These settings apply regardless of the currently selected Shlink instance.",
-  "appearance": { "title": "Appearance", "description": "Choose how LinkPilot should look.", "system": "System default", "systemHint": "Uses your Android device's appearance setting.", "light": "Light", "dark": "Dark" },
-  "language": { "title": "Language", "appLanguage": "App language", "systemHint": "Follows your Android device language.", "description": "Choose the language of the LinkPilot interface." },
-  "about": { "maralex": "About Maralex", "maralexDescription": "Development, projects and open-source work.", "website": "Website", "github": "GitHub", "linkpilot": "About LinkPilot", "tagline": "Your Shlink management app." }
+  "appearance": {
+    "title": "Appearance",
+    "description": "Choose how LinkPilot should look.",
+    "system": "System default",
+    "systemHint": "Uses your Android device's appearance setting.",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "language": {
+    "title": "Language",
+    "appLanguage": "App language",
+    "systemHint": "Follows your Android device language.",
+    "description": "Choose the language of the LinkPilot interface."
+  },
+  "about": {
+    "maralex": "About Maralex",
+    "maralexDescription": "Development, projects and open-source work.",
+    "website": "Website",
+    "github": "GitHub",
+    "linkpilot": "About LinkPilot",
+    "tagline": "Your Shlink management app.",
+    "version": "Version 0.1.0"
+  }
 }
