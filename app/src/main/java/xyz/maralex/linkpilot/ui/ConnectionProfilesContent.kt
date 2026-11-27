@@ -218,7 +218,7 @@ private fun InstanceProfileCard(
 ) {
     val strings = LocalLocaleStrings.current
     LinkPilotCard(modifier = Modifier.fillMaxWidth(), contentPadding = 20.dp) {
-        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Text(profile.name, style = MaterialTheme.typography.titleLarge)
                 if (active) Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.small) {
