@@ -3,6 +3,7 @@ package xyz.maralex.linkpilot
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -70,6 +71,7 @@ class MainActivity : ComponentActivity() {
             }
             val scope = rememberCoroutineScope()
             LinkPilotTheme(darkTheme = themeMode.isDark(systemIsDark)) {
+                CompositionLocalProvider(LocalLocaleStrings provides localeStrings) {
                 LinkPilotApp(
                     connectionViewModel = connectionViewModel,
                     shortUrlsViewModel = shortUrlsViewModel,
@@ -79,6 +81,7 @@ class MainActivity : ComponentActivity() {
                     onAppLanguageChange = { selected -> scope.launch { appPreferences.setAppLanguage(selected) } },
                     onThemeModeChange = { selected -> scope.launch { appPreferences.setThemeMode(selected) } },
                 )
+                }
             }
         }
     }
