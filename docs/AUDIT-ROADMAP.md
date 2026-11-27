@@ -50,7 +50,11 @@ Die Umsetzung sollte in kleinen Teilpaketen erfolgen. ARC-001 bis ARC-003 sind z
 - Umsetzung und Abnahmekriterien siehe Behebungsplan Phase 4 am Ende dieses Dokuments.
 
 ### Phase 5 – Stabilität & Performance
-- Audit abgeschlossen und dokumentiert; STAB-001 bis STAB-006 sind offen.
+- Audit abgeschlossen; Umsetzung teilweise gestartet.
+- STAB-002 und STAB-003 sind im aktuellen Code bereits durch Generation-/Job-Koordination bzw. serverseitiges DEFAULT-Paging abgedeckt und besitzen Regressionstests.
+- STAB-004 (350-ms-Such-Debounce) und STAB-005 (profilbezogene Retrofit-/OkHttp-Wiederverwendung mit Credential-Fingerprint) wurden umgesetzt; CI und dedizierte Data-Layer-Tests stehen aus.
+- STAB-001 enthält bereits atomare Mutationsreservierung und Refresh-Generation-Guards; zusätzliche Race-Abdeckung ist offen.
+- STAB-006 bleibt offen; Preview-Lifecycle-/Cache-Regressionstests fehlen.
 - Umsetzung und Abnahmekriterien siehe Behebungsplan Phase 5 am Ende dieses Dokuments.
 
 ### Phase 6 – Tests & CI/CD
@@ -117,7 +121,7 @@ Umsetzung erst nach separater Freigabe. UI-001 bis UI-004 bleiben bis zur Umsetz
 | 5 | STAB-005 / ARC-006 | Profilbezogene OkHttp-/Retrofit-Clients wiederverwenden und sicher invalidieren | Wiederverwendungs-, Isolations- und Invalidierungstests erfolgreich |
 | 6 | STAB-006 | URL-Preview-Renderer/Cache testbar machen und Lifecycle regressionssichern | Timeout, Cancellation, Semaphore und Cache-Limit getestet |
 
-Die Umsetzung benötigt eine separate Freigabe. STAB-003 und STAB-005 sind Performance-Aspekte bereits dokumentierter Findings und sollen in deren Umsetzung integriert werden, nicht als doppelte unabhängige Fehlerbehebungen laufen. Laufzeit-/Speicherwerte sind nach Umsetzung auf einem realen Android-Zielgerät zu messen.
+**Status:** Freigegeben und in Umsetzung. STAB-002/003 sind im vorhandenen Code bereits umgesetzt und durch ViewModel-Regressionstests abgesichert. STAB-004 und STAB-005 wurden ergänzt. STAB-001 benötigt zusätzliche Race-Regressionstests; STAB-005 benötigt dedizierte Data-Layer-Tests; STAB-006 ist noch offen. CI-Verifikation läuft nach Abschluss des aktuellen Änderungspakets. Laufzeit-/Speicherwerte sind ergänzend auf einem realen Android-Zielgerät zu messen.
 
 
 ## Behebungsplan Phase 6 – Tests & CI/CD
