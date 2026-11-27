@@ -58,6 +58,7 @@ class ShortUrlsViewModel(
             try {
                 val snapshot = getProfiles()
                 val profileId = snapshot.activeProfileId
+                requestedProfileId = profileId
                 val profile = snapshot.profiles.firstOrNull { it.id == profileId }
                 if (profileId == null || profile == null) {
                     if (generation == requestGeneration) {
@@ -125,6 +126,7 @@ class ShortUrlsViewModel(
         metadataJob?.cancel()
         val generation = ++metadataGeneration
         metadataJob = viewModelScope.launch {
+            var requestedProfileId: String? = null
             try {
                 val snapshot = getProfiles()
                 val profileId = snapshot.activeProfileId
@@ -152,7 +154,8 @@ class ShortUrlsViewModel(
                 throw exception
             } catch (_: Exception) {
                 if (generation == metadataGeneration &&
-                    mutableState.value.profileId.let { it == null || it == getProfiles().activeProfileId }
+                    (requestedProfileId == null || mutableState.value.profileId == null ||
+                        mutableState.value.profileId == requestedProfileId)
                 ) {
                     mutableState.value = mutableState.value.copy(error = "METADATA_FAILED")
                 }
