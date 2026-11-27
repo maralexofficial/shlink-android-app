@@ -58,7 +58,6 @@ class ShortUrlsViewModel(
             try {
                 val snapshot = getProfiles()
                 val profileId = snapshot.activeProfileId
-                requestedProfileId = profileId
                 val profile = snapshot.profiles.firstOrNull { it.id == profileId }
                 if (profileId == null || profile == null) {
                     if (generation == requestGeneration) {
@@ -130,6 +129,7 @@ class ShortUrlsViewModel(
             try {
                 val snapshot = getProfiles()
                 val profileId = snapshot.activeProfileId
+                requestedProfileId = profileId
                 val profile = snapshot.profiles.firstOrNull { it.id == profileId }
                 if (profileId == null || profile == null) {
                     if (generation == metadataGeneration) {
