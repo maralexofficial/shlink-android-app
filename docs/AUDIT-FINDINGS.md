@@ -228,53 +228,49 @@
 
 ### STAB-001 – Profiloperationen sind nicht durchgehend gegen Parallelität geschützt
 
-- **Status:** Offen – Audit-Finding, Umsetzung nicht freigegeben
+- **Status:** Teilweise umgesetzt – CI-Verifikation ausstehend
 - **Priorität:** Mittel
 - **Datei:** app/src/main/java/xyz/maralex/linkpilot/ui/ConnectionProfilesViewModel.kt
-- **Befund:** saveProfile() prüft saving vor dem Coroutine-Start, setzt saving jedoch erst innerhalb der Coroutine. Mehrere schnelle Aufrufe können die Prüfung gleichzeitig passieren. refresh() besitzt keine Request-Generation/Job-Koordination; setActive(), deleteProfile() und testProfile() können ebenfalls überlappen. Ein älterer Refresh kann einen neueren Profilzustand überschreiben. Verwandter Befund: ARC-002.
-- **Risiko:** Doppelte Verbindungstests/Speicheroperationen, konkurrierende Profiländerungen und veralteter UI-State.
-- **Behebungsplan:** Save-Operation synchron/atomar reservieren; parallele Profilmutationen gezielt serialisieren oder pro Profil koordinieren; Refresh-Requests abbrechen bzw. mit Generation-Guard absichern; Lade-/Teststatus pro Operation konsistent verwalten.
-- **Verifikation:** Coroutine-Tests für doppelte Save-Aufrufe, Save plus Delete/SetActive, zwei überlappende Refreshes mit umgekehrter Abschlussreihenfolge sowie parallele Tests verschiedener Profile.
+- **Befund:** Save reserviert die Profilmutation synchron vor Coroutine-Start; SetActive/Delete verwenden dieselbe Mutation-Sperre. Refreshes besitzen Job-Abbruch und Generation-Guard. Verbindungstests reservieren den sichtbaren Teststatus jetzt ebenfalls synchron, sodass schnelle Doppeltaps keinen zweiten Test starten.
+- **Risiko:** Regressionen bei Abbruch und überlappenden Profiloperationen könnten Status oder aktive Profilanzeige inkonsistent hinterlassen.
+- **Behebungsplan:** Gemeinsame Reservierung und Freigabe aller Profilmutationen beibehalten; Race-Tests für Save/SetActive und Refresh-Abschlussreihenfolge vervollständigen.
+- **Verifikation:** Vorhandener Test deckt doppelte Saves und Save plus SetActive ab. Zusätzliche Testabdeckung für Test-Deduplizierung und Refresh-Races bleibt erforderlich.
 
 ### STAB-002 – Metadatenabfragen besitzen keine Request-Koordination
 
-- **Status:** Offen – Audit-Finding, Umsetzung nicht freigegeben
+- **Status:** Implementierung und Regressionstest vorhanden – CI-Verifikation ausstehend
 - **Priorität:** Mittel
 - **Datei:** app/src/main/java/xyz/maralex/linkpilot/ui/ShortUrlsViewModel.kt
-- **Befund:** loadMetadata() startet bei jedem Aufruf eine neue Coroutine ohne Job-/Generation-Guard. Die Funktion setzt denselben loading- und error-State wie load(). Ein älterer Metadatenrequest kann nach einem neueren Listenrequest dessen Loading-/Fehleranzeige oder Metadaten überschreiben.
-- **Risiko:** Flackernde Ladezustände, veraltete Domain-/Tag-Auswahl und widersprüchlicher UI-State bei Profilwechseln oder schneller Navigation.
-- **Behebungsplan:** Metadatenrequests deduplizieren oder abbrechen; Profil-ID und Generation vor jeder State-Veröffentlichung prüfen; Listen- und Metadaten-Ladezustände voneinander trennen, sofern beide unabhängig laufen dürfen.
-- **Verifikation:** Verzögerte A-/B-Metadatenrequests mit umgekehrter Abschlussreihenfolge, Profilwechsel während des Abrufs und paralleler Listen-/Metadatenrequest.
+- **Befund:** Bereits behoben: loadMetadata() bricht den vorherigen Job ab, verwendet eine Generation und prüft aktive Profil-ID sowie den aktuellen Screen-Profilzustand vor Veröffentlichung. Metadatenrequests verändern den Listen-Loading-State nicht.
+- **Risiko:** Regressionen könnten bei Profilwechseln alte Domains/Tags veröffentlichen.
+- **Verifikation:** newerMetadataRequestWinsWhenOlderRequestCompletesLate prüft, dass eine verspätete Antwort von Profil A die neueren Metadaten von Profil B nicht überschreibt.
 
 ### STAB-003 – Default-Domain-Filter lädt unbeschränkt alle API-Seiten
 
-- **Status:** Offen – bereits als API-001 erfasst; Performance-Auswirkung in Phase 5 bestätigt
+- **Status:** Implementierung und Regressionstest vorhanden – CI-Verifikation ausstehend
 - **Priorität:** Hoch
 - **Datei:** app/src/main/java/xyz/maralex/linkpilot/ui/ShortUrlsViewModel.kt
-- **Befund:** Für die Default-Domain werden sämtliche Shlink-API-Seiten sequenziell abgerufen, lokal gefiltert und in einer MutableList gesammelt, bevor die gewünschte UI-Seite gebildet wird.
-- **Risiko:** Request-Anzahl und Speicherbedarf wachsen mit dem gesamten Instanzbestand; UI-Seitenwechsel wiederholen die Vollabfrage. Bei sehr großen Instanzen verlängert dies Ladezeiten und erhöht die Wahrscheinlichkeit von Timeouts oder inkonsistenten Snapshots.
-- **Behebungsplan:** Zusammen mit API-001 eine vertraglich korrekte, begrenzte Paging-Strategie definieren. Keine unbelegte Shlink-Filtersemantik voraussetzen; Abbruch, Profilwechsel und Request-Limits berücksichtigen.
-- **Verifikation:** MockWebServer-Tests mit großen Datenmengen, Request-Zählung, Seitenwechsel, Cancellation und Profilwechsel; ergänzend Laufzeit-/Speichermessung auf Zielgerät.
+- **Befund:** Im aktuellen Code wird der Shlink-v3-Filter `domain=DEFAULT` verwendet und die gewünschte UI-Seite serverseitig geladen. Es findet keine sequenzielle Vollabfrage aller Seiten mehr statt.
+- **Risiko:** Ein späterer Rückfall auf lokale Vollabfrage würde Request-Anzahl und Speicherverbrauch mit dem gesamten Instanzbestand skalieren lassen.
+- **Verifikation:** defaultDomainFilterIncludesShortUrlsWithoutExplicitDomain prüft den DEFAULT-Filter und das paginierte Ergebnis. Große Datenmengen/Request-Limits bleiben als ergänzende Messung offen.
 
 ### STAB-004 – Suchanfragen werden bei jeder Texteingabe ausgelöst
 
-- **Status:** Offen – Audit-Finding, Umsetzung nicht freigegeben
+- **Status:** Implementiert – CI-Verifikation ausstehend
 - **Priorität:** Mittel
 - **Dateien:** app/src/main/java/xyz/maralex/linkpilot/ui/ShortUrlsScreen.kt; app/src/main/java/xyz/maralex/linkpilot/ui/ShortUrlsViewModel.kt
-- **Befund:** Das Suchfeld ruft viewModel.search() direkt bei jeder Änderung auf. search() startet unmittelbar load(1); ein Debounce oder eine Mindest-Stabilisierungszeit ist nicht vorhanden.
-- **Risiko:** Schnelles Tippen erzeugt eine Folge von HTTP-Requests und wiederholte Cancellation/Client-Erzeugung. Das belastet Client und Shlink-Instanz und kann bei langsamen Verbindungen zu unnötigem Request-Churn führen.
-- **Behebungsplan:** Suchtext-State sofort lokal aktualisieren, Netzwerkabfrage nach kurzer Debounce-Zeit ausführen und vorherige Suchabfrage abbrechen. Filteränderungen und explizite Refresh-Aktionen sollen weiterhin unmittelbar reagieren.
-- **Verifikation:** Coroutine-Test: mehrere Eingaben innerhalb des Debounce-Fensters führen zu genau einer Abfrage mit dem letzten Suchbegriff; Eingabe nach Ablauf führt zu einer weiteren Abfrage; Cancellation verhindert Veröffentlichung veralteter Ergebnisse.
+- **Befund:** Die ViewModel-Suche aktualisiert den sichtbaren Suchtext sofort und startet die Abfrage erst nach 350 ms ohne weitere Eingabe. Ein neuer Suchbegriff bricht den vorherigen Debounce-Job ab; Domain-/Tag-Filter bleiben unmittelbar.
+- **Risiko:** Ohne Debounce entstehen bei schneller Eingabe unnötige HTTP-Requests.
+- **Verifikation:** rapidSearchInputIsDebouncedToTheLatestQuery prüft, dass mehrere Eingaben innerhalb des Fensters genau eine Abfrage mit dem letzten Begriff auslösen.
 
 ### STAB-005 – OkHttp-/Retrofit-Client wird pro API-Aufruf neu erstellt
 
-- **Status:** Offen – bereits als ARC-006 erfasst; Performance-Auswirkung in Phase 5 bestätigt
+- **Status:** Implementiert – CI-Verifikation und dedizierte Cache-Tests ausstehend
 - **Priorität:** Mittel
 - **Datei:** core/data/src/main/java/xyz/maralex/linkpilot/core/data/shorturl/RetrofitShortUrlRepository.kt
-- **Befund:** apiFor() erstellt bei jedem Repository-Aufruf Auth-Interceptor, OkHttpClient, Retrofit und API-Service neu. Damit kann der Connection-Pool nicht sinnvoll zwischen Requests desselben Profils wiederverwendet werden.
-- **Risiko:** Zusätzliche Objekt-/Thread-/Socket-Ressourcen und schlechtere Verbindungsausnutzung, besonders bei Listen-, Metadaten- und Detailrequests.
-- **Behebungsplan:** Profilbezogene Service-/Client-Fabrik mit Wiederverwendung und expliziter Invalidierung bei Profil-URL-/API-Key-Änderung oder Profil-Löschung. Keine langlebige ungeschützte Klartext-Key-Kopie halten; Profilisolation sicherstellen.
-- **Verifikation:** Tests für Client-Wiederverwendung, Profilisolation, Credential-/URL-Invalidierung und parallele Requests; Messung von Request-Latenz/Client-Erzeugung vor und nach der Änderung.
+- **Befund:** API-Service und OkHttpClient werden pro Profilkonfiguration wiederverwendet. Base-URL und SHA-256-Fingerprint des API-Keys werden verglichen; bei Änderung wird der Service ersetzt. Der Cache hält keinen zusätzlichen Klartext-Key als Vergleichsschlüssel; der Interceptor benötigt den Key zur Authentifizierung.
+- **Risiko:** Falsche Profilisolation oder veraltete Credentials bei fehlerhafter Cache-Invalidierung.
+- **Verifikation:** Profilwechsel und Credential-/URL-Änderungen müssen durch Data-Layer-Tests abgesichert werden. Diese Tests sind noch offen.
 
 ### STAB-006 – URL-Vorschau-Lifecycle und Cacheverhalten sind nicht automatisiert abgesichert
 
