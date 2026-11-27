@@ -197,7 +197,7 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Button(onClick = { showCreate = true }, enabled = state.profileId != null) {
-                            Text(stringResource(R.string.short_urls_create))
+                            Text(strings["short_urls.create"])
                         }
                     }
                 }
