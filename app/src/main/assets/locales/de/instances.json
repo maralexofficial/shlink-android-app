@@ -16,7 +16,7 @@
   "testing": "Verbindung wird geprüft",
   "addTitle": "Shlink-Instanz hinzufügen",
   "editTitle": "Instanz bearbeiten",
-  "apiKeyHint": "Der API-Key wird lokal geschützt gespeichert und nicht in der Oberfläche angezeigt.",
+  "apiKeyHint": "Der API-Key wird geschützt gespeichert und aus Sicherheitsgründen nicht angezeigt.",
   "checkSave": "Prüfen & speichern",
   "checkApply": "Verbindung prüfen & übernehmen",
   "cancel": "Abbrechen",
@@ -24,5 +24,9 @@
   "deleteConfirm": "Möchtest du das Profil „{name}“ wirklich löschen?",
   "setActive": "Als aktiv festlegen",
   "test": "Verbindung testen",
-  "edit": "Bearbeiten"
+  "edit": "Bearbeiten",
+  "connectionDetails": "Verbindungsdetails dieser Instanz.",
+  "activeProfile": "AKTIVES PROFIL",
+  "apiAccess": "API-Zugang",
+  "manageProfiles": "Profile im Instanz-Manager bearbeiten"
 }
