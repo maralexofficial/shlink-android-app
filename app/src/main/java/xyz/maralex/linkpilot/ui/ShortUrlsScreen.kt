@@ -375,7 +375,6 @@ private fun ShortUrlCard(item: ShortUrl, onClick: () -> Unit) {
                 Text(item.tags.joinToString("  ·  "), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }
         }
-    }
 }
 
 @Composable
