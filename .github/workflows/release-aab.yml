@@ -1,0 +1,93 @@
+name: Manual Release AAB
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_note:
+        description: "Release candidate note"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linkpilot-release-aab
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and verify signed Release AAB
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install Android 36 SDK
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Validate release signing secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.LINKPILOT_RELEASE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.LINKPILOT_RELEASE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.LINKPILOT_RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.LINKPILOT_RELEASE_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::One or more required LINKPILOT_RELEASE signing secrets are missing. See docs/RELEASE-BUILD.md."
+              exit 1
+            fi
+          done
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/linkpilot-release.jks"
+          test -s "$RUNNER_TEMP/linkpilot-release.jks"
+          echo "LINKPILOT_RELEASE_KEYSTORE_PATH=$RUNNER_TEMP/linkpilot-release.jks" >> "$GITHUB_ENV"
+
+      - name: Build signed Release AAB
+        env:
+          LINKPILOT_RELEASE_KEYSTORE_PASSWORD: ${{ secrets.LINKPILOT_RELEASE_KEYSTORE_PASSWORD }}
+          LINKPILOT_RELEASE_KEY_ALIAS: ${{ secrets.LINKPILOT_RELEASE_KEY_ALIAS }}
+          LINKPILOT_RELEASE_KEY_PASSWORD: ${{ secrets.LINKPILOT_RELEASE_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon clean bundleRelease
+
+      - name: Verify AAB signature and package metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          AAB="app/build/outputs/bundle/release/app-release.aab"
+          test -s "$AAB"
+          jarsigner -verify -strict -verbose -certs "$AAB"
+          unzip -p "$AAB" base/manifest/AndroidManifest.xml > "$RUNNER_TEMP/manifest.bin"
+          test -s "$RUNNER_TEMP/manifest.bin"
+          sha256sum "$AAB" | tee "$RUNNER_TEMP/aab-sha256.txt"
+
+      - name: Upload signed Release AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: linkpilot-release-aab-${{ github.run_number }}
+          path: |
+            app/build/outputs/bundle/release/app-release.aab
+            ${{ runner.temp }}/aab-sha256.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Remove temporary release keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/linkpilot-release.jks"
