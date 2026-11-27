@@ -92,7 +92,7 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(strings["instances.heading"], style = MaterialTheme.typography.titleLarge)
-                                Text("${state.profiles.size} gespeicherte Profile", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("${state.profiles.size} ${strings["instances.profileCount"]}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Button(onClick = addInstance) { Text(strings["instances.add"]) }
                         }
@@ -199,8 +199,8 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
             onDismissRequest = { profilePendingDelete = null },
             title = { Text(strings["instances.delete"]) },
             text = { Text(strings["instances.deleteConfirm"].replace("{name}", profile.name)) },
-            confirmButton = { DestructiveActionButton(onClick = { viewModel.deleteProfile(profile.id); profilePendingDelete = null }) { Text(stringResource(R.string.delete_profile)) } },
-            dismissButton = { SecondaryActionButton(onClick = { profilePendingDelete = null }) { Text(stringResource(R.string.cancel_edit)) } },
+            confirmButton = { DestructiveActionButton(onClick = { viewModel.deleteProfile(profile.id); profilePendingDelete = null }) { Text(strings["instances.delete"]) } },
+            dismissButton = { SecondaryActionButton(onClick = { profilePendingDelete = null }) { Text(strings["common.cancel"]) } },
         )
     }
 }
