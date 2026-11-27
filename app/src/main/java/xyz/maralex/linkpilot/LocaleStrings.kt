@@ -2,13 +2,16 @@ package xyz.maralex.linkpilot
 
 import android.content.res.AssetManager
 import org.json.JSONObject
+import androidx.compose.runtime.staticCompositionLocalOf
+
+val LocalLocaleStrings = staticCompositionLocalOf<LocaleStrings> { error("LocaleStrings not provided") }
 
 class LocaleStrings private constructor(private val values: Map<String, String>) {
     operator fun get(key: String): String = values[key] ?: key
 
     companion object {
         fun load(assets: AssetManager, language: String): LocaleStrings {
-            val files = listOf("common.json", "navigation.json", "settings.json")
+            val files = listOf("common.json", "navigation.json", "settings.json", "dashboard.json", "instances.json", "domains.json", "tags.json", "first_run.json", "short_urls.json")
             val values = linkedMapOf<String, String>()
             files.forEach { file ->
                 val json = assets.open("locales/$language/$file").bufferedReader().use { it.readText() }
