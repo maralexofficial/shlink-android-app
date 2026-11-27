@@ -407,7 +407,7 @@ private object UrlPreviewCache {
         if (parsed.scheme !in setOf("http", "https") || parsed.host.isNullOrBlank()) return null
         val file = File(File(context.cacheDir, "url-previews"), sha256(url) + ".webp")
         val cached = withContext(Dispatchers.IO) {
-            if (file.isFile && System.currentTimeMillis() - file.lastModified() < CACHE_TTL_MS) {
+            if (file.isFile && UrlPreviewCachePolicy.isFresh(file.lastModified(), System.currentTimeMillis(), CACHE_TTL_MS)) {
                 BitmapFactory.decodeFile(file.absolutePath)
             } else {
                 file.delete()
@@ -497,13 +497,8 @@ private object UrlPreviewCache {
             .joinToString("") { "%02x".format(it) }
 
     private fun pruneCache(directory: File?) {
-        val files = directory?.listFiles()?.filter { it.isFile }?.sortedBy { it.lastModified() } ?: return
-        var total = files.sumOf { it.length() }
-        for (entry in files) {
-            if (total <= MAX_CACHE_BYTES) break
-            total -= entry.length()
-            entry.delete()
-        }
+        val files = directory?.listFiles()?.filter { it.isFile } ?: return
+        UrlPreviewCachePolicy.filesToPrune(files, MAX_CACHE_BYTES).forEach(File::delete)
     }
 }
 
