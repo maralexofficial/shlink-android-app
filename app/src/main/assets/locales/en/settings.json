@@ -1,4 +1,5 @@
 {
+  "title": "Settings",
   "intro": "These settings apply regardless of the currently selected Shlink instance.",
   "appearance": {
     "title": "Appearance",
