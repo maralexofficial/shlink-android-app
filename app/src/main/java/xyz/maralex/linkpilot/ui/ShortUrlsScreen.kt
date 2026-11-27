@@ -551,10 +551,6 @@ private fun ShortUrlEditorDialog(
     val validUrl = runCatching { Uri.parse(longUrl.trim()).let { it.scheme in setOf("http", "https") && !it.host.isNullOrBlank() } }.getOrDefault(false)
     LinkPilotAlertDialog(
         onDismissRequest = { if (!saving) onDismiss() },
-        containerColor = MaterialTheme.colorScheme.surface,
-        titleContentColor = MaterialTheme.colorScheme.onSurface,
-        textContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        iconContentColor = MaterialTheme.colorScheme.primary,
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(title)
