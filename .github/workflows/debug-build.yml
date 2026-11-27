@@ -1,4 +1,4 @@
-name: Manual DEBUG APK
+name: Manual Debug APK
 
 on:
   workflow_dispatch:
