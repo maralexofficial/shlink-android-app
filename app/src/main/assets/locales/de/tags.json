@@ -13,5 +13,6 @@
   "emptyDescription": "Erstelle einen Tag direkt beim Anlegen oder Bearbeiten einer Short URL. Shlink speichert Tags in Verbindung mit Kurzlinks.",
   "tag": "TAG",
   "showLinks": "Zugehörige Short URLs anzeigen",
-  "note": "Tags werden beim Erstellen oder Bearbeiten einer Short URL angelegt. Unzugeordnete Tags können in Shlink nicht separat gespeichert werden."
+  "note": "Tags werden beim Erstellen oder Bearbeiten einer Short URL angelegt. Unzugeordnete Tags können in Shlink nicht separat gespeichert werden.",
+  "countLabel": "Tags"
 }
