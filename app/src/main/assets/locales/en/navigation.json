@@ -9,5 +9,6 @@
   "subtitle": "Your Shlink management",
   "tagline": "Self-hosted. Under your control.",
   "appSection": "APP",
-  "managementSection": "MANAGEMENT"
+  "managementSection": "MANAGEMENT",
+  "drawerFooter": "LinkPilot · Shlink management"
 }
