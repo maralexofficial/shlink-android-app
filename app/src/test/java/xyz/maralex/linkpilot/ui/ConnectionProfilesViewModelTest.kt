@@ -65,6 +65,30 @@ class ConnectionProfilesViewModelTest {
         assertEquals(false, viewModel.state.value.saving)
     }
 
+    @Test
+    fun immediatelyRepeatedConnectionTestsStartOnlyOneRequest() = runTest(dispatcher) {
+        advanceUntilIdle()
+        viewModel.saveProfile("Primary", "https://shlink.example", "api-key")
+        advanceUntilIdle()
+        val profileId = viewModel.state.value.profiles.single().id
+        val callsBeforeTest = tester.calls
+        val gate = CompletableDeferred<ConnectionTestResult>()
+        tester.nextResult = gate
+
+        viewModel.testProfile(profileId)
+        viewModel.testProfile(profileId)
+        runCurrent()
+
+        assertEquals(callsBeforeTest + 1, tester.calls)
+        assertEquals(profileId, viewModel.state.value.testingProfileId)
+
+        gate.complete(ConnectionTestResult.Connected)
+        advanceUntilIdle()
+
+        assertEquals(null, viewModel.state.value.testingProfileId)
+        assertEquals(ConnectionTestResult.Connected, viewModel.state.value.testResults[profileId])
+    }
+
     private class FakeTester : ShlinkConnectionTester {
         var calls = 0
         var nextResult: CompletableDeferred<ConnectionTestResult>? = null
