@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun TagsScreen(viewModel: ShortUrlsViewModel, onSelectTag: (String) -> Unit) {
+    val strings = LocalLocaleStrings.current
     val state by viewModel.state.collectAsState()
     var search by remember { mutableStateOf("") }
     LaunchedEffect(Unit) { viewModel.loadMetadata() }
@@ -29,16 +30,16 @@ fun TagsScreen(viewModel: ShortUrlsViewModel, onSelectTag: (String) -> Unit) {
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Tags", style = MaterialTheme.typography.headlineSmall)
+                Text(strings["tags.title"], style = MaterialTheme.typography.headlineSmall)
                 Text(
-                    "Organisiere deine Kurzlinks mit Tags und finde zusammengehörige Links schneller wieder.",
+                    strings["tags.intro"],
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 OutlinedTextField(
                     value = search,
                     onValueChange = { search = it },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Tags durchsuchen") },
+                    label = { Text(strings["tags.search"]) },
                     singleLine = true,
                 )
                 Text(
@@ -50,16 +51,16 @@ fun TagsScreen(viewModel: ShortUrlsViewModel, onSelectTag: (String) -> Unit) {
                 if (state.error != null) {
                     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Tags konnten nicht geladen werden", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onErrorContainer)
-                            Text("Prüfe die Verbindung zur Shlink-Instanz und die API-Berechtigungen.", color = MaterialTheme.colorScheme.onErrorContainer)
-                            OutlinedButton(onClick = viewModel::loadMetadata) { Text("Erneut versuchen") }
+                            Text(strings["tags.error"], style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onErrorContainer)
+                            Text(strings["tags.errorDescription"], color = MaterialTheme.colorScheme.onErrorContainer)
+                            OutlinedButton(onClick = viewModel::loadMetadata) { Text(strings["tags.retry"]) }
                         }
                     }
                 } else if (state.loading && state.availableTags.isEmpty()) {
                     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                         Row(Modifier.fillMaxWidth().padding(18.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
-                            Column { Text("Tags werden geladen", style = MaterialTheme.typography.titleMedium); Text("Daten werden von Shlink abgerufen.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                            Column { Text(strings["tags.loading"], style = MaterialTheme.typography.titleMedium); Text(strings["tags.loadingDescription"], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                         }
                     }
                 }
@@ -69,9 +70,9 @@ fun TagsScreen(viewModel: ShortUrlsViewModel, onSelectTag: (String) -> Unit) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(if (search.isBlank()) "Noch keine Tags vorhanden" else "Keine passenden Tags gefunden", style = MaterialTheme.typography.titleMedium)
+                        Text(if (search.isBlank()) strings["tags.empty"] else strings["tags.noMatches"], style = MaterialTheme.typography.titleMedium)
                         Text(
-                            "Erstelle einen Tag direkt beim Anlegen oder Bearbeiten einer Short URL. Shlink speichert Tags in Verbindung mit Kurzlinks.",
+                            strings["tags.emptyDescription"],
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -91,11 +92,11 @@ fun TagsScreen(viewModel: ShortUrlsViewModel, onSelectTag: (String) -> Unit) {
                     ) {
                         Text(tag, style = MaterialTheme.typography.titleMedium)
                         Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.small) {
-                            Text("TAG", Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.labelSmall)
+                            Text(strings["tags.tag"], Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.labelSmall)
                         }
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    SecondaryActionButton(onClick = { onSelectTag(tag) }, modifier = Modifier.fillMaxWidth()) { Text("Zugehörige Short URLs anzeigen  →") }
+                    SecondaryActionButton(onClick = { onSelectTag(tag) }, modifier = Modifier.fillMaxWidth()) { Text(strings["tags.showLinks"]) }
                 }
             }
         }
