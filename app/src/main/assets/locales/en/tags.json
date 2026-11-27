@@ -13,5 +13,6 @@
   "emptyDescription": "Create a tag when creating or editing a short URL. Shlink stores tags together with short URLs.",
   "tag": "TAG",
   "showLinks": "Show related short URLs",
-  "note": "Tags are created when creating or editing a short URL. Shlink cannot store unassigned tags separately."
+  "note": "Tags are created when creating or editing a short URL. Shlink cannot store unassigned tags separately.",
+  "countLabel": "tags"
 }
