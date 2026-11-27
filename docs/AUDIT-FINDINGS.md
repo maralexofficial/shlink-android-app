@@ -234,7 +234,7 @@
 - **Befund:** Save reserviert die Profilmutation synchron vor Coroutine-Start; SetActive/Delete verwenden dieselbe Mutation-Sperre. Refreshes besitzen Job-Abbruch und Generation-Guard. Verbindungstests reservieren den sichtbaren Teststatus jetzt ebenfalls synchron, sodass schnelle Doppeltaps keinen zweiten Test starten.
 - **Risiko:** Regressionen bei Abbruch und überlappenden Profiloperationen könnten Status oder aktive Profilanzeige inkonsistent hinterlassen.
 - **Behebungsplan:** Gemeinsame Reservierung und Freigabe aller Profilmutationen beibehalten; Race-Tests für Save/SetActive und Refresh-Abschlussreihenfolge vervollständigen.
-- **Verifikation:** Vorhandener Test deckt doppelte Saves und Save plus SetActive ab. Zusätzliche Testabdeckung für Test-Deduplizierung und Refresh-Races bleibt erforderlich.
+- **Verifikation:** Coroutine-Tests decken doppelte Saves, Save plus SetActive und doppelte Verbindungstests ab. Ein expliziter Test für umgekehrte Refresh-Abschlussreihenfolge bleibt ergänzend erforderlich.
 
 ### STAB-002 – Metadatenabfragen besitzen keine Request-Koordination
 
