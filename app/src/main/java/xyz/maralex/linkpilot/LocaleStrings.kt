@@ -10,12 +10,24 @@ class LocaleStrings private constructor(private val values: Map<String, String>)
     operator fun get(key: String): String = values[key] ?: key
 
     companion object {
+        private val catalogFiles = listOf(
+            "common.json",
+            "navigation.json",
+            "settings.json",
+            "dashboard.json",
+            "instances.json",
+            "domains.json",
+            "tags.json",
+            "first_run.json",
+            "short_urls.json",
+        )
+
         fun load(assets: AssetManager, language: String): LocaleStrings {
-            val files = listOf("common.json", "navigation.json", "settings.json", "dashboard.json", "instances.json", "domains.json", "tags.json", "first_run.json", "short_urls.json")
             val values = linkedMapOf<String, String>()
-            files.forEach { file ->
+            catalogFiles.forEach { file ->
+                val namespace = file.removeSuffix(".json")
                 val json = assets.open("locales/$language/$file").bufferedReader().use { it.readText() }
-                flatten(JSONObject(json), "", values)
+                flatten(JSONObject(json), namespace, values)
             }
             return LocaleStrings(values)
         }
