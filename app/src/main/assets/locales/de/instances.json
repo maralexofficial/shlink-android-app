@@ -30,5 +30,10 @@
   "apiAccess": "API-Zugang",
   "manageProfiles": "Profile im Instanz-Manager bearbeiten",
   "heroTitle": "Deine Links. Deine Kontrolle.",
-  "heroIntro": "Verwalte deine selbst gehosteten Shlink-Instanzen an einem Ort."
+  "heroIntro": "Verwalte deine selbst gehosteten Shlink-Instanzen an einem Ort.",
+  "profileCount": "gespeicherte Profile",
+  "profileName": "Profilname",
+  "serverUrl": "Shlink-Server-URL (HTTPS)",
+  "apiKey": "API-Key",
+  "serverUrlHint": "https://shlink.example.com"
 }
