@@ -13,9 +13,9 @@ P0 gilt nur dann als abgeschlossen, wenn technische Änderungen, Regressionstest
 | 2 | API-001 / STAB-003 Default-Domain-Pagination | **Implementiert – finaler CI-Nachweis ausstehend** | Serverseitiger Shlink-v3-Filter `domain=DEFAULT`, eine paginierte API-Anfrage pro UI-Seite. Regressionstest-Fixture wurde auf diese Semantik angepasst. |
 | 3 | Profil- und Metadaten-Races | **Implementiert – finaler CI-Nachweis ausstehend** | Metadatenrequests werden abgebrochen und generation-/profilgebunden veröffentlicht. Profil-Saves reservieren den Busy-State synchron; Save/Delete/SetActive werden serialisiert; Refreshes sind generation-geschützt. Race-Regressionstests ergänzt. |
 | 4 | Response-Mapping, Domain-Validierung und Fehlerbehandlung | **Implementiert – finaler CI-Nachweis ausstehend** | Pflichtfelder für Pagination/Short-URL/Visit-Summary werden strikt geparst; HTTP-Status bleibt maßgeblich und abweichender Problem-Details-Status wird separat erhalten; Ziel-URLs werden im Domain-Layer als absolute HTTP(S)-URLs validiert. Mapping- und Validierungs-Regressionstests ergänzt. |
-| 5 | Kritische Instrumentierungs- und Regressionstests | **Regressionstests ergänzt; CI-/Instrumentierungsnachweis ausstehend** | JVM-Regressionstests und Android-Keystore-/DataStore-Instrumentationstests sind vorhanden. Der vom Nutzer bestätigte manuelle Gerätetest ist berücksichtigt; ein archivierter Lauf der automatisierten Instrumentationstests liegt nicht vor. |
-| 6 | Release-Build, AAB und Signing | **Pipeline vorbereitet – erfolgreicher AAB-Lauf offen** | DEBUG und Release verwenden denselben LinkPilot-Keystore und dieselben vier `LINKPILOT_DEBUG_*` GitHub Secrets. Manueller `Manual Release AAB`-Workflow erstellt, AAB-Signaturprüfung integriert. Erfolgreicher Workflow-Lauf und Artefaktprüfung stehen aus. Kein Store-Upload. |
-| 7 | Privacy, Data Safety und Play Store | **Technische Inventur erstellt – Betreiberfreigabe offen** | `PRIVACY-DATA-SAFETY.md` enthält belegte Datenflüsse und offene Play-Console-/Datenschutzpunkte. Abhängigkeiten, Laufzeit-Datenflüsse, Datenschutzrichtlinie und Data-Safety-Angaben müssen bestätigt werden. |
+| 5 | Kritische Instrumentierungs- und Regressionstests | **CI-Emulatorjob hinzugefügt; Lauf ausstehend** | JVM-Regressionstests sowie Android-Keystore-/DataStore- und Compose-Instrumentationstests sind vorhanden. Der CI-Workflow führt nun beide connectedDebugAndroidTest-Tasks auf einem API-35-Emulator aus. Erfolgreicher CI-Nachweis steht aus. Der manuelle Smartphone-Test des Nutzers bleibt zusätzlich bestätigt. |
+| 6 | Release-Build, AAB und Signing | **Workflow korrigiert – manueller AAB-Lauf ausstehend** | DEBUG und Release verwenden denselben LinkPilot-Keystore und dieselben vier `LINKPILOT_DEBUG_*` GitHub Secrets. Keystore-Pfad und Gradle-Variablen im Release-Workflow korrigiert. Manueller `Manual Release AAB`-Workflow baut und prüft Signatur, erzeugt SHA-256 und lädt das Artefakt hoch. Erfolgreicher Lauf und Artefaktprüfung stehen aus. Kein Store-Upload. |
+| 7 | Privacy, Data Safety und Play Store | **Technische Prüfung erweitert – Betreiberangaben offen** | `PRIVACY-DATA-SAFETY.md` dokumentiert Manifest, direkte Dependencies, Datenflüsse, lokale Credential-Verschlüsselung, Löschverhalten und offizielle Play-Anforderungen. Anbieteridentität, Datenschutzkontakt, öffentliche Richtlinien-URL, vollständiger transitive SDK-/Runtime-Check und Data-Safety-Bestätigung fehlen. |
 
 ## CI-Historie und aktuelle Verifikation
 
@@ -42,3 +42,13 @@ Es werden keine separaten `LINKPILOT_RELEASE_*` Secrets benötigt.
 ## Release-Gate
 
 LinkPilot bleibt **nicht release-freigegeben**, bis der aktuelle CI-Stand grün ist, ein signierter Release-AAB-Lauf erfolgreich nachgewiesen wurde und Punkt 7 fachlich bestätigt ist. Der bereits durch den Nutzer bestätigte manuelle Gerätetest wird als erledigt berücksichtigt. Kein automatischer Store-Upload.
+
+
+## P0.5 – Automatisierte Instrumentation
+
+Der Android-CI-Workflow enthält jetzt einen separaten Emulatorjob (API 35, x86_64), der ` :core:data:connectedDebugAndroidTest` und `:app:connectedDebugAndroidTest` ausführt. Damit werden Android Keystore, DataStore und Compose-Startverhalten in CI geprüft. Dieser Job muss auf dem aktuellen `main` erfolgreich sein.
+
+## P0.6 – Release-Workflow
+
+Der Release-AAB-Workflow verwendet denselben Keystore und dieselben vier `LINKPILOT_DEBUG_*` Secrets wie der DEBUG-Workflow. Die temporäre Datei und `LINKPILOT_KEYSTORE_PATH` werden konsistent gesetzt; Gradle erhält `LINKPILOT_KEYSTORE_PASSWORD`, `LINKPILOT_KEY_ALIAS` und `LINKPILOT_KEY_PASSWORD`. Ein manueller Workflow-Dispatch ist erforderlich, um das signierte AAB tatsächlich zu erzeugen.
+
