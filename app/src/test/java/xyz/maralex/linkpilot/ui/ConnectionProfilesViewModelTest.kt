@@ -54,6 +54,9 @@ class ConnectionProfilesViewModelTest {
 
         assertEquals(1, tester.calls)
         assertEquals(true, viewModel.state.value.saving)
+        viewModel.setActive("profile-existing")
+        runCurrent()
+        assertEquals(0, repository.activeChanges)
 
         gate.complete(ConnectionTestResult.Connected)
         advanceUntilIdle()
@@ -78,6 +81,7 @@ class ConnectionProfilesViewModelTest {
         private var activeId: String? = null
         private val keys = mutableMapOf<String, String>()
         var saveCalls = 0
+        var activeChanges = 0
 
         override suspend fun getProfiles(): List<ConnectionProfile> = profiles.toList()
         override suspend fun getProfile(profileId: String): ConnectionProfile? = profiles.firstOrNull { it.id == profileId }
@@ -94,7 +98,10 @@ class ConnectionProfilesViewModelTest {
             if (activeId == profileId) activeId = null
         }
         override suspend fun getActiveProfileId(): String? = activeId
-        override suspend fun setActiveProfile(profileId: String?) { activeId = profileId }
+        override suspend fun setActiveProfile(profileId: String?) {
+            activeChanges++
+            activeId = profileId
+        }
         override suspend fun getApiKey(profileId: String): String? = keys[profileId]
     }
 }
