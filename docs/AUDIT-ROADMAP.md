@@ -174,3 +174,21 @@ Die vollständige Bewertung, Gruppenübersicht, Nachweise und Abnahmekriterien s
 | LOC-002 | Fallback auf jeweils andere unterstützte Sprache statt roher Key-Ausgabe | Fehlende Übersetzung wird aus Fallback-Katalog geliefert; unbekannte Sprache wird normalisiert | Implementiert, CI offen |
 
 **Abgrenzung:** Design-System, First-Run-Layout und URL-Preview gehören zu späteren Phase-6-Teilphasen und werden hier nicht verändert.
+
+
+## Phase 6.2 – Design-System
+
+| Bereich | Umsetzung | Abnahmekriterium | Status |
+| --- | --- | --- | --- |
+| Theme | Einheitliche Dark-/Light-Color-Rollen, Typografie-Hierarchie und Shape-Tokens | Alle Theme-Aufrufstellen kompilieren; beide Farbmodi bleiben auswählbar | Implementiert |
+| Cards | Zentrale `LinkPilotCard`-Komponente und konsistente Theme-Formen | Profil-, Short-URL- und Settings-Cards verwenden gemeinsame Basiselemente | Teilweise implementiert |
+| Buttons | Sekundär-/Destruktivaktionen mit einheitlicher Mindesthöhe, Form, Farben und Disabled-State | Gemeinsame Komponenten werden in den betroffenen Dialogen und Profilaktionen verwendet | Implementiert |
+| Dialoge | Gemeinsame Dialog-Komponente mit konsistenten Oberflächenfarben und Rundungen | Profil- und Short-URL-Dialoge verwenden `LinkPilotAlertDialog` | Implementiert |
+| Status | Erfolg-/Fehlerbanner mit zentralen Theme-Farbrollen | Statusdarstellung nutzt gemeinsame Komponente | Implementiert |
+| Dokumentation | Design-Tokens, Komponenten und Phasenabgrenzung dokumentieren | `docs/DESIGN-SYSTEM.md` entspricht dem Code | Implementiert |
+
+**Änderungsumfang:** Theme-Typografie und Formen wurden zentralisiert. Gemeinsame Card-/Dialog-Komponenten wurden ergänzt. Instanzprofil-Cards, Settings-Cards, Short-URL-Cards sowie Short-URL-Detail-/Löschdialoge wurden angepasst. Die Detailansicht gruppiert Kurzlink, Zieladresse, Besuchszahl und Metadaten in klar getrennte Bereiche.
+
+**Abgrenzung:** First-Run-Neugestaltung bleibt Phase 6.3; URL-Preview bleibt Phase 6.4; allgemeine Einstellungen bleiben Phase 6.5. Keine Emulator- oder Android-Instrumentationstests; Verifikation erfolgt über JVM-Tests, Lint, Debug-/Release-Assembly und manuelle Geräteprüfung.
+
+**Offene Abnahme:** CI und anschließende manuelle DEBUG-APK-Prüfung. Das Design-System ist nicht vollständig abgeschlossen, solange weitere Screen-Cards/Inputs nicht im Rahmen der Folgearbeit konsolidiert und die Geräteansicht nicht geprüft wurden.
