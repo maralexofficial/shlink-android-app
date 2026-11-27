@@ -164,3 +164,13 @@ REL-001 ist ein Release-Blocker und muss vor einer öffentlichen Veröffentlichu
 **Release-Gate:** Nicht freigegeben. REL-001 bleibt Release-Blocker bis ein reproduzierbarer Release-Build/AAB, geschützte Signierung, Artefaktprüfung, Versionierungsstrategie sowie Privacy-/Store-Abnahme nachgewiesen sind. Ein erfolgreicher Standard-CI-Lauf ersetzt diese Nachweise nicht.
 
 Die vollständige Bewertung, Gruppenübersicht, Nachweise und Abnahmekriterien stehen im Phase-8-Abschlussabschnitt des AUDIT-REPORT.md.
+
+
+## Phase 6.1 – Localization-Key-Audit
+
+| Finding | Maßnahme | Abnahmekriterium | Status |
+| --- | --- | --- | --- |
+| LOC-001 | Fehlende Settings-/Navigation-Keys ergänzen und falsche Code-Referenzen korrigieren | 217 identische Keys in de/en; keine fehlenden statischen Lookups in geprüften Screens | Implementiert, CI offen |
+| LOC-002 | Fallback auf jeweils andere unterstützte Sprache statt roher Key-Ausgabe | Fehlende Übersetzung wird aus Fallback-Katalog geliefert; unbekannte Sprache wird normalisiert | Implementiert, CI offen |
+
+**Abgrenzung:** Design-System, First-Run-Layout und URL-Preview gehören zu späteren Phase-6-Teilphasen und werden hier nicht verändert.
