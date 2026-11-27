@@ -5,7 +5,7 @@
 **Branch:** `main`  
 **Release-Status:** Nicht freigegeben
 
-P0 gilt nur dann als abgeschlossen, wenn technische Änderungen, Regressionstests, CI und Release-Nachweise tatsächlich belegt sind. Ein Code-Commit allein schließt kein Finding.
+P0 gilt nur dann als abgeschlossen, wenn technische Änderungen, Regressionstests, CI und die für den gewählten Distributionsweg relevanten Release-Nachweise tatsächlich belegt sind. Ein Code-Commit allein schließt kein Finding.
 
 | Nr. | P0-Arbeitspaket | Aktueller Status | Nachweis / verbleibende Arbeit |
 | --- | --- | --- | --- |
@@ -15,7 +15,7 @@ P0 gilt nur dann als abgeschlossen, wenn technische Änderungen, Regressionstest
 | 4 | Response-Mapping, Domain-Validierung und Fehlerbehandlung | **Implementiert – finaler CI-Nachweis ausstehend** | Pflichtfelder für Pagination/Short-URL/Visit-Summary werden strikt geparst; HTTP-Status bleibt maßgeblich und abweichender Problem-Details-Status wird separat erhalten; Ziel-URLs werden im Domain-Layer als absolute HTTP(S)-URLs validiert. Mapping- und Validierungs-Regressionstests ergänzt. |
 | 5 | Kritische Instrumentierungs- und Regressionstests | **CI-Emulatorjob hinzugefügt; Lauf ausstehend** | JVM-Regressionstests sowie Android-Keystore-/DataStore- und Compose-Instrumentationstests sind vorhanden. Der CI-Workflow führt nun beide connectedDebugAndroidTest-Tasks auf einem API-35-Emulator aus. Erfolgreicher CI-Nachweis steht aus. Der manuelle Smartphone-Test des Nutzers bleibt zusätzlich bestätigt. |
 | 6 | Release-Build, AAB und Signing | **Workflow korrigiert – manueller AAB-Lauf ausstehend** | DEBUG und Release verwenden denselben LinkPilot-Keystore und dieselben vier `LINKPILOT_DEBUG_*` GitHub Secrets. Keystore-Pfad und Gradle-Variablen im Release-Workflow korrigiert. Manueller `Manual Release AAB`-Workflow baut und prüft Signatur, erzeugt SHA-256 und lädt das Artefakt hoch. Erfolgreicher Lauf und Artefaktprüfung stehen aus. Kein Store-Upload. |
-| 7 | Privacy, Data Safety und Play Store | **Technische Prüfung erweitert – Betreiberangaben offen** | `PRIVACY-DATA-SAFETY.md` dokumentiert Manifest, direkte Dependencies, Datenflüsse, lokale Credential-Verschlüsselung, Löschverhalten und offizielle Play-Anforderungen. Anbieteridentität, Datenschutzkontakt, öffentliche Richtlinien-URL, vollständiger transitive SDK-/Runtime-Check und Data-Safety-Bestätigung fehlen. |
+| 7 | Privacy / Data Safety / Play Store | **Google-Play-Abnahme entfällt; technische Datenschutzdokumentation bleibt** | LinkPilot soll außerhalb von Google Play über GitHub, F-Droid oder andere Wege verteilt werden. Play-Console-Listing und Play-Data-Safety-Formular sind deshalb kein P0-Release-Gate. Die technische Datenfluss- und Sicherheitsdokumentation bleibt als interne Produkt-/Datenschutzgrundlage erhalten; rechtliche Betreiberpflichten sind davon getrennt zu bewerten. |
 
 ## CI-Historie und aktuelle Verifikation
 
@@ -32,21 +32,21 @@ Für eine revisionssichere Zuordnung der SEC-001 bis SEC-003 kann optional noch 
 ## Release-Signing
 
 DEBUG-APK und Release-AAB verwenden denselben Keystore. Beide Workflows beziehen ihn aus:
-- `LINKPILOT_DEBUG_KEYSTORE_BASE64`
-- `LINKPILOT_DEBUG_KEYSTORE_PASSWORD`
-- `LINKPILOT_DEBUG_KEY_ALIAS`
-- `LINKPILOT_DEBUG_KEY_PASSWORD`
+- `LINKPILOT_KEYSTORE_BASE64`
+- `LINKPILOT_KEYSTORE_PASSWORD`
+- `LINKPILOT_KEY_ALIAS`
+- `LINKPILOT_KEY_PASSWORD`
 
 Es werden keine separaten `LINKPILOT_RELEASE_*` Secrets benötigt.
 
 ## Release-Gate
 
-LinkPilot bleibt **nicht release-freigegeben**, bis der aktuelle CI-Stand grün ist, ein signierter Release-AAB-Lauf erfolgreich nachgewiesen wurde und Punkt 7 fachlich bestätigt ist. Der bereits durch den Nutzer bestätigte manuelle Gerätetest wird als erledigt berücksichtigt. Kein automatischer Store-Upload.
+LinkPilot bleibt **nicht release-freigegeben**, bis der aktuelle CI-Stand grün ist und ein signiertes, installierbares Release-Artefakt für den gewählten Distributionsweg erfolgreich gebaut und geprüft wurde. Ein Google-Play-Data-Safety-Formular und Play-Store-Listing sind nicht Teil des geplanten Release-Gates. Die technische Datenschutzdokumentation bleibt erhalten; sie ist kein eigenständiges Play-Store-Gate. Der bereits durch den Nutzer bestätigte manuelle Gerätetest wird als erledigt berücksichtigt.
 
 
 ## P0.5 – Automatisierte Instrumentation
 
-Der Android-CI-Workflow enthält jetzt einen separaten Emulatorjob (API 35, x86_64), der ` :core:data:connectedDebugAndroidTest` und `:app:connectedDebugAndroidTest` ausführt. Damit werden Android Keystore, DataStore und Compose-Startverhalten in CI geprüft. Dieser Job muss auf dem aktuellen `main` erfolgreich sein.
+Der Android-CI-Workflow enthält jetzt einen separaten Emulatorjob (API 35, x86_64), der `:core:data:connectedDebugAndroidTest` und `:app:connectedDebugAndroidTest` ausführt. Damit werden Android Keystore, DataStore und Compose-Startverhalten in CI geprüft. Dieser Job muss auf dem aktuellen `main` erfolgreich sein.
 
 ## P0.6 – Release-Workflow
 
