@@ -1,5 +1,7 @@
 package xyz.maralex.linkpilot.ui
 
+import xyz.maralex.linkpilot.ThemeMode
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -18,7 +20,7 @@ private enum class SettingsTab(val title: String) {
 }
 
 @Composable
-fun SettingsScreen() {
+fun SettingsScreen(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit) {
     var selectedTab by remember { mutableStateOf(SettingsTab.APPEARANCE) }
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val wideLayout = maxWidth >= 600.dp
@@ -95,7 +97,7 @@ fun SettingsScreen() {
             }
 
             when (selectedTab) {
-                SettingsTab.APPEARANCE -> AppearanceSettingsContent()
+                SettingsTab.APPEARANCE -> AppearanceSettingsContent(themeMode, onThemeModeChange)
                 SettingsTab.LANGUAGE -> LanguageSettingsContent()
                 SettingsTab.ABOUT -> AboutSettingsContent()
             }
@@ -104,42 +106,48 @@ fun SettingsScreen() {
 }
 
 @Composable
-private fun AppearanceSettingsContent() {
+private fun AppearanceSettingsContent(
+    themeMode: ThemeMode,
+    onThemeModeChange: (ThemeMode) -> Unit,
+) {
     SettingsCard {
         Text("Erscheinungsbild", style = MaterialTheme.typography.titleLarge)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
+        Text(
+            "Wähle, wie LinkPilot dargestellt werden soll.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        listOf(
+            ThemeMode.SYSTEM to "Systemstandard",
+            ThemeMode.LIGHT to "Hell",
+            ThemeMode.DARK to "Dunkel",
+        ).forEach { (mode, label) ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onThemeModeChange(mode) }
+                    .padding(vertical = 5.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
             ) {
-                Text("Dark Mode", style = MaterialTheme.typography.titleMedium)
-                Text(
-                    "HEARO-inspirierte Navy- und Türkis-Palette",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                RadioButton(
+                    selected = themeMode == mode,
+                    onClick = { onThemeModeChange(mode) },
                 )
-            }
-            Surface(
-                color = MaterialTheme.colorScheme.primaryContainer,
-                shape = MaterialTheme.shapes.small,
-            ) {
-                Text(
-                    "AKTIV",
-                    Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    style = MaterialTheme.typography.labelSmall,
-                )
+                Column(
+                    modifier = Modifier.padding(start = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(label, style = MaterialTheme.typography.titleMedium)
+                    if (mode == ThemeMode.SYSTEM) {
+                        Text(
+                            "Übernimmt die Darstellung deines Android-Geräts.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
             }
         }
-        Text(
-            "Der Dark Mode ist aktuell die aktive Designvariante. Weitere Darstellungsoptionen werden separat ergänzt.",
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodySmall,
-        )
     }
 }
 
