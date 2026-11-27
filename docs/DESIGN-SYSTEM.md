@@ -11,18 +11,24 @@ Dieses Dokument beschreibt die verbindlichen visuellen Basiselemente für Compos
 | --- | --- | --- |
 | Farben | `MaterialTheme.colorScheme` | Primär-/Sekundärfarben, Oberflächen, Text, Konturen und Fehlerzustände |
 | Typografie | `MaterialTheme.typography` | Material-3-Hierarchie; Überschriften fett, Titel semibold |
-| Kleine Rundung | `shapes.extraSmall` – 8 dp | Kompakte Controls und kleine Flächen |
+| Kleine Rundung | `shapes.extraSmall` – 12 dp | Eingabefelder und kompakte Controls |
 | Standard-Rundung | `shapes.small` – 12 dp | Kleine Controls und Chips |
 | Card-Rundung | `shapes.medium` – 18 dp / `shapes.large` – 24 dp | Cards und größere Flächen |
 | Dialog-Rundung | `shapes.extraLarge` – 28 dp | Dialogcontainer |
 
 Dark- und Light-Color-Schemes bleiben vollständig über `LinkPilotTheme(darkTheme)` auswählbar. Der Systemmodus wird durch die übergeordnete Theme-Auswahl aufgelöst.
 
+## Abstands-Tokens
+
+Datei: `app/src/main/java/xyz/maralex/linkpilot/ui/LinkPilotComponents.kt`
+
+`LinkPilotSpacing` stellt die Stufen `compact` (8 dp), `standard` (12 dp), `section` (16 dp), `screen` (20 dp) und `spacious` (24 dp) bereit. Neue Layouts sollen diese Stufen bevorzugen und lokale Sonderwerte begrenzen.
+
 ## Gemeinsame Compose-Komponenten
 
 Datei: `app/src/main/java/xyz/maralex/linkpilot/ui/LinkPilotComponents.kt`
 
-- `LinkPilotCard`: einheitliche Card-Form, Oberfläche, Elevation und Innenabstand.
+- `LinkPilotCard`: einheitliche Card-Form, Oberfläche, Elevation, Innenabstand und Standardabstand zwischen Elementen.
 - `LinkPilotAlertDialog`: einheitliche Dialogform, Container-/Textfarben und optionale Sekundäraktion.
 - `SecondaryActionButton`: sekundäre Aktion mit einheitlicher Mindesthöhe, Kontur und deaktiviertem Zustand.
 - `DestructiveActionButton`: destruktive Aktion mit Fehlerfarbrolle.
