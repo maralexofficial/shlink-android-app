@@ -16,11 +16,20 @@ class AppPreferences(context: Context) {
         ThemeMode.fromStorage(preferences[THEME_MODE])
     }
 
+    val appLanguage: Flow<AppLanguage> = store.data.map { preferences ->
+        AppLanguage.fromStorage(preferences[APP_LANGUAGE])
+    }
+
+    suspend fun setAppLanguage(language: AppLanguage) {
+        store.edit { preferences -> preferences[APP_LANGUAGE] = language.storageValue }
+    }
+
     suspend fun setThemeMode(mode: ThemeMode) {
         store.edit { preferences -> preferences[THEME_MODE] = mode.storageValue }
     }
 
     private companion object {
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        val APP_LANGUAGE = stringPreferencesKey("app_language")
     }
 }
