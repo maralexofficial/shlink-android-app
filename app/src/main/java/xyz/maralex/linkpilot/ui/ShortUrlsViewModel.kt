@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -45,6 +46,7 @@ class ShortUrlsViewModel(
     private var loadJob: Job? = null
     private var detailJob: Job? = null
     private var metadataJob: Job? = null
+    private var searchJob: Job? = null
     private var metadataGeneration = 0L
     private var mutationInProgress = false
     private var requestGeneration = 0L
@@ -165,15 +167,21 @@ class ShortUrlsViewModel(
 
     fun search(value: String) {
         mutableState.value = mutableState.value.copy(searchTerm = value)
-        load(1)
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
+            delay(350)
+            load(1)
+        }
     }
 
     fun filterDomain(value: String?) {
+        searchJob?.cancel()
         mutableState.value = mutableState.value.copy(domain = value)
         load(1)
     }
 
     fun filterTags(value: List<String>) {
+        searchJob?.cancel()
         mutableState.value = mutableState.value.copy(tags = value.distinct())
         load(1)
     }
