@@ -4,6 +4,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -44,6 +45,25 @@ class ShortUrlsViewModelTest {
     @After
     fun tearDown() {
         Dispatchers.resetMain()
+    }
+
+    @Test
+    fun rapidSearchInputIsDebouncedToTheLatestQuery() = runTest(dispatcher) {
+        viewModel.search("l")
+        advanceTimeBy(200)
+        viewModel.search("li")
+        advanceTimeBy(200)
+        viewModel.search("link")
+        advanceTimeBy(349)
+
+        assertEquals(0, repository.listCalls)
+        assertEquals("link", viewModel.state.value.searchTerm)
+
+        advanceTimeBy(1)
+        advanceUntilIdle()
+
+        assertEquals(1, repository.listCalls)
+        assertEquals("link", repository.lastQuery?.searchTerm)
     }
 
     @Test
@@ -220,6 +240,7 @@ class ShortUrlsViewModelTest {
 
     private class FakeShortUrls : ShortUrlRepository {
         var lastProfileId: String? = null
+        var listCalls = 0
         var lastQuery: ShortUrlQuery? = null
         var nextPage: CompletableDeferred<ShortUrlPage>? = null
         var nextDomains: CompletableDeferred<List<ShlinkDomain>>? = null
@@ -250,6 +271,7 @@ class ShortUrlsViewModelTest {
         }
 
         override suspend fun list(profileId: String, query: ShortUrlQuery): ShortUrlPage {
+            listCalls++
             lastProfileId = profileId
             lastQuery = query
             val pending = nextPage
