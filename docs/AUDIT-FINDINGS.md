@@ -387,3 +387,25 @@
 - **Risiko:** Ein DEBUG-Artefakt ist kein Release-Nachweis. Release-Konfiguration, App Bundle, Release-Key-Verwahrung, Versionsinkrement, Artefaktprüfung, Datenschutz-/Data-Safety-Angaben und Store-Metadaten könnten erst unmittelbar vor Veröffentlichung auffallen.
 - **Behebungsplan:** Release-Anforderungen und Verantwortlichkeiten festlegen; versionCode/versionName-Strategie definieren; Release-Build (APK/AAB) getrennt von DEBUG aufsetzen; Release-Signing ausschließlich über geschützte Secrets/Umgebung; Artefakt-ID/Signatur/Manifest prüfen; Privacy/Data Safety anhand realer Datenflüsse erstellen; Store-Listing, Screenshots, Icon und bekannte Einschränkungen als Checkliste führen. Kein automatischer Store-Upload ohne gesonderte Freigabe.
 - **Verifikation:** Reproduzierbarer Release-Build; AAB/APK-Signatur und Package-ID geprüft; Version korrekt; Secrets nicht im Log; Privacy-/Data-Safety-Inhalte fachlich bestätigt; Release-Checkliste vollständig. Bis dahin bleibt Release-Readiness offen.
+
+
+## Localization (Phase 6.1)
+
+### LOC-001 – Settings referenziert nicht vorhandene Locale-Keys
+
+- **Status:** Korrektur implementiert; JVM-/CI-Verifikation ausstehend
+- **Priorität:** Hoch
+- **Betroffene Dateien:** `app/src/main/assets/locales/{de,en}/settings.json`, `navigation.json`, `app/src/main/java/xyz/maralex/linkpilot/ui/SettingsScreen.kt`
+- **Befund:** Der Settings-Screen fragte `settings.title`, `settings.appearance`, `settings.language`, `settings.about`, `actions.selected` und `language.*` ab, obwohl die Kataloge andere Pfade enthielten. Dadurch wurden die Schlüsseltexte direkt angezeigt.
+- **Umsetzung:** Fehlende Settings-Titel und Navigation-Footer-Einträge ergänzt; Tab-Referenzen auf vorhandene Titel-Keys korrigiert; Common-Keys mit dem `common.`-Namespace referenziert.
+- **Verifikation:** Beide Sprachen enthalten nach der Korrektur jeweils 217 Keys mit identischer Struktur. Statischer Abgleich der String-Lookups in den geprüften Compose-Screens ergab keine fehlenden Keys.
+- **Restprüfung:** Dynamische/indirekte Lookup-Pfade, alle weiteren UI-Texte und Geräteverhalten werden in den Folgeprüfungen weiter kontrolliert.
+
+### LOC-002 – Fehlende Übersetzungen fallen als technische Keys in der UI auf
+
+- **Status:** Fallback implementiert; CI-Verifikation ausstehend
+- **Priorität:** Mittel
+- **Datei:** `app/src/main/java/xyz/maralex/linkpilot/LocaleStrings.kt`
+- **Befund:** Bei einem fehlenden Key gab `LocaleStrings.get` den technischen Key zurück. Das machte Katalog-/Code-Abweichungen unmittelbar sichtbar, statt eine verfügbare Übersetzung der anderen unterstützten Sprache zu verwenden.
+- **Umsetzung:** Der Locale-Loader lädt zunächst den jeweils anderen unterstützten Sprachkatalog als Fallback und überschreibt anschließend mit der gewählten Sprache. Unbekannte Sprachcodes werden auf Deutsch normalisiert.
+- **Verifikation:** Statischer Key-Abgleich und JSON-Parität; Laufzeit-/CI-Verifikation steht aus.
