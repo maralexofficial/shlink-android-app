@@ -16,7 +16,7 @@
   "testing": "Verbindung wird geprüft",
   "addTitle": "Shlink-Instanz hinzufügen",
   "editTitle": "Instanz bearbeiten",
-  "apiKeyHint": "Der API-Key wird geschützt gespeichert und aus Sicherheitsgründen nicht angezeigt.",
+  "apiKeyHint": "Der API-Key wird lokal geschützt gespeichert und nicht in der Oberfläche angezeigt.",
   "checkSave": "Prüfen & speichern",
   "checkApply": "Verbindung prüfen & übernehmen",
   "cancel": "Abbrechen",
@@ -28,5 +28,7 @@
   "connectionDetails": "Verbindungsdetails dieser Instanz.",
   "activeProfile": "AKTIVES PROFIL",
   "apiAccess": "API-Zugang",
-  "manageProfiles": "Profile im Instanz-Manager bearbeiten"
+  "manageProfiles": "Profile im Instanz-Manager bearbeiten",
+  "heroTitle": "Deine Links. Deine Kontrolle.",
+  "heroIntro": "Verwalte deine selbst gehosteten Shlink-Instanzen an einem Ort."
 }
