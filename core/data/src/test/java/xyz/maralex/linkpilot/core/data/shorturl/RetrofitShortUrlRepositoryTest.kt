@@ -105,6 +105,33 @@ class RetrofitShortUrlRepositoryTest {
     }
 
     @Test
+    fun rejectsShortUrlResponseWhenRequiredVisitSummaryIsMissing() = runBlocking {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setResponseCode(200).setBody(
+                """{"shortUrls":{"data":[{"shortCode":"abc","shortUrl":"https://s.test/abc","longUrl":"https://destination.test","dateCreated":"2026-01-01T00:00:00+00:00","tags":[],"meta":{}}],"pagination":{"currentPage":1,"pagesCount":1,"itemsPerPage":20,"itemsInCurrentPage":1,"totalItems":1}}}""",
+            ))
+            val repository = RetrofitShortUrlRepository(FakeProfiles(server, "profile-a", "secret-a"))
+            val error = runCatching { repository.list("profile-a", ShortUrlQuery()) }.exceptionOrNull()
+            assertTrue(error is IllegalStateException)
+        }
+    }
+
+    @Test
+    fun keepsHttpStatusAuthoritativeWhenProblemStatusDisagrees() = runBlocking {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setResponseCode(401).setBody(
+                """{"title":"Unauthorized","detail":"secret-a rejected","status":403}""",
+            ))
+            val repository = RetrofitShortUrlRepository(FakeProfiles(server, "profile-a", "secret-a"))
+            val error = runCatching { repository.list("profile-a", ShortUrlQuery()) }.exceptionOrNull()
+            assertTrue(error is ShlinkApiException)
+            assertEquals(401, (error as ShlinkApiException).status)
+            assertEquals(403, error.problemStatus)
+            assertFalse(error.detail.orEmpty().contains("secret-a"))
+        }
+    }
+
+    @Test
     fun defaultDomainUsesServerSideDefaultFilterAndSinglePageRequest() = runBlocking {
         MockWebServer().use { server ->
             server.enqueue(MockResponse().setResponseCode(200).setBody(
