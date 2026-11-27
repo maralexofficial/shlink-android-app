@@ -66,5 +66,9 @@
   "rateLimitError": "Zu viele Anfragen. Bitte warte einen Moment.",
   "serverError": "Der Shlink-Server hat einen Fehler gemeldet.",
   "validationError": "Die Eingaben wurden vom Server abgelehnt.",
-  "genericLoadError": "Beim Laden der Short URLs ist ein Fehler aufgetreten."
+  "genericLoadError": "Beim Laden der Short URLs ist ein Fehler aufgetreten.",
+  "emptyDescription": "Erstelle deinen ersten Kurzlink, um hier loszulegen.",
+  "page": "Seite {page} von {pages} · {total} Einträge",
+  "previous": "Zurück",
+  "nextPage": "Weiter"
 }
