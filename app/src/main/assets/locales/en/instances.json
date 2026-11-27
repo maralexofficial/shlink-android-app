@@ -16,7 +16,7 @@
   "testing": "Testing connection",
   "addTitle": "Add Shlink instance",
   "editTitle": "Edit instance",
-  "apiKeyHint": "The API key is stored securely on this device and is not displayed in the interface.",
+  "apiKeyHint": "The API key is stored securely and is not displayed for security reasons.",
   "checkSave": "Test & save",
   "checkApply": "Test connection & apply",
   "cancel": "Cancel",
@@ -24,5 +24,9 @@
   "deleteConfirm": "Are you sure you want to delete the profile “{name}”?",
   "setActive": "Set as active",
   "test": "Test connection",
-  "edit": "Edit"
+  "edit": "Edit",
+  "connectionDetails": "Connection details for this instance.",
+  "activeProfile": "ACTIVE PROFILE",
+  "apiAccess": "API access",
+  "manageProfiles": "Manage profiles in the instance manager"
 }
