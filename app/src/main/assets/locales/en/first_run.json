@@ -1,0 +1,11 @@
+{
+  "title": "Welcome to LinkPilot",
+  "intro": "Set up your first Shlink instance. You can add more instances at any time later in the instance manager.",
+  "step": "1. Connect instance",
+  "profileName": "Profile name",
+  "serverUrl": "Shlink server URL (HTTPS)",
+  "apiKey": "API key",
+  "error": "Could not save profile. Please check your input.",
+  "save": "Test connection & save",
+  "apiHint": "The API key is stored securely on this device only after the connection has been verified."
+}
