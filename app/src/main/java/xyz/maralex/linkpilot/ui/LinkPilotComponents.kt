@@ -1,6 +1,7 @@
 package xyz.maralex.linkpilot.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.RowScope
@@ -38,6 +39,7 @@ fun LinkPilotCard(
     modifier: Modifier = Modifier,
     contentPadding: Dp = 18.dp,
     containerColor: Color = MaterialTheme.colorScheme.surface,
+    verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(8.dp),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Card(
@@ -48,6 +50,7 @@ fun LinkPilotCard(
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(contentPadding),
+            verticalArrangement = verticalArrangement,
             content = content,
         )
     }
