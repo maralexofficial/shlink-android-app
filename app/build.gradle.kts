@@ -12,12 +12,10 @@ val manualDebugSigning = listOf(
     "LINKPILOT_KEY_PASSWORD",
 ).all { !System.getenv(it).isNullOrBlank() }
 
-val releaseSigningConfigured = listOf(
-    "LINKPILOT_RELEASE_KEYSTORE_PATH",
-    "LINKPILOT_RELEASE_KEYSTORE_PASSWORD",
-    "LINKPILOT_RELEASE_KEY_ALIAS",
-    "LINKPILOT_RELEASE_KEY_PASSWORD",
-).all { !System.getenv(it).isNullOrBlank() }
+// LinkPilot deliberately uses the same protected DEBUG keystore for both
+// DEBUG and Release builds. The GitHub secret names are LINKPILOT_DEBUG_*;
+// the decoded runner-local path is exposed to Gradle as LINKPILOT_KEYSTORE_PATH.
+val releaseSigningConfigured = manualDebugSigning
 
 android {
     namespace = "xyz.maralex.linkpilot"
@@ -38,13 +36,11 @@ android {
                 keyAlias = System.getenv("LINKPILOT_KEY_ALIAS")
                 keyPassword = System.getenv("LINKPILOT_KEY_PASSWORD")
             }
-        }
-        if (releaseSigningConfigured) {
             create("release") {
-                storeFile = file(System.getenv("LINKPILOT_RELEASE_KEYSTORE_PATH")!!)
-                storePassword = System.getenv("LINKPILOT_RELEASE_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("LINKPILOT_RELEASE_KEY_ALIAS")
-                keyPassword = System.getenv("LINKPILOT_RELEASE_KEY_PASSWORD")
+                storeFile = file(System.getenv("LINKPILOT_KEYSTORE_PATH")!!)
+                storePassword = System.getenv("LINKPILOT_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("LINKPILOT_KEY_ALIAS")
+                keyPassword = System.getenv("LINKPILOT_KEY_PASSWORD")
             }
         }
     }
