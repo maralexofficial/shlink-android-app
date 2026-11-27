@@ -9,5 +9,6 @@
   },
   "offline": "No internet connection",
   "offlineDescription": "API data cannot be refreshed right now.",
-  "retry": "Try again"
+  "retry": "Try again",
+  "cancel": "Cancel"
 }
