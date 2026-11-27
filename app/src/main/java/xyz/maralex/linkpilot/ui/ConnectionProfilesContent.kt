@@ -247,15 +247,18 @@ private fun InstanceProfileCard(
 }
 
 @Composable
-internal fun connectionResultText(result: ConnectionTestResult): String = when (result) {
-    ConnectionTestResult.Connected -> stringResource(R.string.connection_connected)
-    ConnectionTestResult.Unauthorized -> stringResource(R.string.connection_unauthorized)
-    ConnectionTestResult.CredentialUnavailable -> stringResource(R.string.connection_credential_unavailable)
-    ConnectionTestResult.Forbidden -> stringResource(R.string.connection_forbidden)
-    ConnectionTestResult.Unreachable -> stringResource(R.string.connection_unreachable)
-    ConnectionTestResult.NetworkError -> stringResource(R.string.connection_network_error)
-    ConnectionTestResult.DnsError -> stringResource(R.string.connection_dns_error)
-    ConnectionTestResult.TlsError -> stringResource(R.string.connection_tls_error)
-    ConnectionTestResult.Timeout -> stringResource(R.string.connection_timeout)
-    is ConnectionTestResult.ApiError -> stringResource(R.string.connection_api_error, result.status)
+internal fun connectionResultText(result: ConnectionTestResult): String {
+    val strings = LocalLocaleStrings.current
+    return when (result) {
+        ConnectionTestResult.Connected -> strings["instances.resultConnected"]
+        ConnectionTestResult.Unauthorized -> strings["instances.resultUnauthorized"]
+        ConnectionTestResult.CredentialUnavailable -> strings["instances.resultCredentialUnavailable"]
+        ConnectionTestResult.Forbidden -> strings["instances.resultForbidden"]
+        ConnectionTestResult.Unreachable -> strings["instances.resultUnreachable"]
+        ConnectionTestResult.NetworkError -> strings["instances.resultNetworkError"]
+        ConnectionTestResult.DnsError -> strings["instances.resultDnsError"]
+        ConnectionTestResult.TlsError -> strings["instances.resultTlsError"]
+        ConnectionTestResult.Timeout -> strings["instances.resultTimeout"]
+        is ConnectionTestResult.ApiError -> strings["instances.resultApiError"].replace("{status}", result.status.toString())
+    }
 }
