@@ -1,0 +1,12 @@
+{
+  "title": "Your links. Your control.",
+  "intro": "Everything for your Shlink instance in one place.",
+  "activeInstance": "ACTIVE INSTANCE",
+  "shortUrlsDescription": "Create, search and manage short URLs",
+  "domainsDescription": "View and select available domains",
+  "tagsDescription": "Organize short URLs by topic",
+  "configure": "Configure instance",
+  "configureDescription": "Manage the connection profile and API access.",
+  "open": "Open",
+  "openSection": "Open section"
+}
