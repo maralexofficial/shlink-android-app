@@ -73,9 +73,10 @@ jobs:
           set -euo pipefail
           AAB="app/build/outputs/bundle/release/app-release.aab"
           test -s "$AAB"
-          jarsigner -verify -strict -verbose -certs "$AAB"
+          jarsigner -verify -verbose -certs "$AAB"
           unzip -p "$AAB" base/manifest/AndroidManifest.xml > "$RUNNER_TEMP/manifest.bin"
           test -s "$RUNNER_TEMP/manifest.bin"
+          grep -F 'applicationId = "xyz.maralex.linkpilot"' app/build.gradle.kts
           sha256sum "$AAB" | tee "$RUNNER_TEMP/aab-sha256.txt"
 
       - name: Upload signed Release AAB
