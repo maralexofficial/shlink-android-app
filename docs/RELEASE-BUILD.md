@@ -49,7 +49,7 @@ Der Workflow veröffentlicht die APK nicht automatisch in einem GitHub-Release. 
 
 ## CI
 
-Der normale CI-Workflow validiert Unit-Tests, Lint, DEBUG-APK-Assembly und Release-APK-Assembly. Die automatisierte Android-Instrumentation läuft zusätzlich auf einem API-35-Emulator.
+Der normale CI-Workflow validiert Unit-Tests, Lint, DEBUG-APK-Assembly und Release-APK-Assembly. Android-Instrumentationstests und Emulatorläufe sind bewusst ausgeschlossen. Gerätetests erfolgen manuell durch Installation der DEBUG-APK auf einem realen Smartphone.
 
 ## Versionierung und Installation
 
