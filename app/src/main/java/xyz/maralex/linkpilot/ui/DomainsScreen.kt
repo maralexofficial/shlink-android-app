@@ -32,7 +32,7 @@ fun DomainsScreen(viewModel: ShortUrlsViewModel, onSelectDomain: (String) -> Uni
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(strings["domains.title"], style = MaterialTheme.typography.headlineSmall)
-                Text("Übersicht der Domains, die deiner Shlink-Instanz zur Verfügung stehen.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(strings["domains.intro"], color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedTextField(value = search, onValueChange = { search = it }, modifier = Modifier.fillMaxWidth(), label = { Text(strings["domains.search"]) }, singleLine = true)
                 Text("${visibleDomains.size} Domains", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -48,7 +48,7 @@ fun DomainsScreen(viewModel: ShortUrlsViewModel, onSelectDomain: (String) -> Uni
                     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                         Row(Modifier.fillMaxWidth().padding(18.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
-                            Column { Text(strings["domains.loading"], style = MaterialTheme.typography.titleMedium); Text("Daten werden von Shlink abgerufen.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                            Column { Text(strings["domains.loading"], style = MaterialTheme.typography.titleMedium); Text(strings["domains.loadingDescription"], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                         }
                     }
                 }
@@ -59,7 +59,7 @@ fun DomainsScreen(viewModel: ShortUrlsViewModel, onSelectDomain: (String) -> Uni
                 Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(if (search.isBlank()) "Noch keine Domains gefunden" else "Keine passenden Domains", style = MaterialTheme.typography.titleMedium)
-                        Text("Domains werden auf dem Shlink-Server konfiguriert. Sobald sie dort verfügbar sind, erscheinen sie hier.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(strings["domains.emptyDescription"], color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -70,16 +70,16 @@ fun DomainsScreen(viewModel: ShortUrlsViewModel, onSelectDomain: (String) -> Uni
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         Text(domain.domain, style = MaterialTheme.typography.titleMedium)
                         if (domain.isDefault) Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.small) {
-                            Text("STANDARD", Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.labelSmall)
+                            Text(strings["domains.standard"], Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.labelSmall)
                         }
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    SecondaryActionButton(onClick = { onSelectDomain(domain.domain) }, modifier = Modifier.fillMaxWidth()) { Text("Kurzlinks dieser Domain anzeigen  →") }
+                    SecondaryActionButton(onClick = { onSelectDomain(domain.domain) }, modifier = Modifier.fillMaxWidth()) { Text(strings["domains.showShortUrls"]) }
                 }
             }
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
-            Text("Domains werden serverseitig verwaltet. LinkPilot zeigt sie an und verwendet sie beim Erstellen von Short URLs.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(strings["domains.footer"], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
