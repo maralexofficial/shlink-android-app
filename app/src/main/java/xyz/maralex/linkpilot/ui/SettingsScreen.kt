@@ -204,7 +204,7 @@ private fun AboutSettingsContent(strings: LocaleStrings) {
         }
         SettingsCard {
             Text(strings["settings.about.linkpilot"], style = MaterialTheme.typography.titleLarge)
-            Text("Version 0.1.0", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(strings["settings.about.version"], color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(
                 strings["settings.about.tagline"],
                 style = MaterialTheme.typography.bodySmall,
