@@ -89,7 +89,7 @@ private fun StartupStatusScreen(
                 else Text("!", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.error)
                 Text(title, style = MaterialTheme.typography.titleLarge)
                 Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (!loading) OutlinedButton(onClick = onRetry) { Text("Erneut versuchen") }
+                if (!loading) OutlinedButton(onClick = onRetry) { Text(strings["common.retry"]) }
             }
         }
     }
@@ -109,6 +109,7 @@ private fun MainNavigationShell(
     onAppLanguageChange: (AppLanguage) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
 ) {
+    val strings = LocalLocaleStrings.current
     var navigationState by remember(activeProfile?.id) {
         mutableStateOf(AppNavigationState.root(hasActiveProfile = activeProfile != null))
     }
@@ -122,13 +123,13 @@ private fun MainNavigationShell(
         onNavigateBack = { navigationState = navigationState.pop() },
     )
     val titles = mapOf(
-        AppDestination.DASHBOARD to "Dashboard",
-        AppDestination.SHORT_URLS to "Short URLs",
-        AppDestination.DOMAINS to "Domains",
-        AppDestination.TAGS to "Tags",
-        AppDestination.INSTANCE_MANAGER to "Instanz-Manager",
-        AppDestination.INSTANCE_SETTINGS to "Instanzeinstellungen",
-        AppDestination.SETTINGS to "Einstellungen",
+        AppDestination.DASHBOARD to strings["navigation.dashboard"],
+        AppDestination.SHORT_URLS to strings["navigation.shortUrls"],
+        AppDestination.DOMAINS to strings["navigation.domains"],
+        AppDestination.TAGS to strings["navigation.tags"],
+        AppDestination.INSTANCE_MANAGER to strings["navigation.instanceManager"],
+        AppDestination.INSTANCE_SETTINGS to strings["navigation.instanceSettings"],
+        AppDestination.SETTINGS to strings["navigation.settings"],
     )
     fun navigate(target: AppDestination) {
         if (navigationState.current != target) {
@@ -150,26 +151,26 @@ private fun MainNavigationShell(
                     verticalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
                     Text("LINKPILOT", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                    Text("Deine Shlink-Verwaltung", style = MaterialTheme.typography.titleLarge)
-                    Text("Self-hosted. Unter deiner Kontrolle.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(strings["navigation.subtitle"], style = MaterialTheme.typography.titleLarge)
+                    Text(strings["navigation.tagline"], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                DrawerSectionLabel("APP")
-                DrawerItem("Instanz-Manager", destination == AppDestination.INSTANCE_MANAGER) { navigate(AppDestination.INSTANCE_MANAGER) }
-                DrawerItem("Einstellungen", destination == AppDestination.SETTINGS) { navigate(AppDestination.SETTINGS) }
+                DrawerSectionLabel(strings["navigation.appSection"])
+                DrawerItem(strings["navigation.instanceManager"], destination == AppDestination.INSTANCE_MANAGER) { navigate(AppDestination.INSTANCE_MANAGER) }
+                DrawerItem(strings["navigation.settings"], destination == AppDestination.SETTINGS) { navigate(AppDestination.SETTINGS) }
                 if (activeProfile != null) {
                     HorizontalDivider(Modifier.padding(vertical = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
                     Column(Modifier.padding(horizontal = 24.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("AKTIVE INSTANZ", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        Text(strings["dashboard.activeInstance"], style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                         Text(activeProfile.name, style = MaterialTheme.typography.titleMedium)
                         Text(activeProfile.serverUrl, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                     }
-                    DrawerSectionLabel("VERWALTUNG")
-                    DrawerItem("Dashboard", destination == AppDestination.DASHBOARD) { navigate(AppDestination.DASHBOARD) }
-                    DrawerItem("Short URLs", destination == AppDestination.SHORT_URLS) { navigate(AppDestination.SHORT_URLS) }
-                    DrawerItem("Domains", destination == AppDestination.DOMAINS) { navigate(AppDestination.DOMAINS) }
-                    DrawerItem("Tags", destination == AppDestination.TAGS) { navigate(AppDestination.TAGS) }
-                    DrawerItem("Instanzeinstellungen", destination == AppDestination.INSTANCE_SETTINGS) { navigate(AppDestination.INSTANCE_SETTINGS) }
+                    DrawerSectionLabel(strings["navigation.managementSection"])
+                    DrawerItem(strings["navigation.dashboard"], destination == AppDestination.DASHBOARD) { navigate(AppDestination.DASHBOARD) }
+                    DrawerItem(strings["navigation.shortUrls"], destination == AppDestination.SHORT_URLS) { navigate(AppDestination.SHORT_URLS) }
+                    DrawerItem(strings["navigation.domains"], destination == AppDestination.DOMAINS) { navigate(AppDestination.DOMAINS) }
+                    DrawerItem(strings["navigation.tags"], destination == AppDestination.TAGS) { navigate(AppDestination.TAGS) }
+                    DrawerItem(strings["navigation.instanceSettings"], destination == AppDestination.INSTANCE_SETTINGS) { navigate(AppDestination.INSTANCE_SETTINGS) }
                 }
                 Spacer(Modifier.weight(1f))
                 Text("LINKPILOT  •  DARK MODE", Modifier.padding(24.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -280,6 +281,7 @@ private fun DashboardScreen(
     profile: ConnectionProfile?,
     onNavigate: (AppDestination) -> Unit,
 ) {
+    val strings = LocalLocaleStrings.current
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 280.dp),
         modifier = Modifier.fillMaxSize(),
@@ -289,24 +291,24 @@ private fun DashboardScreen(
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Deine Links. Deine Kontrolle.", style = MaterialTheme.typography.headlineMedium)
-                Text("Alles für deine Shlink-Instanz an einem Ort.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(strings["dashboard.title"], style = MaterialTheme.typography.headlineMedium)
+                Text(strings["dashboard.intro"], color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         if (profile != null) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text("AKTIVE INSTANZ", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        Text(strings["dashboard.activeInstance"], style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                         Text(profile.name, style = MaterialTheme.typography.titleLarge)
                         Text(profile.serverUrl, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
         }
-        item { DashboardAction("Short URLs", "Kurzlinks erstellen, durchsuchen und verwalten", "↗") { onNavigate(AppDestination.SHORT_URLS) } }
-        item { DashboardAction("Domains", "Verfügbare Domains ansehen und auswählen", "◎") { onNavigate(AppDestination.DOMAINS) } }
-        item { DashboardAction("Tags", "Kurzlinks thematisch organisieren", "#") { onNavigate(AppDestination.TAGS) } }
+        item { DashboardAction(strings["navigation.shortUrls"], strings["dashboard.shortUrlsDescription"], "↗") { onNavigate(AppDestination.SHORT_URLS) } }
+        item { DashboardAction(strings["navigation.domains"], strings["dashboard.domainsDescription"], "◎") { onNavigate(AppDestination.DOMAINS) } }
+        item { DashboardAction(strings["navigation.tags"], strings["dashboard.tagsDescription"], "#") { onNavigate(AppDestination.TAGS) } }
         item(span = { GridItemSpan(maxLineSpan) }) {
             Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
                 Row(
@@ -315,10 +317,10 @@ private fun DashboardScreen(
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("Instanz konfigurieren", style = MaterialTheme.typography.titleMedium)
-                        Text("Verbindungsprofil und API-Zugang verwalten.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(strings["dashboard.configure"], style = MaterialTheme.typography.titleMedium)
+                        Text(strings["dashboard.configureDescription"], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    SecondaryActionButton(onClick = { onNavigate(AppDestination.INSTANCE_SETTINGS) }) { Text("Öffnen") }
+                    SecondaryActionButton(onClick = { onNavigate(AppDestination.INSTANCE_SETTINGS) }) { Text(strings["dashboard.open"]) }
                 }
             }
         }
@@ -335,43 +337,45 @@ private fun DashboardAction(title: String, description: String, glyph: String, o
             Text(glyph, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
             Text(title, style = MaterialTheme.typography.titleLarge)
             Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            SecondaryActionButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) { Text("Bereich öffnen  →") }
+            SecondaryActionButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) { Text(strings["dashboard.openSection"]) }
         }
     }
 }
 
 @Composable
 private fun InstanceSettingsScreen(profile: ConnectionProfile?, onManageInstances: () -> Unit) {
+    val strings = LocalLocaleStrings.current
     Column(
         Modifier.fillMaxSize().padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("Verbindungsdetails dieser Instanz.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(strings["instances.connectionDetails"], color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (profile != null) {
             Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("AKTIVES PROFIL", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    Text(strings["instances.activeProfile"], style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                     Text(profile.name, style = MaterialTheme.typography.titleLarge)
                     Text(profile.serverUrl, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    Text("API-Zugang", style = MaterialTheme.typography.titleSmall)
-                    Text("Der API-Key wird geschützt gespeichert und aus Sicherheitsgründen nicht angezeigt.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(strings["instances.apiAccess"], style = MaterialTheme.typography.titleSmall)
+                    Text(strings["instances.apiKeyHint"], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
-        OutlinedButton(onClick = onManageInstances) { Text("Profile im Instanz-Manager bearbeiten") }
+        OutlinedButton(onClick = onManageInstances) { Text(strings["instances.manageProfiles"]) }
     }
 }
 
 @Composable
 private fun OfflineStatusBanner(onRetry: () -> Unit) {
+    val strings = LocalLocaleStrings.current
     Surface(color = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Keine Internetverbindung", style = MaterialTheme.typography.titleSmall)
-                Text("API-Daten können derzeit nicht aktualisiert werden.", style = MaterialTheme.typography.bodySmall)
+                Text(strings["common.offline"], style = MaterialTheme.typography.titleSmall)
+                Text(strings["common.offlineDescription"], style = MaterialTheme.typography.bodySmall)
             }
-            TextButton(onClick = onRetry) { Text("Erneut versuchen") }
+            TextButton(onClick = onRetry) { Text(strings["common.retry"]) }
         }
     }
 }
