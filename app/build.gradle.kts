@@ -12,9 +12,9 @@ val manualDebugSigning = listOf(
     "LINKPILOT_KEY_PASSWORD",
 ).all { !System.getenv(it).isNullOrBlank() }
 
-// LinkPilot deliberately uses the same protected DEBUG keystore for both
-// DEBUG and Release builds. The GitHub secret names are LINKPILOT_DEBUG_*;
-// the decoded runner-local path is exposed to Gradle as LINKPILOT_KEYSTORE_PATH.
+// LinkPilot deliberately uses the same protected keystore for DEBUG and
+// Release builds. GitHub Actions supplies the LINKPILOT_* repository secrets;
+// the decoded runner-local path is exposed as LINKPILOT_KEYSTORE_PATH.
 val releaseSigningConfigured = manualDebugSigning
 
 android {
