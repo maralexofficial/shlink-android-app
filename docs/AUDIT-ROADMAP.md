@@ -52,7 +52,7 @@ Die Umsetzung sollte in kleinen Teilpaketen erfolgen. ARC-001 bis ARC-003 sind z
 ### Phase 5 – Stabilität & Performance
 - Audit abgeschlossen; Umsetzung teilweise gestartet.
 - STAB-002 und STAB-003 sind im aktuellen Code bereits durch Generation-/Job-Koordination bzw. serverseitiges DEFAULT-Paging abgedeckt und besitzen Regressionstests.
-- STAB-004 (350-ms-Such-Debounce) und STAB-005 (profilbezogene Retrofit-/OkHttp-Wiederverwendung mit Credential-Fingerprint) wurden umgesetzt; CI und dedizierte Data-Layer-Tests stehen aus.
+- STAB-004 (350-ms-Such-Debounce) und STAB-005 (profilbezogene Retrofit-/OkHttp-Wiederverwendung mit Credential-Fingerprint) wurden umgesetzt. CI #400 stellte einen Fehler beim ersten Profil-State-Reset fest: Suchfilter gingen beim Initialisieren des Profils verloren. Korrektur committed; erneute CI-Verifikation läuft. CI lädt JUnit-XML- und HTML-Testberichte bei jedem Ergebnis als 14-Tage-Artefakt hoch.
 - STAB-001 enthält bereits atomare Mutationsreservierung und Refresh-Generation-Guards; zusätzliche Race-Abdeckung ist offen.
 - STAB-006 bleibt offen; Preview-Lifecycle-/Cache-Regressionstests fehlen.
 - Umsetzung und Abnahmekriterien siehe Behebungsplan Phase 5 am Ende dieses Dokuments.
