@@ -85,7 +85,7 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(strings["short_urls.heading"], style = MaterialTheme.typography.headlineSmall)
-                                Text("${state.totalItems} Einträge in dieser Instanz", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("${state.totalItems} ${strings["short_urls.entriesInInstance"]}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Button(onClick = { showCreate = true }, enabled = state.profileId != null && !state.saving) {
                                 Text(strings["short_urls.create"])
