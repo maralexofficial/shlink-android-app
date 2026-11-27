@@ -4,7 +4,7 @@
   "search": "Search domains",
   "count": "Domains",
   "loading": "Loading domains",
-  "empty": "No domains found",
+  "empty": "No domains yet",
   "error": "Could not load domains",
   "errorDescription": "Check the connection to your Shlink instance and the API permissions.",
   "retry": "Try again",
@@ -15,5 +15,6 @@
   "standard": "DEFAULT",
   "showShortUrls": "Show short URLs for this domain  →",
   "footer": "Domains are managed on the server. LinkPilot displays them and uses them when creating short URLs.",
-  "countLabel": "Domains"
+  "countLabel": "domains",
+  "noMatches": "No matching domains"
 }
