@@ -16,7 +16,7 @@
   "testing": "Testing connection",
   "addTitle": "Add Shlink instance",
   "editTitle": "Edit instance",
-  "apiKeyHint": "The API key is stored securely and is not displayed for security reasons.",
+  "apiKeyHint": "The API key is stored securely on this device and is not displayed in the interface.",
   "checkSave": "Test & save",
   "checkApply": "Test connection & apply",
   "cancel": "Cancel",
@@ -28,5 +28,7 @@
   "connectionDetails": "Connection details for this instance.",
   "activeProfile": "ACTIVE PROFILE",
   "apiAccess": "API access",
-  "manageProfiles": "Manage profiles in the instance manager"
+  "manageProfiles": "Manage profiles in the instance manager",
+  "heroTitle": "Your links. Your control.",
+  "heroIntro": "Manage your self-hosted Shlink instances in one place."
 }
