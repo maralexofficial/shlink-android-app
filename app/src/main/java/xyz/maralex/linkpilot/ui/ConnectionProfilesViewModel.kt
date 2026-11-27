@@ -3,6 +3,7 @@ package xyz.maralex.linkpilot.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -40,27 +41,35 @@ class ConnectionProfilesViewModel(
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(ConnectionProfilesUiState())
     val state: StateFlow<ConnectionProfilesUiState> = mutableState.asStateFlow()
+    private var refreshJob: Job? = null
+    private var refreshGeneration = 0L
 
     init {
         refresh(initialLoad = true)
     }
 
     fun refresh(initialLoad: Boolean = false) {
-        viewModelScope.launch {
-            runCatching { getProfilesUseCase() }
-                .onSuccess { snapshot ->
-                    mutableState.value = mutableState.value.copy(
-                        profiles = snapshot.profiles,
-                        activeProfileId = snapshot.activeProfileId,
-                        isLoading = false,
-                        firstRunRequired = if (initialLoad) snapshot.profiles.isEmpty()
-                            else mutableState.value.firstRunRequired,
-                        error = false,
-                    )
-                }.onFailure {
-                    if (it is CancellationException) throw it
+        refreshJob?.cancel()
+        val generation = ++refreshGeneration
+        refreshJob = viewModelScope.launch {
+            try {
+                val snapshot = getProfilesUseCase()
+                if (generation != refreshGeneration) return@launch
+                mutableState.value = mutableState.value.copy(
+                    profiles = snapshot.profiles,
+                    activeProfileId = snapshot.activeProfileId,
+                    isLoading = false,
+                    firstRunRequired = if (initialLoad) snapshot.profiles.isEmpty()
+                        else mutableState.value.firstRunRequired,
+                    error = false,
+                )
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (_: Exception) {
+                if (generation == refreshGeneration) {
                     mutableState.value = mutableState.value.copy(isLoading = false, error = true)
                 }
+            }
         }
     }
 
@@ -69,10 +78,17 @@ class ConnectionProfilesViewModel(
     }
 
     fun saveProfile(name: String, serverUrl: String, apiKey: String) {
-        if (mutableState.value.saving) return
-        val editingId = mutableState.value.editingProfileId
+        val editingId = synchronized(this) {
+            if (mutableState.value.saving) return
+            mutableState.value = mutableState.value.copy(
+                saving = true,
+                error = false,
+                draftTestResult = null,
+                saveCompleted = false,
+            )
+            mutableState.value.editingProfileId
+        }
         viewModelScope.launch {
-            mutableState.value = mutableState.value.copy(saving = true, error = false, draftTestResult = null, saveCompleted = false)
             try {
                 val result = testConnectionCandidateUseCase(name, serverUrl, apiKey, editingId)
                 mutableState.value = mutableState.value.copy(draftTestResult = result)
@@ -86,9 +102,14 @@ class ConnectionProfilesViewModel(
                     testResults = mutableState.value.testResults + (saved.id to ConnectionTestResult.Connected),
                 )
                 refresh()
-            } catch (exception: Exception) {
-                if (exception is CancellationException) throw exception
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (_: Exception) {
                 mutableState.value = mutableState.value.copy(saving = false, error = true)
+            } finally {
+                if (mutableState.value.saving) {
+                    mutableState.value = mutableState.value.copy(saving = false)
+                }
             }
         }
     }
