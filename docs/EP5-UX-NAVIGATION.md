@@ -25,6 +25,10 @@ Domains und Tags erhalten eigene Screens und sind nicht länger lediglich Dropdo
 - Tags können angezeigt und bei der Erstellung/Bearbeitung von Short URLs zugeordnet werden. Shlink v3 unterstützt keine unabhängigen, unzugeordneten Tags; neue Tags entstehen über Short-URL-Mutationen.
 - Die Tags-Ansicht zeigt daher bestehende Tags und führt zur gefilterten Short-URL-Liste. Neue Tags werden im Short-URL-Editor erfasst und erst beim Speichern des Kurzlinks an Shlink übertragen.
 
+## Drawer-Kategorien (Navigation-Phase 1)
+
+Die globalen Bereiche im Navigation Drawer werden als eigenständige Abschnittsüberschriften dargestellt. „APP“ und „VERWALTUNG“ verwenden den primären Türkis-/Grün-Akzent, eine schmale vertikale Akzentmarkierung, eine kräftigere Typografie und zusätzliche vertikale Abstände. Die Einträge darunter bleiben normale auswählbare Navigationselemente. Die aktive Instanz bleibt als eigener Informationsblock zwischen den beiden Bereichen erhalten.
+
 ## Korrekturumfang
 
 - [x] Eigene HEARO-orientierte Dark-Farbpalette im Design System.
@@ -35,6 +39,7 @@ Domains und Tags erhalten eigene Screens und sind nicht länger lediglich Dropdo
 - [x] Domain- und Tag-Dropdowns aus der Short-URL-Hauptansicht entfernt.
 - [x] Neue Tags direkt beim Erstellen/Bearbeiten einer Short URL erfassbar.
 - [x] Dashboard mit klaren Einstiegen in die drei Hauptbereiche.
+- [x] Drawer-Kategorien „APP“ und „VERWALTUNG“ visuell von Navigationseinträgen abheben.
 - [x] Unit-Tests für Navigation-Back-Stack (Root, Push/Pop, Duplikate und Profil-Einstieg).
 - [ ] Unit-Tests, Android Lint und Debug-Build erfolgreich.
 - [ ] Manuelle Prüfung per DEBUG.apk auf dem Samsung-Gerät: Drawer schließen, vorherigen Screen öffnen und Root-Verhalten prüfen.
