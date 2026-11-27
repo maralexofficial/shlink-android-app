@@ -1,6 +1,6 @@
 {
   "title": "Domains",
-  "intro": "Übersicht der für deine Shlink-Instanz verfügbaren Domains.",
+  "intro": "Übersicht der Domains, die deiner Shlink-Instanz zur Verfügung stehen.",
   "search": "Domains durchsuchen",
   "count": "Domains",
   "loading": "Domains werden geladen",
@@ -9,5 +9,11 @@
   "errorDescription": "Prüfe die Verbindung zur Shlink-Instanz und die API-Berechtigungen.",
   "retry": "Erneut versuchen",
   "select": "Diese Domain verwenden",
-  "default": "Standard-Domain"
+  "default": "Standard-Domain",
+  "loadingDescription": "Daten werden von Shlink abgerufen.",
+  "emptyDescription": "Domains werden auf dem Shlink-Server konfiguriert. Sobald sie dort verfügbar sind, erscheinen sie hier.",
+  "standard": "STANDARD",
+  "showShortUrls": "Kurzlinks dieser Domain anzeigen  →",
+  "footer": "Domains werden serverseitig verwaltet. LinkPilot zeigt sie an und verwendet sie beim Erstellen von Short URLs.",
+  "countLabel": "Domains"
 }
