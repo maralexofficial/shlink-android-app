@@ -41,7 +41,7 @@ private val LinkPilotLightColors = lightColorScheme(
 )
 
 private val LinkPilotShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
+    extraSmall = RoundedCornerShape(12.dp),
     small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(18.dp),
     large = RoundedCornerShape(24.dp),
