@@ -45,7 +45,7 @@ fun TagsScreen(viewModel: ShortUrlsViewModel, onSelectTag: (String) -> Unit) {
                     singleLine = true,
                 )
                 Text(
-                    "${visibleTags.size} Tags",
+                    "${visibleTags.size} ${strings["tags.countLabel"]}",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
