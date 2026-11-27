@@ -43,28 +43,28 @@ jobs:
 
       - name: Validate release signing secrets
         env:
-          KEYSTORE_BASE64: ${{ secrets.LINKPILOT_RELEASE_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.LINKPILOT_RELEASE_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.LINKPILOT_RELEASE_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.LINKPILOT_RELEASE_KEY_PASSWORD }}
+          KEYSTORE_BASE64: ${{ secrets.LINKPILOT_DEBUG_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.LINKPILOT_DEBUG_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.LINKPILOT_DEBUG_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.LINKPILOT_DEBUG_KEY_PASSWORD }}
         shell: bash
         run: |
           set -euo pipefail
           for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
             if [[ -z "${!name}" ]]; then
-              echo "::error::One or more required LINKPILOT_RELEASE signing secrets are missing. See docs/RELEASE-BUILD.md."
+              echo "::error::One or more required LINKPILOT_DEBUG signing secrets are missing. See docs/RELEASE-BUILD.md."
               exit 1
             fi
           done
-          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/linkpilot-release.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/linkpilot-signing.jks"
           test -s "$RUNNER_TEMP/linkpilot-release.jks"
-          echo "LINKPILOT_RELEASE_KEYSTORE_PATH=$RUNNER_TEMP/linkpilot-release.jks" >> "$GITHUB_ENV"
+          echo "LINKPILOT_KEYSTORE_PATH=$RUNNER_TEMP/linkpilot-release.jks" >> "$GITHUB_ENV"
 
       - name: Build signed Release AAB
         env:
-          LINKPILOT_RELEASE_KEYSTORE_PASSWORD: ${{ secrets.LINKPILOT_RELEASE_KEYSTORE_PASSWORD }}
-          LINKPILOT_RELEASE_KEY_ALIAS: ${{ secrets.LINKPILOT_RELEASE_KEY_ALIAS }}
-          LINKPILOT_RELEASE_KEY_PASSWORD: ${{ secrets.LINKPILOT_RELEASE_KEY_PASSWORD }}
+          LINKPILOT_RELEASE_KEYSTORE_PASSWORD: ${{ secrets.LINKPILOT_DEBUG_KEYSTORE_PASSWORD }}
+          LINKPILOT_RELEASE_KEY_ALIAS: ${{ secrets.LINKPILOT_DEBUG_KEY_ALIAS }}
+          LINKPILOT_RELEASE_KEY_PASSWORD: ${{ secrets.LINKPILOT_DEBUG_KEY_PASSWORD }}
         run: ./gradlew --no-daemon clean bundleRelease
 
       - name: Verify AAB signature and package metadata
@@ -89,6 +89,6 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Remove temporary release keystore
+      - name: Remove temporary LinkPilot signing keystore
         if: always()
         run: rm -f "$RUNNER_TEMP/linkpilot-release.jks"
