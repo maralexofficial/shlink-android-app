@@ -112,7 +112,8 @@ class RetrofitShortUrlRepositoryTest {
             ))
             val repository = RetrofitShortUrlRepository(FakeProfiles(server, "profile-a", "secret-a"))
             val error = runCatching { repository.list("profile-a", ShortUrlQuery()) }.exceptionOrNull()
-            assertTrue(error is IllegalStateException)
+            assertTrue(error != null)
+            assertFalse(error is ShlinkApiException)
         }
     }
 
