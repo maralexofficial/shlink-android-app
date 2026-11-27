@@ -1,7 +1,7 @@
-# LinkPilot – Privacy, Data Safety und Play-Store-Prüfung
+# LinkPilot – Technische Datenschutz- und Datenflussdokumentation
 
 **Prüfstand:** 2026-11-27  
-**Status:** Technische Bestandsaufnahme; Veröffentlichung und Betreibererklärung ausstehend.
+**Status:** Interne technische Bestandsaufnahme. Google-Play-Veröffentlichung ist nicht geplant; dieses Dokument dient der Transparenz über Datenflüsse und der Vorbereitung alternativer Distributionswege.
 
 ## 1. Geprüfter technischer Umfang
 
@@ -35,7 +35,7 @@ Die direkt deklarierten Produktionsabhängigkeiten umfassen AndroidX Compose/Act
 
 Die Shlink-Instanz ist ein vom Nutzer bestimmter Server. Der App-Client überträgt Authentifizierungsdaten und die jeweils angeforderten bzw. bearbeiteten Shlink-Daten dorthin. Das ist nicht mit einer Übertragung an einen LinkPilot-Analytics- oder Werbedienst gleichzusetzen.
 
-Google Play definiert Data-Safety-relevante Datenerhebung grundsätzlich als Übertragung von Daten vom Gerät. Daher darf nicht allein aus dem Fehlen eines Entwickler-Telemetrie-Backends geschlossen werden, dass im Data-Safety-Formular pauschal „keine Daten erhoben“ angegeben werden kann. Die konkrete Einordnung der nutzerinitiierten Übertragung an den selbst gewählten Shlink-Server muss vor Abgabe anhand der aktuellen Play-Console-Fragen geprüft und dokumentiert werden.
+Da LinkPilot nicht über Google Play veröffentlicht werden soll, ist keine Play-Console-Data-Safety-Erklärung als Teil dieses Release-Prozesses vorgesehen. Die hier dokumentierten Datenflüsse bleiben dennoch relevant für Nutzertransparenz, die technische Sicherheitsprüfung und gegebenenfalls anwendbare Datenschutzpflichten des jeweiligen Anbieters.
 
 ## 3. Datenlöschung und Konten
 
@@ -45,7 +45,17 @@ Google Play definiert Data-Safety-relevante Datenerhebung grundsätzlich als Üb
 - Das Löschen eines Profils löscht nicht automatisch Short URLs, Besuchsdaten oder andere Inhalte auf der externen Shlink-Instanz. Diese Daten werden vom Betreiber dieser Instanz verwaltet.
 - Ob ein Nutzerkonto auf der Shlink-Instanz besteht, ist von LinkPilot getrennt. Die App stellt im geprüften Umfang keine Funktion zur Löschung eines solchen Serverkontos bereit.
 
-## 4. Google-Play-Anforderungen – vor Veröffentlichung
+## 4. Nicht Bestandteil des geplanten Distributionswegs
+
+Die folgenden Google-Play-spezifischen Aufgaben sind für den derzeit geplanten Release über GitHub, F-Droid oder andere alternative Bezugsquellen nicht vorgesehen:
+
+- Google-Play-Store-Listing und Play-Console-Data-Safety-Formular.
+- Play-App-Signing und Play-Upload-Key-Konfiguration.
+- Play-Console-interne Datenschutzrichtlinien-Verknüpfung.
+
+Diese Abgrenzung hebt keine unabhängig davon bestehenden gesetzlichen oder vertraglichen Datenschutzpflichten auf. Vor einer konkreten Veröffentlichung sind die Anforderungen des gewählten Distributionskanals gesondert zu prüfen.
+
+## 5. Betreiber- und Nutzertransparenz
 
 1. Eine app-spezifische Datenschutzrichtlinie veröffentlichen und sowohl in Play Console als auch innerhalb der App zugänglich machen.
 2. Die Richtlinie muss Entwickler-/Anbieteridentität und Datenschutzkontakt, Datenarten, Zugriffe, Zwecke, Empfänger, Sicherheitsmaßnahmen sowie Speicher- und Löschfristen enthalten.
@@ -66,7 +76,7 @@ Google Play definiert Data-Safety-relevante Datenerhebung grundsätzlich als Üb
 | Löschung | Lokale Profile/Credentials löschbar; Serverinhalte bleiben auf Shlink | Richtlinientext und verständliche Nutzerhinweise |
 | Kontoerstellung | Kein eigenes LinkPilot-Konto im geprüften App-Code | Shlink-Konten sind externe Konten; finalen Funktionsumfang vor Release erneut prüfen |
 
-## 5. Noch benötigte Betreiberangaben
+## 6. Noch benötigte Betreiberangaben
 
 Diese Angaben können nicht aus dem Quellcode abgeleitet werden und müssen vom App-Anbieter festgelegt werden:
 
@@ -76,7 +86,7 @@ Diese Angaben können nicht aus dem Quellcode abgeleitet werden und müssen vom 
 - Verbindliche Aufbewahrungs- und Löschfristen für etwaige Anbieter-/Supportdaten außerhalb der App.
 - Bestätigung, ob außerhalb der geprüften App noch Website-Analytics, Crash-Dienste, Supportsysteme oder andere Anbieter im LinkPilot-Betrieb eingesetzt werden.
 
-## 6. Quellen und Prüfgrenzen
+## 7. Quellen und Prüfgrenzen
 
 - Google Play – [Data safety section](https://support.google.com/googleplay/android-developer/answer/10787469): Definition und Erklärung der Datenerhebung sowie Verantwortung des Entwicklers für vollständige und korrekte Angaben.
 - Google Play – [User Data policy](https://support.google.com/googleplay/android-developer/answer/10144311): Datenschutzrichtlinie, Datenverarbeitung und Offenlegung.
@@ -85,4 +95,4 @@ Diese Angaben können nicht aus dem Quellcode abgeleitet werden und müssen vom 
 
 Diese Bestandsaufnahme ist keine Rechtsberatung und keine abgeschlossene Data-Safety-Erklärung. Google Play weist ausdrücklich darauf hin, dass der Entwickler selbst für die Richtigkeit und Vollständigkeit der Angaben verantwortlich ist.
 
-**Release-Gate P0.7:** offen, bis Anbieterangaben und Datenschutz-URL vorliegen, die URL in der App und Play Console eingebunden ist, der vollständige Dependency-/Datenfluss geprüft und die Data-Safety-Erklärung vom Anbieter bestätigt wurde.
+**P0.7 – neu abgegrenzt:** Google-Play-spezifische Data-Safety- und Store-Abnahmen entfallen für den geplanten Distributionsweg. Die technische Datenflussdokumentation bleibt bestehen. Vor einem konkreten GitHub-/F-Droid-/alternativen Release sind die jeweiligen Kanalvorgaben sowie die erforderlichen Nutzer- und Datenschutzinformationen separat zu prüfen.
