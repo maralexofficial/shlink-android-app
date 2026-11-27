@@ -239,7 +239,9 @@ class RetrofitShortUrlRepository(
             problemType = problem.optString("type").takeIf(String::isNotBlank),
             title = redact(problem.optString("title").takeIf(String::isNotBlank)),
             detail = redact(problem.optString("detail").takeIf(String::isNotBlank)),
-            invalidElements = problem.optJSONArray("invalidElements").toStringList()
+            invalidElements = problem.optJSONArray("invalidElements")
+                ?.let { elements -> runCatching { elements.toStrictStringList() }.getOrDefault(emptyList()) }
+                .orEmpty()
                 .mapNotNull { redact(it) },
             // The HTTP response status is authoritative; retain the payload value only
             // for diagnostics when it is present and numeric.
