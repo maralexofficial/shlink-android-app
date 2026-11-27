@@ -23,12 +23,21 @@ class LocaleStrings private constructor(private val values: Map<String, String>)
         )
 
         fun load(assets: AssetManager, language: String): LocaleStrings {
+            val selectedLanguage = language.takeIf { it == "de" || it == "en" } ?: "de"
+            val fallbackLanguage = if (selectedLanguage == "de") "en" else "de"
             val values = linkedMapOf<String, String>()
-            catalogFiles.forEach { file ->
-                val namespace = file.removeSuffix(".json")
-                val json = assets.open("locales/$language/$file").bufferedReader().use { it.readText() }
-                flatten(JSONObject(json), namespace, values)
+
+            fun loadCatalogs(catalogLanguage: String) {
+                catalogFiles.forEach { file ->
+                    val namespace = file.removeSuffix(".json")
+                    val json = assets.open("locales/$catalogLanguage/$file").bufferedReader().use { it.readText() }
+                    flatten(JSONObject(json), namespace, values)
+                }
             }
+
+            // Load fallback first; the selected language overwrites matching keys.
+            loadCatalogs(fallbackLanguage)
+            loadCatalogs(selectedLanguage)
             return LocaleStrings(values)
         }
 
