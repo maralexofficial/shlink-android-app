@@ -10,5 +10,9 @@
   "offline": "No internet connection",
   "offlineDescription": "API data cannot be refreshed right now.",
   "retry": "Try again",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "starting": "Starting LinkPilot",
+  "loadingProfiles": "Loading saved Shlink instances.",
+  "profilesLoadFailed": "Could not load instances",
+  "profilesLoadFailedDescription": "The local profile store is currently unavailable. Please try again."
 }
