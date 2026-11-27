@@ -234,11 +234,11 @@ private fun InstanceProfileCard(
                 Spacer(Modifier.width(8.dp))
                 Text(strings["instances.testing"], style = MaterialTheme.typography.bodySmall)
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!active) SecondaryActionButton(onClick = onActivate) { Text(strings["instances.setActive"]) }
                 SecondaryActionButton(onClick = onTest, enabled = !testing) { Text(strings["instances.test"]) }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SecondaryActionButton(onClick = onEdit) { Text(strings["instances.edit"]) }
                 DestructiveActionButton(onClick = onDelete) { Text(strings["instances.delete"]) }
             }
