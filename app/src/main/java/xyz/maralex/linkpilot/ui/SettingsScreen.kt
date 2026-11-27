@@ -190,9 +190,9 @@ private fun AboutSettingsContent(strings: LocaleStrings) {
     val uriHandler = LocalUriHandler.current
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         SettingsCard {
-            Text(strings["settings.about.m aralex".replace(" ", "")], style = MaterialTheme.typography.titleLarge)
+            Text(strings["settings.about.maralex"], style = MaterialTheme.typography.titleLarge)
             Text(
-                strings["settings.about.m aralexDescription".replace(" ", "")],
+                strings["settings.about.maralexDescription"],
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
