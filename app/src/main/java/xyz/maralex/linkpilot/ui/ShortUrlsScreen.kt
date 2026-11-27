@@ -244,24 +244,56 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
         )
     }
     state.selected?.let { selected ->
-        AlertDialog(
+        LinkPilotLinkPilotAlertDialog(
             onDismissRequest = viewModel::closeDetails,
             title = { Text(selected.title ?: selected.shortCode) },
             text = {
                 Column(
-                    Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    Text(selected.shortUrl, color = MaterialTheme.colorScheme.primary)
-                    Text(selected.longUrl, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    selected.domain?.let { Text(strings["short_urls.domainInfo"].replace("{domain}", it)) }
-                    Text(strings["short_urls.visits"].replace("{count}", selected.totalVisits.toString()))
-                    selected.validSince?.let { Text(strings["short_urls.validSince"].replace("{date}", it)) }
-                    selected.validUntil?.let { Text(strings["short_urls.validUntil"].replace("{date}", it)) }
-                    selected.maxVisits?.let { Text(strings["short_urls.maxVisits"].replace("{count}", it.toString())) }
-                    Text(strings["short_urls.slugReadonly"], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(strings["short_urls.tagsInfo"].replace("{tags}", selected.tags.joinToString().ifBlank { "—" }))
-                    Text(strings["short_urls.created"].replace("{date}", selected.dateCreated), style = MaterialTheme.typography.bodySmall)
+                    LinkPilotCard(
+                        contentPadding = 16.dp,
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    ) {
+                        Text(
+                            selected.shortUrl,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
+                        Text(
+                            strings["short_urls.slugReadonly"],
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f),
+                        )
+                    }
+                    LinkPilotCard(contentPadding = 16.dp) {
+                        Text(strings["short_urls.destinationQuestion"], style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            selected.longUrl,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        selected.domain?.let {
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            Text(strings["short_urls.domainInfo"].replace("{domain}", it), style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                    LinkPilotCard(contentPadding = 16.dp) {
+                        Text(strings["short_urls.visits"].replace("{count}", selected.totalVisits.toString()), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
+                    }
+                    LinkPilotCard(contentPadding = 16.dp) {
+                        Text(strings["short_urls.tagsInfo"].replace("{tags}", selected.tags.joinToString().ifBlank { "—" }))
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        selected.validSince?.let { Text(strings["short_urls.validSince"].replace("{date}", it)) }
+                        selected.validUntil?.let { Text(strings["short_urls.validUntil"].replace("{date}", it)) }
+                        selected.maxVisits?.let { Text(strings["short_urls.maxVisits"].replace("{count}", it.toString())) }
+                        Text(
+                            strings["short_urls.created"].replace("{date}", selected.dateCreated),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             },
             confirmButton = {
@@ -270,7 +302,7 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
                 }
             },
             dismissButton = {
-                Row {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     DestructiveActionButton(onClick = { deleteTarget = selected }) { Text(strings["short_urls.delete"]) }
                     SecondaryActionButton(onClick = viewModel::closeDetails) { Text(strings["common.cancel"]) }
                 }
