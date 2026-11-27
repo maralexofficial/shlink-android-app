@@ -75,6 +75,7 @@ private fun StartupStatusScreen(
     loading: Boolean,
     onRetry: () -> Unit,
 ) {
+    val strings = LocalLocaleStrings.current
     Box(Modifier.fillMaxSize().padding(28.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
         Card(
             modifier = Modifier.fillMaxWidth(),
