@@ -66,5 +66,9 @@
   "rateLimitError": "Too many requests. Please wait a moment.",
   "serverError": "The Shlink server reported an error.",
   "validationError": "The server rejected the submitted values.",
-  "genericLoadError": "An error occurred while loading short URLs."
+  "genericLoadError": "An error occurred while loading short URLs.",
+  "emptyDescription": "Create your first short URL to get started.",
+  "page": "Page {page} of {pages} · {total} entries",
+  "previous": "Previous",
+  "nextPage": "Next"
 }
