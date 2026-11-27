@@ -1,3 +1,13 @@
 {
-  "settings": { "title": "App-Einstellungen", "appearance": "Aussehen", "language": "Sprache", "about": "Über" }
+  "settings": "Einstellungen",
+  "dashboard": "Dashboard",
+  "shortUrls": "Short URLs",
+  "domains": "Domains",
+  "tags": "Tags",
+  "instanceManager": "Instanz-Manager",
+  "instanceSettings": "Instanzeinstellungen",
+  "subtitle": "Deine Shlink-Verwaltung",
+  "tagline": "Self-hosted. Unter deiner Kontrolle.",
+  "appSection": "APP",
+  "managementSection": "VERWALTUNG"
 }
