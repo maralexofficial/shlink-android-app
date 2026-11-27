@@ -58,7 +58,7 @@ fun DomainsScreen(viewModel: ShortUrlsViewModel, onSelectDomain: (String) -> Uni
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(if (search.isBlank()) "Noch keine Domains gefunden" else "Keine passenden Domains", style = MaterialTheme.typography.titleMedium)
+                        Text(if (search.isBlank()) strings["domains.empty"] else strings["domains.noMatches"], style = MaterialTheme.typography.titleMedium)
                         Text(strings["domains.emptyDescription"], color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
