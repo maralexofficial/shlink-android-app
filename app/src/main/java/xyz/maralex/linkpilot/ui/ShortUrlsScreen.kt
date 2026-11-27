@@ -328,7 +328,7 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
         )
     }
     deleteTarget?.let { selected ->
-        AlertDialog(
+        LinkPilotAlertDialog(
             onDismissRequest = { deleteTarget = null },
             title = { Text(strings["short_urls.delete"]) },
             text = { Text(strings["short_urls.confirmDelete"].replace("{url}", selected.shortUrl)) },
@@ -345,11 +345,11 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
 @Composable
 private fun ShortUrlCard(item: ShortUrl, onClick: () -> Unit) {
     val strings = LocalLocaleStrings.current
-    Card(
+    LinkPilotCard(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        contentPadding = 18.dp,
     ) {
-        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.Top,
@@ -375,6 +375,7 @@ private fun ShortUrlCard(item: ShortUrl, onClick: () -> Unit) {
                 Text(item.tags.joinToString("  ·  "), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }
         }
+    }
 }
 
 @Composable
@@ -548,7 +549,7 @@ private fun ShortUrlEditorDialog(
     var newTag by remember(initial) { mutableStateOf("") }
     val creating = initial == null
     val validUrl = runCatching { Uri.parse(longUrl.trim()).let { it.scheme in setOf("http", "https") && !it.host.isNullOrBlank() } }.getOrDefault(false)
-    AlertDialog(
+    LinkPilotAlertDialog(
         onDismissRequest = { if (!saving) onDismiss() },
         containerColor = MaterialTheme.colorScheme.surface,
         titleContentColor = MaterialTheme.colorScheme.onSurface,
