@@ -58,7 +58,7 @@ fun LinkPilotAlertDialog(
         title = title,
         text = text,
         confirmButton = confirmButton,
-        dismissButton = dismissButton,
+        dismissButton = { dismissButton?.invoke() },
         shape = MaterialTheme.shapes.extraLarge,
         containerColor = MaterialTheme.colorScheme.surface,
         iconContentColor = MaterialTheme.colorScheme.primary,
