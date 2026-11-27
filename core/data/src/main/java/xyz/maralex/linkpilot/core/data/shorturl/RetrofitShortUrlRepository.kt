@@ -77,6 +77,7 @@ class ShlinkApiException(
     val title: String?,
     val detail: String?,
     val invalidElements: List<String>,
+    val problemStatus: Int?,
 ) : Exception(title ?: "Shlink request failed with HTTP $status.")
 
 class RetrofitShortUrlRepository(
@@ -228,13 +229,21 @@ class RetrofitShortUrlRepository(
 
     private fun Response<ResponseBody>.toShlinkException(payload: String, apiKey: String): ShlinkApiException {
         val problem = try { JSONObject(payload) } catch (_: Exception) { JSONObject() }
+        val secret = apiKey.takeIf(String::isNotBlank)
+        fun redact(value: String?): String? = value?.let { text ->
+            secret?.let { text.replace(it, "[redacted]") } ?: text
+        }
+        val payloadStatus = (problem.opt("status") as? Number)?.toInt()
         return ShlinkApiException(
             status = code(),
             problemType = problem.optString("type").takeIf(String::isNotBlank),
-            title = problem.optString("title").takeIf(String::isNotBlank)?.replace(apiKey, "[redacted]"),
-            detail = problem.optString("detail").takeIf(String::isNotBlank)?.replace(apiKey, "[redacted]"),
+            title = redact(problem.optString("title").takeIf(String::isNotBlank)),
+            detail = redact(problem.optString("detail").takeIf(String::isNotBlank)),
             invalidElements = problem.optJSONArray("invalidElements").toStringList()
-                .map { it.replace(apiKey, "[redacted]") },
+                .mapNotNull { redact(it) },
+            // The HTTP response status is authoritative; retain the payload value only
+            // for diagnostics when it is present and numeric.
+            problemStatus = payloadStatus,
         )
     }
 }
