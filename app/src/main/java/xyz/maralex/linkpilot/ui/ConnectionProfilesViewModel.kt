@@ -43,6 +43,7 @@ class ConnectionProfilesViewModel(
     val state: StateFlow<ConnectionProfilesUiState> = mutableState.asStateFlow()
     private var refreshJob: Job? = null
     private var refreshGeneration = 0L
+    private var profileMutationInProgress = false
 
     init {
         refresh(initialLoad = true)
@@ -79,7 +80,8 @@ class ConnectionProfilesViewModel(
 
     fun saveProfile(name: String, serverUrl: String, apiKey: String) {
         val editingId = synchronized(this) {
-            if (mutableState.value.saving) return
+            if (profileMutationInProgress) return
+            profileMutationInProgress = true
             mutableState.value = mutableState.value.copy(
                 saving = true,
                 error = false,
@@ -107,8 +109,11 @@ class ConnectionProfilesViewModel(
             } catch (_: Exception) {
                 mutableState.value = mutableState.value.copy(saving = false, error = true)
             } finally {
-                if (mutableState.value.saving) {
-                    mutableState.value = mutableState.value.copy(saving = false)
+                synchronized(this@ConnectionProfilesViewModel) {
+                    profileMutationInProgress = false
+                    if (mutableState.value.saving) {
+                        mutableState.value = mutableState.value.copy(saving = false)
+                    }
                 }
             }
         }
@@ -123,28 +128,46 @@ class ConnectionProfilesViewModel(
     }
 
     fun setActive(profileId: String) {
+        if (!reserveProfileMutation()) return
         viewModelScope.launch {
-            runCatching { setActiveProfileUseCase(profileId) }
-                .onSuccess { refresh() }
-                .onFailure {
-                    if (it is CancellationException) throw it
-                    mutableState.value = mutableState.value.copy(error = true)
-                }
+            try {
+                setActiveProfileUseCase(profileId)
+                refresh()
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (_: Exception) {
+                mutableState.value = mutableState.value.copy(error = true)
+            } finally {
+                releaseProfileMutation()
+            }
         }
     }
 
     fun deleteProfile(profileId: String) {
+        if (!reserveProfileMutation()) return
         viewModelScope.launch {
-            runCatching { deleteProfileUseCase(profileId) }
-                .onSuccess {
-                    mutableState.value = mutableState.value.copy(testResults = mutableState.value.testResults - profileId)
-                    refresh()
-                }
-                .onFailure {
-                    if (it is CancellationException) throw it
-                    mutableState.value = mutableState.value.copy(error = true)
-                }
+            try {
+                deleteProfileUseCase(profileId)
+                mutableState.value = mutableState.value.copy(testResults = mutableState.value.testResults - profileId)
+                refresh()
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (_: Exception) {
+                mutableState.value = mutableState.value.copy(error = true)
+            } finally {
+                releaseProfileMutation()
+            }
         }
+    }
+
+    private fun reserveProfileMutation(): Boolean = synchronized(this) {
+        if (profileMutationInProgress) return@synchronized false
+        profileMutationInProgress = true
+        true
+    }
+
+    private fun releaseProfileMutation() {
+        synchronized(this) { profileMutationInProgress = false }
     }
 
     fun testProfile(profileId: String) {
