@@ -330,6 +330,7 @@ private fun DashboardScreen(
 
 @Composable
 private fun DashboardAction(title: String, description: String, glyph: String, onClick: () -> Unit) {
+    val strings = LocalLocaleStrings.current
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
