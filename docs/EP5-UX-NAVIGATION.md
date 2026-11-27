@@ -1,11 +1,11 @@
 # EP5 – First-Run, HEARO Dark Theme und fachliche Navigation
 
 **Stand:** 2026-11-26  
-**Status:** Navigation implementiert; automatisierte Prüfungen und manuelle Geräteabnahme ausstehend
+**Status:** Navigation und Theme-Auswahl implementiert; manuelle Geräteabnahme ausstehend
 
 ## Verbindliche Designrichtung
 
-HEARO dient als visuelle Referenz. Dark Mode wird zuerst und als einziger aktiver Modus umgesetzt. Die Palette verwendet ein tiefes Navy als App-Hintergrund, dunklere Navy-Flächen für Navigation und Karten, Türkis/Grün als Primärakzent sowie kontrastreiche helle und gedämpfte Texte. Material-3-Standardfarben dürfen nicht ungeprüft durchscheinen.
+HEARO dient als visuelle Referenz. Dark Mode bleibt die primäre Designreferenz; zusätzlich steht eine helle Variante mit derselben Navy-/Türkis-/Grün-Markenpalette zur Verfügung. Die Palette verwendet ein tiefes Navy als App-Hintergrund, dunklere Navy-Flächen für Navigation und Karten, Türkis/Grün als Primärakzent sowie kontrastreiche helle und gedämpfte Texte. Material-3-Standardfarben dürfen nicht ungeprüft durchscheinen.
 
 ## Informationsarchitektur
 
@@ -33,7 +33,7 @@ Die globalen Bereiche im Navigation Drawer werden als eigenständige Abschnitts�
 
 Die App-Einstellungen sind in drei Bereiche gegliedert: „Aussehen“, „Sprache“ und „Über“. Ab einer verfügbaren Breite von 600 dp erscheinen horizontale Tabs. Unterhalb von 600 dp werden die Tab-Auswahlen vertikal angeordnet. Die Inhalte bleiben innerhalb des verfügbaren Platzes scrollbar; Tab-Beschriftungen werden nicht abgeschnitten. Die vorhandene Navy-/Türkis-/Grün-Farbpalette bleibt erhalten.
 
-- „Aussehen“ enthält die bestehende Erscheinungsbild-/Dark-Mode-Karte.
+- „Aussehen“ bietet die Auswahl „Systemstandard“, „Hell“ und „Dunkel“. Die Auswahl wird global gespeichert, sofort angewendet und ist unabhängig von der aktiven Shlink-Instanz. „Systemstandard“ folgt `isSystemInDarkTheme()` von Android.
 - „Sprache“ erhält eine eigene Karte; die Auswahlfunktion selbst gehört zu Phase 4.
 - „Über“ bündelt „Über Maralex“ und „Über LinkPilot“ in einem Tab.
 - Die Tabs behalten ihre Auswahl bei einer normalen Neudarstellung des Screens; beim Verlassen und erneuten Öffnen startet die Ansicht wieder bei „Aussehen“.
@@ -52,11 +52,14 @@ Die App-Einstellungen sind in drei Bereiche gegliedert: „Aussehen“, „Sprac
 - [x] Einstellungen in „Aussehen“, „Sprache“ und „Über“ gliedern.
 - [x] Responsive Tab-Anordnung: horizontal ab 600 dp, vertikal darunter.
 - [x] Bestehende Über-Maralex- und Über-LinkPilot-Inhalte im Tab „Über“ bündeln.
-- [ ] UI-/JVM-Regressionstests, Android Lint und Debug-Build erfolgreich.
+- [x] Theme-Auswahl „Systemstandard“, „Hell“ und „Dunkel“ mit persistenter DataStore-Speicherung.
+- [x] Systemmodus folgt der Android-Systemdarstellung; explizite Modi überschreiben sie.
+- [x] Separate Light-Farbpalette mit LinkPilot-Akzentfarben.
+- [x] JVM-Regressionstests für Theme-Auflösung und gespeicherte Werte.
 - [x] Unit-Tests für Navigation-Back-Stack (Root, Push/Pop, Duplikate und Profil-Einstieg).
-- [ ] Unit-Tests, Android Lint und Debug-Build erfolgreich.
+- [ ] Vollständige CI mit Unit-Tests, Android Lint sowie Debug- und Release-Build erfolgreich.
 - [ ] Manuelle Prüfung per DEBUG.apk auf dem Samsung-Gerät: Drawer schließen, vorherigen Screen öffnen und Root-Verhalten prüfen.
 
 ## Abnahme
 
-EP5 bleibt offen, bis der reguläre CI-Lauf grün ist und die Navigation per DEBUG.apk auf einem realen Gerät geprüft wurde. Es werden keine Android-Emulatoren in CI gestartet. Die funktionale Theme-Auswahl und die Sprachauswahl bleiben den Phasen 3 und 4 vorbehalten. Light Mode ist nicht Bestandteil dieser Korrekturrunde.
+EP5 bleibt offen, bis der reguläre CI-Lauf grün ist und die Navigation per DEBUG.apk auf einem realen Gerät geprüft wurde. Es werden keine Android-Emulatoren in CI gestartet. Die Sprachauswahl bleibt Phase 4 vorbehalten. Für Phase 4 sind Sprachressourcen verbindlich nach Sprachordnern (`de/`, `en/` usw.) zu organisieren. Jede Sprache enthält mehrere JSON-Dateien mit identischer Dateistruktur und identischen Keys; nur die übersetzten Werte unterscheiden sich.
