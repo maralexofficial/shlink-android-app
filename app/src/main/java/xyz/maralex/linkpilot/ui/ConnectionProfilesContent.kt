@@ -156,7 +156,7 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
     }
 
     if (showEditor) {
-        AlertDialog(
+        LinkPilotAlertDialog(
             onDismissRequest = {
                 if (!state.saving) {
                     closeEditor()
@@ -195,7 +195,7 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
     }
 
     profilePendingDelete?.let { profile ->
-        AlertDialog(
+        LinkPilotAlertDialog(
             onDismissRequest = { profilePendingDelete = null },
             title = { Text(strings["instances.delete"]) },
             text = { Text(strings["instances.deleteConfirm"].replace("{name}", profile.name)) },
@@ -217,7 +217,7 @@ private fun InstanceProfileCard(
     onDelete: () -> Unit,
 ) {
     val strings = LocalLocaleStrings.current
-    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+    LinkPilotCard(modifier = Modifier.fillMaxWidth(), contentPadding = 20.dp) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Text(profile.name, style = MaterialTheme.typography.titleLarge)
