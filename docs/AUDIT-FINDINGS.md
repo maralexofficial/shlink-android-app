@@ -215,13 +215,24 @@
 
 ### UI-004 – Theme-Parameter hat keine Wirkung
 
-- **Status:** Offen – Audit-Finding, Umsetzung nicht freigegeben
+- **Status:** Behoben – Light-/Dark-Schemes sind auswählbar und werden durch die App-Einstellung gesteuert.
 - **Priorität:** Niedrig
 - **Datei:** core/designsystem/src/main/java/xyz/maralex/linkpilot/core/designsystem/LinkPilotTheme.kt
-- **Befund:** LinkPilotTheme(darkTheme: Boolean = true, ...) akzeptiert darkTheme, verwendet aber unabhängig vom Parameter stets LinkPilotDarkColors.
-- **Risiko:** Die Theme-API suggeriert eine Umschaltbarkeit, die nicht implementiert ist. Aufrufer können einen Parameter übergeben, ohne dass sich die Darstellung ändert.
-- **Behebungsplan:** Solange Dark Mode die verbindliche einzige Variante ist, den wirkungslosen Parameter entfernen und Aufrufstellen anpassen. Falls Light Mode separat freigegeben wird, stattdessen echte Light-/Dark-Schemes samt Systemmodus-Auswahl implementieren.
-- **Verifikation:** Theme-Aufrufstellen kompilieren; Tests/Previews bestätigen das tatsächlich unterstützte Scheme; keine wirkungslosen Theme-Parameter verbleiben.
+- **Befund:** Der ursprüngliche Befund ist durch die Theme-Implementierung behoben: darkTheme wählt LinkPilotDarkColors oder LinkPilotLightColors.
+- **Umsetzung Phase 6.2:** Typografie-Hierarchie und zentrale Shape-Tokens ergänzt; Farben bleiben semantisch über MaterialTheme.colorScheme referenziert.
+- **Verifikation:** JVM-/Lint-/Build-CI und manuelle Theme-Prüfung auf dem Android-Gerät; Geräteabnahme bleibt erforderlich.
+
+
+### UI-005 – Wiederkehrende UI-Elemente besitzen keine durchgängige gemeinsame Gestaltung
+
+- **Status:** Teilweise behoben – Phase 6.2 implementiert, CI-/Geräteabnahme offen
+- **Priorität:** Mittel
+- **Dateien:** `core/designsystem/src/main/java/xyz/maralex/linkpilot/core/designsystem/LinkPilotTheme.kt`, `app/src/main/java/xyz/maralex/linkpilot/ui/LinkPilotComponents.kt` sowie Short-URL-, Profil- und Settings-Screens
+- **Befund:** Cards, Dialoge, Buttons, Typografie, Rundungen und Abstände wurden an mehreren Stellen lokal gestaltet. Dadurch variierten Hierarchie, Touch-Höhe, Oberflächen und Aktionsdarstellung zwischen Screens.
+- **Risiko:** Inkonsistente Bedienung und visuelle Qualität; Änderungen müssen mehrfach und uneinheitlich gepflegt werden.
+- **Umsetzung Phase 6.2:** Typografie und Shape-Tokens zentralisiert; `LinkPilotCard` und `LinkPilotAlertDialog` ergänzt; Aktionsbuttons und Statusbanner vereinheitlicht. Profil-, Settings- und Short-URL-Oberflächen sowie die Short-URL-Detailansicht auf die gemeinsamen Komponenten umgestellt.
+- **Restarbeit:** Weitere Screen-Cards und Eingabefelder im Zuge der Folgephasen schrittweise auf die Basiskomponenten umstellen. First-Run ist Phase 6.3, URL-Preview Phase 6.4 und Allgemein-Tab Phase 6.5.
+- **Verifikation:** CI mit JVM-Tests, Lint sowie Debug-/Release-Assembly; danach manuelle Prüfung auf dem Zielgerät für Dark/Light, Dialoggrößen, Touch-Ziele, lange Texte und Scrollverhalten.
 
 
 ## Stabilität & Performance (Phase 5)
