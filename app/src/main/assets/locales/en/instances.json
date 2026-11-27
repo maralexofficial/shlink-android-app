@@ -30,5 +30,10 @@
   "apiAccess": "API access",
   "manageProfiles": "Manage profiles in the instance manager",
   "heroTitle": "Your links. Your control.",
-  "heroIntro": "Manage your self-hosted Shlink instances in one place."
+  "heroIntro": "Manage your self-hosted Shlink instances in one place.",
+  "profileCount": "saved profiles",
+  "profileName": "Profile name",
+  "serverUrl": "Shlink server URL (HTTPS)",
+  "apiKey": "API key",
+  "serverUrlHint": "https://shlink.example.com"
 }
