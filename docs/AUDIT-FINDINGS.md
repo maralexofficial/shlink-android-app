@@ -274,14 +274,13 @@
 
 ### STAB-006 – URL-Vorschau-Lifecycle und Cacheverhalten sind nicht automatisiert abgesichert
 
-- **Status:** Offen – Testlücke
+- **Status:** Teilweise umgesetzt – WebView-Lifecycle-Verifikation bleibt offen
 - **Priorität:** Niedrig
-- **Datei:** app/src/main/java/xyz/maralex/linkpilot/ui/ShortUrlsScreen.kt
-- **Befund:** UrlPreviewCache implementiert bereits Semaphore(1), 12-Sekunden-Timeout, Cancellation-Dispose, WebView.destroy(), 7-Tage-TTL und 40-MiB-Cache-Pruning. Es fehlen jedoch dedizierte Tests, die diese Schutzmechanismen unter parallelen Aufrufen, Timeout, Cancellation, ungültigen URLs und Cache-Pruning absichern.
-- **Risiko:** Regressionen können zu hängenbleibenden WebViews, unnötiger Renderlast oder wachsendem Cache führen, ohne durch bestehende Tests erkannt zu werden.
-- **Behebungsplan:** Preview-Renderer und Cache-Zugriff testbar kapseln; Tests für Semaphore-Limit, Timeout, Cancellation/Dispose, Cache-Hit/TTL und Größenbegrenzung ergänzen. UI-/WebView-spezifische Tests auf Android-Gerät separat halten.
-- **Verifikation:** Unit-/Instrumentationsfälle für alle genannten Pfade; wiederholtes Öffnen/Schließen von Preview-Karten auf Gerät und Kontrolle, dass WebViews freigegeben und Cache-Gesamtgröße begrenzt bleiben.
-
+- **Datei:** app/src/main/java/xyz/maralex/linkpilot/ui/ShortUrlsScreen.kt; app/src/main/java/xyz/maralex/linkpilot/ui/UrlPreviewCachePolicy.kt
+- **Befund:** Preview-Renderer nutzt weiterhin Semaphore(1), 12-Sekunden-Timeout, Cancellation-Dispose, WebView.destroy(), 7-Tage-TTL und 40-MiB-Pruning. TTL- und Pruning-Entscheidungen wurden in eine reine Policy extrahiert und erhalten JVM-Regressionstests.
+- **Risiko:** WebView-spezifische Regressionen bei Timeout, Cancellation und Dispose können ohne Geräteprüfung nicht vollständig durch JVM-Tests ausgeschlossen werden.
+- **Behebungsplan:** Cache-Policy-Tests für TTL und Pruning ausführen; Lifecycle-Pfade weiterhin auf echtem Gerät manuell prüfen. Keine Android-Instrumentation-/Emulator-Tests gemäß Projektvorgabe.
+- **Verifikation:** UrlPreviewCachePolicyTest deckt Ablaufzeit, zukünftige Zeitstempel, älteste zuerst zu löschende Dateien und Größenlimit ab. WebView-Timeout/Cancellation/Dispose bleiben manuelle Abnahmepunkte.
 
 ## Tests & CI/CD (Phase 6)
 
