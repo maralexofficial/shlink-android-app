@@ -75,7 +75,7 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(strings["short_urls.heading"], style = MaterialTheme.typography.headlineSmall)
-                                Text("${state.totalItems} Einträge in dieser Instanz", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("${state.totalItems} ${strings["short_urls.entriesInInstance"]}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Button(onClick = { showCreate = true }, modifier = Modifier.fillMaxWidth(), enabled = state.profileId != null && !state.saving) {
                                 Text(strings["short_urls.create"])
@@ -88,7 +88,7 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
                                 Text("${state.totalItems} Einträge in dieser Instanz", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Button(onClick = { showCreate = true }, enabled = state.profileId != null && !state.saving) {
-                                Text(stringResource(R.string.short_urls_create))
+                                Text(strings["short_urls.create"])
                             }
                         }
                     }
@@ -279,7 +279,7 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
     }
     editTarget?.let { selected ->
         ShortUrlEditorDialog(
-            title = stringResource(R.string.short_urls_edit),
+            title = strings["short_urls.edit"],
             initial = selected,
             domains = emptyList(),
             tags = state.availableTags,
@@ -298,14 +298,14 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
     deleteTarget?.let { selected ->
         AlertDialog(
             onDismissRequest = { deleteTarget = null },
-            title = { Text(stringResource(R.string.short_urls_delete)) },
+            title = { Text(strings["short_urls.delete"]) },
             text = { Text(strings["short_urls.confirmDelete"].replace("{url}", selected.shortUrl)) },
             confirmButton = {
                 DestructiveActionButton(onClick = { viewModel.delete(selected); deleteTarget = null }) {
                     Text(stringResource(R.string.short_urls_delete), color = MaterialTheme.colorScheme.error)
                 }
             },
-            dismissButton = { SecondaryActionButton(onClick = { deleteTarget = null }) { Text(stringResource(R.string.cancel_edit)) } },
+            dismissButton = { SecondaryActionButton(onClick = { deleteTarget = null }) { Text(strings["common.cancel"]) } },
         )
     }
 }
@@ -336,7 +336,7 @@ private fun ShortUrlCard(item: ShortUrl, onClick: () -> Unit) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(stringResource(R.string.short_urls_visits, item.totalVisits), style = MaterialTheme.typography.labelMedium)
+                Text(strings["short_urls.visits"].replace("{count}", item.totalVisits.toString()), style = MaterialTheme.typography.labelMedium)
                 SecondaryActionButton(onClick = onClick) { Text(strings["short_urls.showDetails"]) }
             }
             if (item.tags.isNotEmpty()) {
