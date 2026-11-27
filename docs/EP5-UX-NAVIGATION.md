@@ -34,7 +34,7 @@ Die globalen Bereiche im Navigation Drawer werden als eigenständige Abschnitts�
 Die App-Einstellungen sind in drei Bereiche gegliedert: „Aussehen“, „Sprache“ und „Über“. Ab einer verfügbaren Breite von 600 dp erscheinen horizontale Tabs. Unterhalb von 600 dp werden die Tab-Auswahlen vertikal angeordnet. Die Inhalte bleiben innerhalb des verfügbaren Platzes scrollbar; Tab-Beschriftungen werden nicht abgeschnitten. Die vorhandene Navy-/Türkis-/Grün-Farbpalette bleibt erhalten.
 
 - „Aussehen“ bietet die Auswahl „Systemstandard“, „Hell“ und „Dunkel“. Die Auswahl wird global gespeichert, sofort angewendet und ist unabhängig von der aktiven Shlink-Instanz. „Systemstandard“ folgt `isSystemInDarkTheme()` von Android.
-- „Sprache“ erhält eine eigene Karte; die Auswahlfunktion selbst gehört zu Phase 4.
+- „Sprache“ bietet „Systemstandard“, „Deutsch“ und „Englisch“. Die Auswahl wird global in DataStore gespeichert und sofort angewendet.
 - „Über“ bündelt „Über Maralex“ und „Über LinkPilot“ in einem Tab.
 - Die Tabs behalten ihre Auswahl bei einer normalen Neudarstellung des Screens; beim Verlassen und erneuten Öffnen startet die Ansicht wieder bei „Aussehen“.
 
@@ -57,9 +57,13 @@ Die App-Einstellungen sind in drei Bereiche gegliedert: „Aussehen“, „Sprac
 - [x] Separate Light-Farbpalette mit LinkPilot-Akzentfarben.
 - [x] JVM-Regressionstests für Theme-Auflösung und gespeicherte Werte.
 - [x] Unit-Tests für Navigation-Back-Stack (Root, Push/Pop, Duplikate und Profil-Einstieg).
+- [x] Sprachauswahl „Systemstandard“, „Deutsch“ und „Englisch“ mit persistenter Speicherung.
+- [x] JSON-Kataloge für Deutsch und Englisch mit identischen Dateien und Keys.
+- [x] Sprachressourcen in `app/src/main/assets/locales/{de,en}/` mit `common.json`, `navigation.json` und `settings.json`.
+- [x] JVM-Regressionstests für Sprachauflösung und Fallback.
 - [ ] Vollständige CI mit Unit-Tests, Android Lint sowie Debug- und Release-Build erfolgreich.
 - [ ] Manuelle Prüfung per DEBUG.apk auf dem Samsung-Gerät: Drawer schließen, vorherigen Screen öffnen und Root-Verhalten prüfen.
 
 ## Abnahme
 
-EP5 bleibt offen, bis der reguläre CI-Lauf grün ist und die Navigation per DEBUG.apk auf einem realen Gerät geprüft wurde. Es werden keine Android-Emulatoren in CI gestartet. Die Sprachauswahl bleibt Phase 4 vorbehalten. Für Phase 4 sind Sprachressourcen verbindlich nach Sprachordnern (`de/`, `en/` usw.) zu organisieren. Jede Sprache enthält mehrere JSON-Dateien mit identischer Dateistruktur und identischen Keys; nur die übersetzten Werte unterscheiden sich.
+EP5 bleibt offen, bis der reguläre CI-Lauf grün ist und die Navigation per DEBUG.apk auf einem realen Gerät geprüft wurde. Es werden keine Android-Emulatoren in CI gestartet. Phase 4 implementiert die Sprachwahl und das JSON-Katalog-Grundgerüst. Aktuell werden die Einstellungen lokalisiert; weitere App-Bereiche müssen die gemeinsamen Kataloge schrittweise verwenden. Neue Sprachen erhalten eigene Sprachordner mit denselben JSON-Dateien, derselben Struktur und denselben Keys.
