@@ -37,5 +37,15 @@
   "apiKey": "API key",
   "serverUrlHint": "https://shlink.example.com",
   "apiKeyOptional": "API key (optional)",
-  "saveError": "Could not save profile. Check your input."
+  "saveError": "Could not save profile. Check your input.",
+  "resultConnected": "Connection established successfully.",
+  "resultUnauthorized": "Authentication failed. Check your API key.",
+  "resultCredentialUnavailable": "The stored API key is unavailable.",
+  "resultForbidden": "The server denied access. Check the API permissions.",
+  "resultUnreachable": "The Shlink server is unreachable.",
+  "resultNetworkError": "A network error occurred while connecting.",
+  "resultDnsError": "The server name could not be resolved.",
+  "resultTlsError": "The secure TLS connection failed.",
+  "resultTimeout": "The connection attempt timed out.",
+  "resultApiError": "Shlink reported an API error (HTTP {status})."
 }
