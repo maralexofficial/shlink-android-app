@@ -1,4 +1,13 @@
 {
-  "language": { "system": "Systemstandard", "german": "Deutsch", "english": "Englisch" },
-  "actions": { "selected": "AUSGEWÄHLT" }
+  "language": {
+    "system": "Systemstandard",
+    "german": "Deutsch",
+    "english": "Englisch"
+  },
+  "actions": {
+    "selected": "AUSGEWÄHLT"
+  },
+  "offline": "Keine Internetverbindung",
+  "offlineDescription": "API-Daten können derzeit nicht aktualisiert werden.",
+  "retry": "Erneut versuchen"
 }
