@@ -20,11 +20,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import kotlinx.coroutines.launch
 import xyz.maralex.linkpilot.domain.connection.ConnectionProfile
+import xyz.maralex.linkpilot.ThemeMode
 
 @Composable
 fun LinkPilotApp(
     connectionViewModel: ConnectionProfilesViewModel,
     shortUrlsViewModel: ShortUrlsViewModel,
+    themeMode: ThemeMode,
+    onThemeModeChange: (ThemeMode) -> Unit,
 ) {
     val connectionState by connectionViewModel.state.collectAsState()
     val isOnline = rememberNetworkAvailability()
@@ -51,6 +54,8 @@ fun LinkPilotApp(
             isOnline = isOnline,
             onRetry = { connectionViewModel.refresh(); shortUrlsViewModel.load() },
             activeProfile = connectionState.profiles.firstOrNull { it.id == connectionState.activeProfileId },
+            themeMode = themeMode,
+            onThemeModeChange = onThemeModeChange,
         )
     }
 }
@@ -90,6 +95,8 @@ private fun MainNavigationShell(
     isOnline: Boolean,
     onRetry: () -> Unit,
     activeProfile: ConnectionProfile?,
+    themeMode: ThemeMode,
+    onThemeModeChange: (ThemeMode) -> Unit,
 ) {
     var navigationState by remember(activeProfile?.id) {
         mutableStateOf(AppNavigationState.root(hasActiveProfile = activeProfile != null))
@@ -207,7 +214,7 @@ private fun MainNavigationShell(
                     AppDestination.INSTANCE_SETTINGS -> InstanceSettingsScreen(activeProfile) {
                         navigate(AppDestination.INSTANCE_MANAGER)
                     }
-                    AppDestination.SETTINGS -> SettingsScreen()
+                    AppDestination.SETTINGS -> SettingsScreen(themeMode, onThemeModeChange)
                 }
                 }
             }
