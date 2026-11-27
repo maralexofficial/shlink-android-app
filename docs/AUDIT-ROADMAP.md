@@ -119,9 +119,9 @@ Umsetzung erst nach separater Freigabe. UI-001 bis UI-004 bleiben bis zur Umsetz
 | 3 | STAB-003 / API-001 | Default-Domain-Paging begrenzen und API-Vertrag berücksichtigen | Request-Limits, große Datenmengen und Cancellation getestet |
 | 4 | STAB-004 | Suchanfragen debouncen und alte Abfragen abbrechen | Mehrere schnelle Eingaben erzeugen nur eine finale Abfrage |
 | 5 | STAB-005 / ARC-006 | Profilbezogene OkHttp-/Retrofit-Clients wiederverwenden und sicher invalidieren | Wiederverwendungs-, Isolations- und Invalidierungstests erfolgreich |
-| 6 | STAB-006 | URL-Preview-Renderer/Cache testbar machen und Lifecycle regressionssichern | Timeout, Cancellation, Semaphore und Cache-Limit getestet |
+| 6 | STAB-006 | Cache-Policy testbar machen und WebView-Lifecycle manuell abnehmen | TTL/Pruning per JVM-Test; Timeout, Cancellation und Dispose manuell auf Gerät geprüft |
 
-**Status:** Freigegeben und in Umsetzung. STAB-002/003 sind im vorhandenen Code bereits umgesetzt und durch ViewModel-Regressionstests abgesichert. STAB-004 und STAB-005 wurden ergänzt. STAB-001 benötigt zusätzliche Race-Regressionstests; STAB-005 benötigt dedizierte Data-Layer-Tests; STAB-006 ist noch offen. CI-Verifikation läuft nach Abschluss des aktuellen Änderungspakets. Laufzeit-/Speicherwerte sind ergänzend auf einem realen Android-Zielgerät zu messen.
+**Status:** Freigegeben und in Umsetzung. STAB-002/003 sind im vorhandenen Code bereits umgesetzt und durch ViewModel-Regressionstests abgesichert. STAB-004 und STAB-005 wurden ergänzt. STAB-001 benötigt zusätzliche Race-Regressionstests; STAB-005 erhält einen MockWebServer-Test für Connection-Reuse; STAB-006 besitzt JVM-Tests für TTL/Pruning, während WebView-Timeout/Cancellation/Dispose manuell auf dem Gerät geprüft werden müssen. CI-Verifikation läuft nach Abschluss des aktuellen Änderungspakets. Laufzeit-/Speicherwerte sind ergänzend auf einem realen Android-Zielgerät zu messen.
 
 
 ## Behebungsplan Phase 6 – Tests & CI/CD
