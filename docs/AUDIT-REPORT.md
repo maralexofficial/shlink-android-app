@@ -356,3 +356,14 @@ Die Auditphasen 0–8 sind inhaltlich abgeschlossen. Das bedeutet: Bestandsaufna
 - Nach Korrektur: 217 Keys je Sprache; keine Strukturabweichung zwischen Deutsch und Englisch. Der statische Abgleich der in den geprüften Screens direkt verwendeten String-Keys weist keine fehlenden Katalog-Keys mehr aus.
 - Findings LOC-001 und LOC-002 sind in [AUDIT-FINDINGS.md](AUDIT-FINDINGS.md) dokumentiert.
 - Offen: CI/JVM-Verifikation und erneuter Gerätetest auf Deutsch, Englisch und System. UI-Design, URL-Preview und First-Run-Redesign sind nicht Teil von Phase 6.1.
+
+
+## Phase 6.2 – Design-System (2026-11-27)
+
+Die Theme-Grundlagen wurden um eine verbindliche Typografie-Hierarchie und Shape-Tokens ergänzt. Die zentralen UI-Bausteine `LinkPilotCard`, `LinkPilotAlertDialog`, `SecondaryActionButton`, `DestructiveActionButton` und `StatusBanner` standardisieren Oberflächen, Dialoge, Aktionen und Zustände. `LinkPilotSpacing` stellt gemeinsame Abstands-Stufen bereit.
+
+Die Instanzprofil-Cards, Settings-Cards, Short-URL-Cards sowie Short-URL-Detail- und Löschdialoge wurden auf die gemeinsamen Komponenten umgestellt. Die Short-URL-Detailansicht gruppiert Kurzlink, Zieladresse, Besuchszahl und Metadaten statt sie als unstrukturierte Textliste darzustellen. Profil- und Short-URL-Dialoge verwenden eine gemeinsame Dialogoberfläche.
+
+**Dokumentation:** `docs/DESIGN-SYSTEM.md`; Findings und Roadmap wurden aktualisiert.  
+**Reststatus:** CI-Verifikation und manuelle DEBUG-APK-Abnahme stehen noch aus. Weitere Screens können die Basiskomponenten in Folgephasen übernehmen. First-Run (6.3), URL-Preview (6.4) und Allgemein-Tab (6.5) bleiben ausdrücklich getrennt.  
+**Nicht durchgeführt:** Emulator- und Android-Instrumentationstests, entsprechend der verbindlichen Projektvorgabe.
