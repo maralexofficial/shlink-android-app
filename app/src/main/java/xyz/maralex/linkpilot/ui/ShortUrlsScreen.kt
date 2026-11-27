@@ -235,7 +235,7 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
 
     if (showCreate) {
         ShortUrlEditorDialog(
-            title = stringResource(R.string.short_urls_create),
+            title = strings["short_urls.create"],
             domains = state.availableDomains.map { it.domain },
             tags = state.availableTags,
             saving = state.saving,
@@ -302,7 +302,7 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
             text = { Text(strings["short_urls.confirmDelete"].replace("{url}", selected.shortUrl)) },
             confirmButton = {
                 DestructiveActionButton(onClick = { viewModel.delete(selected); deleteTarget = null }) {
-                    Text(stringResource(R.string.short_urls_delete), color = MaterialTheme.colorScheme.error)
+                    Text(strings["short_urls.delete"], color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = { SecondaryActionButton(onClick = { deleteTarget = null }) { Text(strings["common.cancel"]) } },
@@ -608,6 +608,6 @@ private fun ShortUrlEditorDialog(
                 }
             }
         },
-        dismissButton = { SecondaryActionButton(onClick = onDismiss, enabled = !saving) { Text(stringResource(R.string.cancel_edit)) } },
+        dismissButton = { SecondaryActionButton(onClick = onDismiss, enabled = !saving) { Text(strings["common.cancel"]) } },
     )
 }
