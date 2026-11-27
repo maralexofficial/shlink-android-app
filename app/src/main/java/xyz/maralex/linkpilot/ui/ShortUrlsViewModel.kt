@@ -44,6 +44,8 @@ class ShortUrlsViewModel(
     val state: StateFlow<ShortUrlsUiState> = mutableState.asStateFlow()
     private var loadJob: Job? = null
     private var detailJob: Job? = null
+    private var metadataJob: Job? = null
+    private var metadataGeneration = 0L
     private var mutationInProgress = false
     private var requestGeneration = 0L
 
@@ -120,34 +122,40 @@ class ShortUrlsViewModel(
     }
 
     fun loadMetadata() {
-        viewModelScope.launch {
-            mutableState.value = mutableState.value.copy(loading = true, error = null)
+        metadataJob?.cancel()
+        val generation = ++metadataGeneration
+        metadataJob = viewModelScope.launch {
             try {
                 val snapshot = getProfiles()
                 val profileId = snapshot.activeProfileId
                 val profile = snapshot.profiles.firstOrNull { it.id == profileId }
                 if (profileId == null || profile == null) {
-                    mutableState.value = mutableState.value.copy(loading = false, error = "NO_ACTIVE_PROFILE")
+                    if (generation == metadataGeneration) {
+                        mutableState.value = mutableState.value.copy(error = "NO_ACTIVE_PROFILE")
+                    }
                     return@launch
                 }
                 val domains = metadata.domains(profileId)
                 val tags = metadata.tags(profileId)
-                if (getProfiles().activeProfileId == profileId) {
-                    mutableState.value = mutableState.value.copy(
-                        profileId = profileId,
-                        profileName = profile.name,
-                        availableDomains = domains,
-                        availableTags = tags,
-                        loading = false,
-                        error = null,
-                    )
-                } else {
-                    mutableState.value = mutableState.value.copy(loading = false)
-                }
+                if (generation != metadataGeneration) return@launch
+                if (getProfiles().activeProfileId != profileId) return@launch
+                val currentProfileId = mutableState.value.profileId
+                if (currentProfileId != null && currentProfileId != profileId) return@launch
+                mutableState.value = mutableState.value.copy(
+                    profileId = profileId,
+                    profileName = profile.name,
+                    availableDomains = domains,
+                    availableTags = tags,
+                    error = null,
+                )
             } catch (exception: CancellationException) {
                 throw exception
             } catch (_: Exception) {
-                mutableState.value = mutableState.value.copy(loading = false, error = "METADATA_FAILED")
+                if (generation == metadataGeneration &&
+                    mutableState.value.profileId.let { it == null || it == getProfiles().activeProfileId }
+                ) {
+                    mutableState.value = mutableState.value.copy(error = "METADATA_FAILED")
+                }
             }
         }
     }
