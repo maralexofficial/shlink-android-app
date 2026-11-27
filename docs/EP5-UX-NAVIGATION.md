@@ -1,7 +1,7 @@
 # EP5 – First-Run, HEARO Dark Theme und fachliche Navigation
 
-**Stand:** 2026-11-26  
-**Status:** Navigation und Theme-Auswahl implementiert; manuelle Geräteabnahme ausstehend
+**Stand:** 2026-11-27  
+**Status:** Navigation, Theme-Auswahl und Deutsch/Englisch-Lokalisierung implementiert; CI erfolgreich; manuelle Geräteabnahme ausstehend
 
 ## Verbindliche Designrichtung
 
@@ -38,6 +38,30 @@ Die App-Einstellungen sind in drei Bereiche gegliedert: „Aussehen“, „Sprac
 - „Über“ bündelt „Über Maralex“ und „Über LinkPilot“ in einem Tab.
 - Die Tabs behalten ihre Auswahl bei einer normalen Neudarstellung des Screens; beim Verlassen und erneuten Öffnen startet die Ansicht wieder bei „Aussehen“.
 
+## Lokalisierung – Phase 4
+
+Die Lokalisierung verwendet sprachspezifische Asset-Ordner. Jede Sprache enthält dieselben neun JSON-Dateien mit identischen Key-Pfaden; nur die übersetzten Werte unterscheiden sich.
+
+```text
+app/src/main/assets/locales/
+├── de/
+│   ├── common.json
+│   ├── navigation.json
+│   ├── settings.json
+│   ├── dashboard.json
+│   ├── instances.json
+│   ├── domains.json
+│   ├── tags.json
+│   ├── first_run.json
+│   └── short_urls.json
+└── en/
+    └── [dieselben neun JSON-Dateien]
+```
+
+Die App lädt die Kataloge für die aufgelöste Sprache, flacht verschachtelte JSON-Strukturen zu punktadressierten Keys ab und stellt die Strings zentral über einen Compose-CompositionLocal bereit. „Systemstandard“ verwendet Englisch für Systemsprachen mit `en`-Präfix und fällt für andere Systemsprachen auf Deutsch zurück. Eine explizite Auswahl überschreibt die Systemsprache; ungültige gespeicherte Werte fallen auf „Systemstandard“ zurück.
+
+Die Lokalisierung umfasst Navigation, Dashboard, Einstellungen, First-Run-Setup, Instanzverwaltung und Verbindungstests sowie Domains, Tags und die Short-URL-Verwaltung einschließlich Filter, Zustände, Detailansichten und Erstellen/Bearbeiten/Löschen-Dialoge.
+
 ## Korrekturumfang
 
 - [x] Eigene HEARO-orientierte Dark-Farbpalette im Design System.
@@ -58,12 +82,15 @@ Die App-Einstellungen sind in drei Bereiche gegliedert: „Aussehen“, „Sprac
 - [x] JVM-Regressionstests für Theme-Auflösung und gespeicherte Werte.
 - [x] Unit-Tests für Navigation-Back-Stack (Root, Push/Pop, Duplikate und Profil-Einstieg).
 - [x] Sprachauswahl „Systemstandard“, „Deutsch“ und „Englisch“ mit persistenter Speicherung.
-- [x] JSON-Kataloge für Deutsch und Englisch mit identischen Dateien und Keys.
-- [x] Sprachressourcen in `app/src/main/assets/locales/{de,en}/` mit `common.json`, `navigation.json` und `settings.json`.
+- [x] Neun JSON-Katalogdateien je Sprache unter `locales/de/` und `locales/en/`.
+- [x] Identische JSON-Dateien und Key-Pfade in beiden Sprachordnern; Paritätsprüfung erfolgreich.
+- [x] Lokalisierung aller oben aufgeführten App-Bereiche und Short-URL-Workflows.
 - [x] JVM-Regressionstests für Sprachauflösung und Fallback.
-- [ ] Vollständige CI mit Unit-Tests, Android Lint sowie Debug- und Release-Build erfolgreich.
-- [ ] Manuelle Prüfung per DEBUG.apk auf dem Samsung-Gerät: Drawer schließen, vorherigen Screen öffnen und Root-Verhalten prüfen.
+- [x] GitHub Actions Android CI #384 erfolgreich: Unit-Tests und Android-Projektvalidierung einschließlich Debug- und Release-Assembly.
+- [ ] Manuelle Prüfung per DEBUG.apk auf einem realen Samsung-Gerät: Navigation, Sprachwechsel Deutsch/Englisch/Systemstandard, Theme-Wechsel und zentrale Short-URL-Workflows.
 
 ## Abnahme
 
-EP5 bleibt offen, bis der reguläre CI-Lauf grün ist und die Navigation per DEBUG.apk auf einem realen Gerät geprüft wurde. Es werden keine Android-Emulatoren in CI gestartet. Phase 4 implementiert die Sprachwahl und das JSON-Katalog-Grundgerüst. Aktuell werden die Einstellungen lokalisiert; weitere App-Bereiche müssen die gemeinsamen Kataloge schrittweise verwenden. Neue Sprachen erhalten eigene Sprachordner mit denselben JSON-Dateien, derselben Struktur und denselben Keys.
+Die automatisierte technische Prüfung ist erfolgreich. GitHub Actions Lauf [#384](https://github.com/maralexofficial/shlink-android-app/actions/runs/45965289378) wurde mit Ergebnis `success` abgeschlossen; der Job „Validate Android project“ und sein Validierungs-/Test-/Assembly-Schritt waren erfolgreich. Es werden keine Android-Emulatoren oder Instrumentationstests in CI gestartet.
+
+Die manuelle Geräteabnahme bleibt offen, bis die App per DEBUG.apk auf einem realen Gerät geprüft wurde. Die Phase ist damit automatisiert verifiziert, aber noch nicht vollständig manuell abgenommen. Neue Sprachen müssen einen eigenen Sprachordner mit denselben neun JSON-Dateien, derselben Struktur und denselben Keys erhalten.
