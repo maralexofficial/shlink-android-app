@@ -18,6 +18,7 @@ import xyz.maralex.linkpilot.domain.connection.ConnectionTestResult
 
 @Composable
 fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
+    val strings = LocalLocaleStrings.current
     val state by viewModel.state.collectAsState()
     var name by remember { mutableStateOf("") }
     var serverUrl by remember { mutableStateOf("https://") }
@@ -66,8 +67,8 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Deine Links. Deine Kontrolle.", style = MaterialTheme.typography.headlineMedium)
-                Text("Verwalte deine selbst gehosteten Shlink-Instanzen an einem Ort.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(strings["instances.heroTitle"], style = MaterialTheme.typography.headlineMedium)
+                Text(strings["instances.heroIntro"], color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(4.dp))
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
                     val addInstance: () -> Unit = {
@@ -80,18 +81,18 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
                     if (maxWidth < 420.dp) {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text("Deine Instanzen", style = MaterialTheme.typography.titleLarge)
+                                Text(strings["instances.heading"], style = MaterialTheme.typography.titleLarge)
                                 Text("${state.profiles.size} gespeicherte Profile", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
-                            Button(onClick = addInstance, modifier = Modifier.fillMaxWidth()) { Text("Instanz hinzufügen") }
+                            Button(onClick = addInstance, modifier = Modifier.fillMaxWidth()) { Text(strings["instances.add"]) }
                         }
                     } else {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text("Deine Instanzen", style = MaterialTheme.typography.titleLarge)
+                                Text(strings["instances.heading"], style = MaterialTheme.typography.titleLarge)
                                 Text("${state.profiles.size} gespeicherte Profile", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
-                            Button(onClick = addInstance) { Text("Instanz hinzufügen") }
+                            Button(onClick = addInstance) { Text(strings["instances.add"]) }
                         }
                     }
                 }
@@ -109,8 +110,8 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
                 ) {
                     CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("Instanzen werden geladen", style = MaterialTheme.typography.titleMedium)
-                        Text("Gespeicherte Verbindungsprofile werden eingelesen.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(strings["instances.loading"], style = MaterialTheme.typography.titleMedium)
+                        Text(strings["instances.loadingDescription"], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -121,9 +122,9 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
             ) {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Eine Aktion ist fehlgeschlagen", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onErrorContainer)
-                    Text("Die Instanzdaten konnten nicht aktualisiert werden oder die Aktion wurde abgelehnt. Prüfe deine Verbindung und versuche es erneut.", color = MaterialTheme.colorScheme.onErrorContainer)
-                    OutlinedButton(onClick = { viewModel.refresh() }) { Text("Instanzen erneut laden") }
+                    Text(strings["instances.failed"], style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onErrorContainer)
+                    Text(strings["instances.failedDescription"], color = MaterialTheme.colorScheme.onErrorContainer)
+                    OutlinedButton(onClick = { viewModel.refresh() }) { Text(strings["instances.reload"]) }
                 }
             }
         }
@@ -131,9 +132,9 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Noch keine Instanz eingerichtet", style = MaterialTheme.typography.titleMedium)
-                        Text("Füge deine erste Shlink-Instanz hinzu. Du kannst mehrere Profile speichern – auch für denselben Server.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Button(onClick = { showEditor = true }) { Text("Erste Instanz hinzufügen") }
+                        Text(strings["instances.empty"], style = MaterialTheme.typography.titleMedium)
+                        Text(strings["instances.emptyDescription"], color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Button(onClick = { showEditor = true }) { Text(strings["instances.addFirst"]) }
                     }
                 }
             }
@@ -159,7 +160,7 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
                     closeEditor()
                 }
             },
-            title = { Text(if (state.editingProfileId == null) "Shlink-Instanz hinzufügen" else "Instanz bearbeiten") },
+            title = { Text(if (state.editingProfileId == null) strings["instances.addTitle"] else strings["instances.editTitle"]) },
             text = {
                 Column(Modifier.fillMaxWidth().heightIn(max = 460.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.profile_name_label)) }, singleLine = true, enabled = !state.saving)
@@ -171,7 +172,7 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
                     )
                     if (state.error) Text(stringResource(R.string.profile_save_error), color = MaterialTheme.colorScheme.error)
                     state.draftTestResult?.let { result -> StatusBanner(connectionResultText(result), success = result == ConnectionTestResult.Connected) }
-                    Text("Der API-Key wird lokal geschützt gespeichert und nicht in der Oberfläche angezeigt.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(strings["instances.apiKeyHint"], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
             confirmButton = {
@@ -180,7 +181,7 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
                     enabled = !state.saving && name.isNotBlank() && serverUrl.startsWith("https://", true) && (state.editingProfileId != null || apiKey.isNotBlank()),
                 ) {
                     if (state.saving) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                    else Text(if (state.editingProfileId == null) "Prüfen & speichern" else "Verbindung prüfen & übernehmen")
+                    else Text(if (state.editingProfileId == null) strings["instances.checkSave"] else strings["instances.checkApply"])
                 }
             },
             dismissButton = {
@@ -213,12 +214,13 @@ private fun InstanceProfileCard(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
+    val strings = LocalLocaleStrings.current
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Text(profile.name, style = MaterialTheme.typography.titleLarge)
                 if (active) Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.small) {
-                    Text("AKTIV", Modifier.padding(horizontal = 10.dp, vertical = 5.dp), color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.labelSmall)
+                    Text(strings["instances.active"], Modifier.padding(horizontal = 10.dp, vertical = 5.dp), color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.labelSmall)
                 }
             }
             Text(profile.serverUrl, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
