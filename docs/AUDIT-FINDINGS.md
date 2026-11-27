@@ -256,12 +256,13 @@
 
 ### STAB-004 – Suchanfragen werden bei jeder Texteingabe ausgelöst
 
-- **Status:** Implementiert – CI-Verifikation ausstehend
+- **Status:** Implementiert; CI #400 deckte einen zusätzlichen State-Reset-Fehler auf, Korrektur committed; erneute CI-Verifikation ausstehend
 - **Priorität:** Mittel
-- **Dateien:** app/src/main/java/xyz/maralex/linkpilot/ui/ShortUrlsScreen.kt; app/src/main/java/xyz/maralex/linkpilot/ui/ShortUrlsViewModel.kt
-- **Befund:** Die ViewModel-Suche aktualisiert den sichtbaren Suchtext sofort und startet die Abfrage erst nach 350 ms ohne weitere Eingabe. Ein neuer Suchbegriff bricht den vorherigen Debounce-Job ab; Domain-/Tag-Filter bleiben unmittelbar.
-- **Risiko:** Ohne Debounce entstehen bei schneller Eingabe unnötige HTTP-Requests.
-- **Verifikation:** rapidSearchInputIsDebouncedToTheLatestQuery prüft, dass mehrere Eingaben innerhalb des Fensters genau eine Abfrage mit dem letzten Begriff auslösen.
+- **Dateien:** app/src/main/java/xyz/maralex/linkpilot/ui/ShortUrlsScreen.kt; app/src/main/java/xyz/maralex/linkpilot/ui/ShortUrlsViewModel.kt; app/src/test/java/xyz/maralex/linkpilot/ui/ShortUrlsViewModelTest.kt
+- **Befund:** Die ViewModel-Suche aktualisiert den sichtbaren Suchtext sofort und startet die Abfrage erst nach 350 ms ohne weitere Eingabe. Ein neuer Suchbegriff bricht den vorherigen Debounce-Job ab; Domain-/Tag-Filter bleiben unmittelbar. Beim ersten Laden wurde der UI-State bei Profilinitialisierung jedoch vollständig zurückgesetzt, wodurch der gerade eingegebene Suchbegriff verloren ging.
+- **Risiko:** Ohne Erhalt der Filter wird die erste verzögerte Suchabfrage ungefiltert ausgeführt und liefert ein Ergebnis, das nicht der sichtbaren Suche entspricht.
+- **Umsetzung:** Beim Profilwechsel werden profilbezogene Daten zurückgesetzt, aber Suchbegriff, Domain- und Tag-Filter aus dem vorherigen State übernommen.
+- **Verifikation:** rapidSearchInputIsDebouncedToTheLatestQuery prüft mehrere schnelle Eingaben, genau eine Abfrage und den zuletzt eingegebenen Suchbegriff. CI #400 zeigte `expected: link, actual: empty`; erneuter CI-Lauf nach Korrektur erforderlich.
 
 ### STAB-005 – OkHttp-/Retrofit-Client wird pro API-Aufruf neu erstellt
 
