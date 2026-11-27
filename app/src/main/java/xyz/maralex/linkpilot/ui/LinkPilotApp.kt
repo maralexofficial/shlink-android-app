@@ -36,18 +36,19 @@ fun LinkPilotApp(
     onAppLanguageChange: (AppLanguage) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
 ) {
+    val strings = LocalLocaleStrings.current
     val connectionState by connectionViewModel.state.collectAsState()
     val isOnline = rememberNetworkAvailability()
     when {
         connectionState.isLoading -> StartupStatusScreen(
-            title = "LinkPilot wird gestartet",
-            message = "Gespeicherte Shlink-Instanzen werden geladen.",
+            title = strings["common.starting"],
+            message = strings["common.loadingProfiles"],
             loading = true,
             onRetry = {},
         )
         connectionState.error && connectionState.profiles.isEmpty() -> StartupStatusScreen(
-            title = "Instanzen konnten nicht geladen werden",
-            message = "Der lokale Profilspeicher ist momentan nicht erreichbar. Bitte versuche es erneut.",
+            title = strings["common.profilesLoadFailed"],
+            message = strings["common.profilesLoadFailedDescription"],
             loading = false,
             onRetry = { connectionViewModel.refresh() },
         )
@@ -176,7 +177,7 @@ private fun MainNavigationShell(
                     DrawerItem(strings["navigation.instanceSettings"], destination == AppDestination.INSTANCE_SETTINGS) { navigate(AppDestination.INSTANCE_SETTINGS) }
                 }
                 Spacer(Modifier.weight(1f))
-                Text("LINKPILOT  •  DARK MODE", Modifier.padding(24.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(strings["navigation.drawerFooter"], Modifier.padding(24.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
     ) {
