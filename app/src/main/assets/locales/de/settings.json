@@ -1,6 +1,26 @@
 {
   "intro": "Diese Einstellungen gelten unabhängig davon, welche Shlink-Instanz gerade ausgewählt ist.",
-  "appearance": { "title": "Erscheinungsbild", "description": "Wähle, wie LinkPilot dargestellt werden soll.", "system": "Systemstandard", "systemHint": "Übernimmt die Darstellung deines Android-Geräts.", "light": "Hell", "dark": "Dunkel" },
-  "language": { "title": "Sprache", "appLanguage": "App-Sprache", "systemHint": "Folgt der Sprache deines Android-Geräts.", "description": "Wähle die Sprache der LinkPilot-Oberfläche." },
-  "about": { "maralex": "Über Maralex", "maralexDescription": "Entwicklung, Projekte und Open-Source-Arbeit.", "website": "Website", "github": "GitHub", "linkpilot": "Über LinkPilot", "tagline": "Deine Shlink-Verwaltung." }
+  "appearance": {
+    "title": "Erscheinungsbild",
+    "description": "Wähle, wie LinkPilot dargestellt werden soll.",
+    "system": "Systemstandard",
+    "systemHint": "Übernimmt die Darstellung deines Android-Geräts.",
+    "light": "Hell",
+    "dark": "Dunkel"
+  },
+  "language": {
+    "title": "Sprache",
+    "appLanguage": "App-Sprache",
+    "systemHint": "Folgt der Sprache deines Android-Geräts.",
+    "description": "Wähle die Sprache der LinkPilot-Oberfläche."
+  },
+  "about": {
+    "maralex": "Über Maralex",
+    "maralexDescription": "Entwicklung, Projekte und Open-Source-Arbeit.",
+    "website": "Website",
+    "github": "GitHub",
+    "linkpilot": "Über LinkPilot",
+    "tagline": "Deine Shlink-Verwaltung.",
+    "version": "Version 0.1.0"
+  }
 }
