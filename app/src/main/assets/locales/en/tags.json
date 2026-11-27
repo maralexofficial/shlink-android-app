@@ -1,0 +1,17 @@
+{
+  "title": "Tags",
+  "intro": "Organize your short URLs with tags and find related links faster.",
+  "search": "Search tags",
+  "count": "Tags",
+  "error": "Could not load tags",
+  "errorDescription": "Check the connection to your Shlink instance and the API permissions.",
+  "retry": "Try again",
+  "loading": "Loading tags",
+  "loadingDescription": "Retrieving data from Shlink.",
+  "empty": "No tags yet",
+  "noMatches": "No matching tags found",
+  "emptyDescription": "Create a tag when creating or editing a short URL. Shlink stores tags together with short URLs.",
+  "tag": "TAG",
+  "showLinks": "Show related short URLs",
+  "note": "Tags are created when creating or editing a short URL. Shlink cannot store unassigned tags separately."
+}
