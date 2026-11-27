@@ -84,7 +84,7 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(strings["instances.heading"], style = MaterialTheme.typography.titleLarge)
-                                Text("${state.profiles.size} gespeicherte Profile", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("${state.profiles.size} ${strings["instances.profileCount"]}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Button(onClick = addInstance, modifier = Modifier.fillMaxWidth()) { Text(strings["instances.add"]) }
                         }
@@ -165,14 +165,14 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
             title = { Text(if (state.editingProfileId == null) strings["instances.addTitle"] else strings["instances.editTitle"]) },
             text = {
                 Column(Modifier.fillMaxWidth().heightIn(max = 460.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.profile_name_label)) }, singleLine = true, enabled = !state.saving)
-                    OutlinedTextField(serverUrl, { serverUrl = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.server_url_label)) }, placeholder = { Text("https://shlink.example.com") }, singleLine = true, enabled = !state.saving)
+                    OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(strings["instances.profileName"]) }, singleLine = true, enabled = !state.saving)
+                    OutlinedTextField(serverUrl, { serverUrl = it }, Modifier.fillMaxWidth(), label = { Text(strings["instances.serverUrl"]) }, placeholder = { Text(strings["instances.serverUrlHint"]) }, singleLine = true, enabled = !state.saving)
                     OutlinedTextField(
                         apiKey, { apiKeyState.update(it) }, Modifier.fillMaxWidth(),
-                        label = { Text(if (state.editingProfileId == null) stringResource(R.string.api_key_label) else stringResource(R.string.api_key_optional_label)) },
+                        label = { Text(if (state.editingProfileId == null) strings["instances.apiKey"] else strings["instances.apiKeyOptional"]) },
                         visualTransformation = PasswordVisualTransformation(), singleLine = true, enabled = !state.saving,
                     )
-                    if (state.error) Text(stringResource(R.string.profile_save_error), color = MaterialTheme.colorScheme.error)
+                    if (state.error) Text(strings["instances.saveError"], color = MaterialTheme.colorScheme.error)
                     state.draftTestResult?.let { result -> StatusBanner(connectionResultText(result), success = result == ConnectionTestResult.Connected) }
                     Text(strings["instances.apiKeyHint"], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -188,7 +188,7 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
             },
             dismissButton = {
                 SecondaryActionButton(onClick = closeEditor, enabled = !state.saving) {
-                    Text(stringResource(R.string.cancel_edit))
+                    Text(strings["common.cancel"])
                 }
             },
         )
@@ -197,8 +197,8 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
     profilePendingDelete?.let { profile ->
         AlertDialog(
             onDismissRequest = { profilePendingDelete = null },
-            title = { Text(stringResource(R.string.delete_profile)) },
-            text = { Text(stringResource(R.string.confirm_delete_profile, profile.name)) },
+            title = { Text(strings["instances.delete"]) },
+            text = { Text(strings["instances.deleteConfirm"].replace("{name}", profile.name)) },
             confirmButton = { DestructiveActionButton(onClick = { viewModel.deleteProfile(profile.id); profilePendingDelete = null }) { Text(stringResource(R.string.delete_profile)) } },
             dismissButton = { SecondaryActionButton(onClick = { profilePendingDelete = null }) { Text(stringResource(R.string.cancel_edit)) } },
         )
@@ -232,14 +232,14 @@ private fun InstanceProfileCard(
             if (testing) Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.connection_testing), style = MaterialTheme.typography.bodySmall)
+                Text(strings["instances.testing"], style = MaterialTheme.typography.bodySmall)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (!active) SecondaryActionButton(onClick = onActivate) { Text(stringResource(R.string.set_active_profile)) }
-                SecondaryActionButton(onClick = onTest, enabled = !testing) { Text(stringResource(R.string.test_connection)) }
+                if (!active) SecondaryActionButton(onClick = onActivate) { Text(strings["instances.setActive"]) }
+                SecondaryActionButton(onClick = onTest, enabled = !testing) { Text(strings["instances.test"]) }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                SecondaryActionButton(onClick = onEdit) { Text(stringResource(R.string.edit_profile)) }
+                SecondaryActionButton(onClick = onEdit) { Text(strings["instances.edit"]) }
                 DestructiveActionButton(onClick = onDelete) { Text(stringResource(R.string.delete_profile)) }
             }
         }
