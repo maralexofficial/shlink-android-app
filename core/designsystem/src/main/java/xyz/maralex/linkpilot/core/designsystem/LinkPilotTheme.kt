@@ -1,11 +1,16 @@
 package xyz.maralex.linkpilot.core.designsystem
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 
 private val LinkPilotDarkColors = darkColorScheme(
     primary = Color(0xFF14B98A), onPrimary = Color(0xFF06251D),
@@ -35,13 +40,37 @@ private val LinkPilotLightColors = lightColorScheme(
     onError = Color(0xFFFFFFFF), scrim = Color(0x66000000),
 )
 
+private val LinkPilotShapes = Shapes(
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(18.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(28.dp),
+)
+
+private val LinkPilotTypography = Typography().let { defaults ->
+    defaults.copy(
+        headlineLarge = defaults.headlineLarge.copy(fontWeight = FontWeight.Bold),
+        headlineMedium = defaults.headlineMedium.copy(fontWeight = FontWeight.Bold),
+        headlineSmall = defaults.headlineSmall.copy(fontWeight = FontWeight.Bold),
+        titleLarge = defaults.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+        titleMedium = defaults.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+        titleSmall = defaults.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+        labelLarge = defaults.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+    )
+}
+
 @Composable
 fun LinkPilotTheme(
     darkTheme: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val colors = if (darkTheme) LinkPilotDarkColors else LinkPilotLightColors
-    MaterialTheme(colorScheme = colors) {
+    MaterialTheme(
+        colorScheme = colors,
+        typography = LinkPilotTypography,
+        shapes = LinkPilotShapes,
+    ) {
         Surface(color = colors.background, content = content)
     }
 }
