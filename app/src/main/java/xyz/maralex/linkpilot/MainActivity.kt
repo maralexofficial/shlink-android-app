@@ -2,6 +2,11 @@ package xyz.maralex.linkpilot
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.activity.compose.setContent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -19,6 +24,7 @@ import xyz.maralex.linkpilot.core.designsystem.LinkPilotTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val appPreferences = AppPreferences(applicationContext)
         val profiles = DataStoreConnectionProfileRepository(applicationContext)
         val connectionTester = RetrofitShlinkConnectionTester()
         val shortUrls = RetrofitShortUrlRepository(profiles)
@@ -55,7 +61,17 @@ class MainActivity : ComponentActivity() {
         val connectionViewModel = provider[ConnectionProfilesViewModel::class.java]
         val shortUrlsViewModel = provider[ShortUrlsViewModel::class.java]
         setContent {
-            LinkPilotTheme(darkTheme = true) { LinkPilotApp(connectionViewModel, shortUrlsViewModel) }
+            val themeMode by appPreferences.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
+            val systemIsDark = isSystemInDarkTheme()
+            val scope = rememberCoroutineScope()
+            LinkPilotTheme(darkTheme = themeMode.isDark(systemIsDark)) {
+                LinkPilotApp(
+                    connectionViewModel = connectionViewModel,
+                    shortUrlsViewModel = shortUrlsViewModel,
+                    themeMode = themeMode,
+                    onThemeModeChange = { selected -> scope.launch { appPreferences.setThemeMode(selected) } },
+                )
+            }
         }
     }
 }
