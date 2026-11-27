@@ -16,7 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 private enum class SettingsTab(val key: String) {
-    APPEARANCE("settings.appearance"), LANGUAGE("settings.language"), ABOUT("settings.about")
+    APPEARANCE("settings.appearance.title"), LANGUAGE("settings.language.title"), ABOUT("settings.about.linkpilot")
 }
 
 @Composable
@@ -91,7 +91,7 @@ fun SettingsScreen(
                                 )
                                 if (selected) {
                                     Text(
-                                        strings["actions.selected"],
+                                        strings["common.actions.selected"],
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.primary,
                                     )
@@ -168,9 +168,9 @@ private fun LanguageSettingsContent(
         Text(strings["settings.language.title"], style = MaterialTheme.typography.titleLarge)
         Text(strings["settings.language.appLanguage"], style = MaterialTheme.typography.titleMedium)
         listOf(
-            AppLanguage.SYSTEM to strings["language.system"],
-            AppLanguage.GERMAN to strings["language.german"],
-            AppLanguage.ENGLISH to strings["language.english"],
+            AppLanguage.SYSTEM to strings["common.language.system"],
+            AppLanguage.GERMAN to strings["common.language.german"],
+            AppLanguage.ENGLISH to strings["common.language.english"],
         ).forEach { (language, label) ->
             Row(
                 modifier = Modifier.fillMaxWidth().clickable { onAppLanguageChange(language) }.padding(vertical = 5.dp),
