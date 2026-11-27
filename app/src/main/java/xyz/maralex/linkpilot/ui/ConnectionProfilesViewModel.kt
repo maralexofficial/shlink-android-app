@@ -171,19 +171,31 @@ class ConnectionProfilesViewModel(
     }
 
     fun testProfile(profileId: String) {
-        viewModelScope.launch {
+        synchronized(this) {
+            // The screen exposes one active test indicator; reserve it before launching
+            // so rapid taps cannot start duplicate network tests.
+            if (mutableState.value.testingProfileId != null) return
             mutableState.value = mutableState.value.copy(testingProfileId = profileId)
-            val result = try {
-                testConnectionUseCase(profileId)
-            } catch (exception: CancellationException) {
-                throw exception
-            } catch (_: Exception) {
-                ConnectionTestResult.NetworkError
+        }
+        viewModelScope.launch {
+            try {
+                val result = try {
+                    testConnectionUseCase(profileId)
+                } catch (exception: CancellationException) {
+                    throw exception
+                } catch (_: Exception) {
+                    ConnectionTestResult.NetworkError
+                }
+                mutableState.value = mutableState.value.copy(
+                    testResults = mutableState.value.testResults + (profileId to result),
+                )
+            } finally {
+                synchronized(this@ConnectionProfilesViewModel) {
+                    if (mutableState.value.testingProfileId == profileId) {
+                        mutableState.value = mutableState.value.copy(testingProfileId = null)
+                    }
+                }
             }
-            mutableState.value = mutableState.value.copy(
-                testingProfileId = null,
-                testResults = mutableState.value.testResults + (profileId to result),
-            )
         }
     }
 }
