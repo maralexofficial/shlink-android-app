@@ -29,6 +29,15 @@ Domains und Tags erhalten eigene Screens und sind nicht länger lediglich Dropdo
 
 Die globalen Bereiche im Navigation Drawer werden als eigenständige Abschnittsüberschriften dargestellt. „APP“ und „VERWALTUNG“ verwenden den primären Türkis-/Grün-Akzent, eine schmale vertikale Akzentmarkierung, eine kräftigere Typografie und zusätzliche vertikale Abstände. Die Einträge darunter bleiben normale auswählbare Navigationselemente. Die aktive Instanz bleibt als eigener Informationsblock zwischen den beiden Bereichen erhalten.
 
+## Einstellungen – Navigation-Phase 2
+
+Die App-Einstellungen sind in drei Bereiche gegliedert: „Aussehen“, „Sprache“ und „Über“. Ab einer verfügbaren Breite von 600 dp erscheinen horizontale Tabs. Unterhalb von 600 dp werden die Tab-Auswahlen vertikal angeordnet. Die Inhalte bleiben innerhalb des verfügbaren Platzes scrollbar; Tab-Beschriftungen werden nicht abgeschnitten. Die vorhandene Navy-/Türkis-/Grün-Farbpalette bleibt erhalten.
+
+- „Aussehen“ enthält die bestehende Erscheinungsbild-/Dark-Mode-Karte.
+- „Sprache“ erhält eine eigene Karte; die Auswahlfunktion selbst gehört zu Phase 4.
+- „Über“ bündelt „Über Maralex“ und „Über LinkPilot“ in einem Tab.
+- Die Tabs behalten ihre Auswahl bei einer normalen Neudarstellung des Screens; beim Verlassen und erneuten Öffnen startet die Ansicht wieder bei „Aussehen“.
+
 ## Korrekturumfang
 
 - [x] Eigene HEARO-orientierte Dark-Farbpalette im Design System.
@@ -40,10 +49,14 @@ Die globalen Bereiche im Navigation Drawer werden als eigenständige Abschnitts�
 - [x] Neue Tags direkt beim Erstellen/Bearbeiten einer Short URL erfassbar.
 - [x] Dashboard mit klaren Einstiegen in die drei Hauptbereiche.
 - [x] Drawer-Kategorien „APP“ und „VERWALTUNG“ visuell von Navigationseinträgen abheben.
+- [x] Einstellungen in „Aussehen“, „Sprache“ und „Über“ gliedern.
+- [x] Responsive Tab-Anordnung: horizontal ab 600 dp, vertikal darunter.
+- [x] Bestehende Über-Maralex- und Über-LinkPilot-Inhalte im Tab „Über“ bündeln.
+- [ ] UI-/JVM-Regressionstests, Android Lint und Debug-Build erfolgreich.
 - [x] Unit-Tests für Navigation-Back-Stack (Root, Push/Pop, Duplikate und Profil-Einstieg).
 - [ ] Unit-Tests, Android Lint und Debug-Build erfolgreich.
 - [ ] Manuelle Prüfung per DEBUG.apk auf dem Samsung-Gerät: Drawer schließen, vorherigen Screen öffnen und Root-Verhalten prüfen.
 
 ## Abnahme
 
-EP5 bleibt offen, bis der reguläre CI-Lauf grün ist und die Navigation per DEBUG.apk auf einem realen Gerät geprüft wurde. Es werden keine Android-Emulatoren in CI gestartet. Light Mode ist nicht Bestandteil dieser Korrekturrunde.
+EP5 bleibt offen, bis der reguläre CI-Lauf grün ist und die Navigation per DEBUG.apk auf einem realen Gerät geprüft wurde. Es werden keine Android-Emulatoren in CI gestartet. Die funktionale Theme-Auswahl und die Sprachauswahl bleiben den Phasen 3 und 4 vorbehalten. Light Mode ist nicht Bestandteil dieser Korrekturrunde.
