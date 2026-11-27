@@ -244,7 +244,7 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
         )
     }
     state.selected?.let { selected ->
-        LinkPilotLinkPilotAlertDialog(
+        LinkPilotAlertDialog(
             onDismissRequest = viewModel::closeDetails,
             title = { Text(selected.title ?: selected.shortCode) },
             text = {
