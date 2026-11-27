@@ -13,6 +13,7 @@ import xyz.maralex.linkpilot.domain.shorturl.ShlinkDomain
 
 @Composable
 fun DomainsScreen(viewModel: ShortUrlsViewModel, onSelectDomain: (String) -> Unit) {
+    val strings = LocalLocaleStrings.current
     val state by viewModel.state.collectAsState()
     var search by remember { mutableStateOf("") }
     LaunchedEffect(Unit) { viewModel.loadMetadata() }
@@ -28,24 +29,24 @@ fun DomainsScreen(viewModel: ShortUrlsViewModel, onSelectDomain: (String) -> Uni
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Domains", style = MaterialTheme.typography.headlineSmall)
+                Text(strings["domains.title"], style = MaterialTheme.typography.headlineSmall)
                 Text("Übersicht der Domains, die deiner Shlink-Instanz zur Verfügung stehen.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                OutlinedTextField(value = search, onValueChange = { search = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Domains durchsuchen") }, singleLine = true)
+                OutlinedTextField(value = search, onValueChange = { search = it }, modifier = Modifier.fillMaxWidth(), label = { Text(strings["domains.search"]) }, singleLine = true)
                 Text("${visibleDomains.size} Domains", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
                 if (state.error != null) {
                     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Domains konnten nicht geladen werden", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onErrorContainer)
-                            Text("Prüfe die Verbindung zur Shlink-Instanz und die API-Berechtigungen.", color = MaterialTheme.colorScheme.onErrorContainer)
-                            OutlinedButton(onClick = viewModel::loadMetadata) { Text("Erneut versuchen") }
+                            Text(strings["domains.error"], style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onErrorContainer)
+                            Text(strings["domains.errorDescription"], color = MaterialTheme.colorScheme.onErrorContainer)
+                            OutlinedButton(onClick = viewModel::loadMetadata) { Text(strings["domains.retry"]) }
                         }
                     }
                 } else if (state.loading && state.availableDomains.isEmpty()) {
                     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                         Row(Modifier.fillMaxWidth().padding(18.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
-                            Column { Text("Domains werden geladen", style = MaterialTheme.typography.titleMedium); Text("Daten werden von Shlink abgerufen.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                            Column { Text(strings["domains.loading"], style = MaterialTheme.typography.titleMedium); Text("Daten werden von Shlink abgerufen.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                         }
                     }
                 }
