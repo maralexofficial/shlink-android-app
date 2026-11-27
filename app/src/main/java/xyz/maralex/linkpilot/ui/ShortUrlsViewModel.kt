@@ -71,9 +71,14 @@ class ShortUrlsViewModel(
                 val previous = mutableState.value
                 val profileChanged = previous.profileId != profileId
                 if (profileChanged) {
+                    // Reset profile-scoped data, but keep user-entered filters. In particular,
+                    // the first load after a debounced search must not discard its search term.
                     mutableState.value = ShortUrlsUiState(
                         profileId = profileId,
                         profileName = profile.name,
+                        searchTerm = previous.searchTerm,
+                        domain = previous.domain,
+                        tags = previous.tags,
                         loading = true,
                     )
                 }
