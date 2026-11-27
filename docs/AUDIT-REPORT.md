@@ -343,3 +343,16 @@ Ein grüner Standard-CI-Lauf allein ist kein Release-Gate. Kein Play-Store-Uploa
 ### Audit-Abschluss
 
 Die Auditphasen 0–8 sind inhaltlich abgeschlossen. Das bedeutet: Bestandsaufnahme, Findings, Risiken, Behebungspläne, Testmatrix und Priorisierung liegen vor. Es bedeutet ausdrücklich nicht, dass alle Findings behoben, alle Gerätetests ausgeführt oder das Produkt releasefähig sind.
+
+
+## Phase 6.1 – Localization-Audit und Korrekturen
+
+**Status:** Implementiert auf `main`; CI-Verifikation ausstehend.
+
+- Geprüft wurden alle 18 Locale-JSON-Dateien (9 Kataloge × 2 Sprachen) sowie die zentralen Compose-Screens für Navigation, Einstellungen, First-Run, Instanzverwaltung, Domains, Tags und Short URLs.
+- Vor Korrektur: 215 Keys je Sprache; Deutsch und Englisch hatten bereits identische Key-Strukturen.
+- Gefundene Fehler: Settings-Titel/Tab-Keys, falsche Namespaces für Common-Actions und Language-Auswahl sowie fehlender Navigation-Footer-Key.
+- Korrekturen: Locale-Keys und Katalogeinträge ergänzt/korrigiert; der Loader nutzt nun die jeweils andere unterstützte Sprache als Fallback.
+- Nach Korrektur: 217 Keys je Sprache; keine Strukturabweichung zwischen Deutsch und Englisch. Der statische Abgleich der in den geprüften Screens direkt verwendeten String-Keys weist keine fehlenden Katalog-Keys mehr aus.
+- Findings LOC-001 und LOC-002 sind in [AUDIT-FINDINGS.md](AUDIT-FINDINGS.md) dokumentiert.
+- Offen: CI/JVM-Verifikation und erneuter Gerätetest auf Deutsch, Englisch und System. UI-Design, URL-Preview und First-Run-Redesign sind nicht Teil von Phase 6.1.
