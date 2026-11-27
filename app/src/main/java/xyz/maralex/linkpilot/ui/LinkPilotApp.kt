@@ -21,12 +21,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import kotlinx.coroutines.launch
 import xyz.maralex.linkpilot.domain.connection.ConnectionProfile
 import xyz.maralex.linkpilot.ThemeMode
+import xyz.maralex.linkpilot.AppLanguage
+import xyz.maralex.linkpilot.LocaleStrings
 
 @Composable
 fun LinkPilotApp(
     connectionViewModel: ConnectionProfilesViewModel,
     shortUrlsViewModel: ShortUrlsViewModel,
     themeMode: ThemeMode,
+    appLanguage: AppLanguage,
+    localeStrings: LocaleStrings,
+    onAppLanguageChange: (AppLanguage) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
 ) {
     val connectionState by connectionViewModel.state.collectAsState()
@@ -55,6 +60,9 @@ fun LinkPilotApp(
             onRetry = { connectionViewModel.refresh(); shortUrlsViewModel.load() },
             activeProfile = connectionState.profiles.firstOrNull { it.id == connectionState.activeProfileId },
             themeMode = themeMode,
+            appLanguage = appLanguage,
+            localeStrings = localeStrings,
+            onAppLanguageChange = onAppLanguageChange,
             onThemeModeChange = onThemeModeChange,
         )
     }
@@ -96,6 +104,9 @@ private fun MainNavigationShell(
     onRetry: () -> Unit,
     activeProfile: ConnectionProfile?,
     themeMode: ThemeMode,
+    appLanguage: AppLanguage,
+    localeStrings: LocaleStrings,
+    onAppLanguageChange: (AppLanguage) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
 ) {
     var navigationState by remember(activeProfile?.id) {
@@ -214,7 +225,7 @@ private fun MainNavigationShell(
                     AppDestination.INSTANCE_SETTINGS -> InstanceSettingsScreen(activeProfile) {
                         navigate(AppDestination.INSTANCE_MANAGER)
                     }
-                    AppDestination.SETTINGS -> SettingsScreen(themeMode, onThemeModeChange)
+                    AppDestination.SETTINGS -> SettingsScreen(themeMode, onThemeModeChange, appLanguage, onAppLanguageChange, localeStrings)
                 }
                 }
             }
