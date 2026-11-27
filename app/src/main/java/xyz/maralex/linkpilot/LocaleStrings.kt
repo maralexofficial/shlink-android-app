@@ -1,0 +1,31 @@
+package xyz.maralex.linkpilot
+
+import android.content.res.AssetManager
+import org.json.JSONObject
+
+class LocaleStrings private constructor(private val values: Map<String, String>) {
+    operator fun get(key: String): String = values[key] ?: key
+
+    companion object {
+        fun load(assets: AssetManager, language: String): LocaleStrings {
+            val files = listOf("common.json", "navigation.json", "settings.json")
+            val values = linkedMapOf<String, String>()
+            files.forEach { file ->
+                val json = assets.open("locales/$language/$file").bufferedReader().use { it.readText() }
+                flatten(JSONObject(json), "", values)
+            }
+            return LocaleStrings(values)
+        }
+
+        private fun flatten(json: JSONObject, prefix: String, output: MutableMap<String, String>) {
+            val keys = json.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                val value = json.get(key)
+                val path = if (prefix.isEmpty()) key else "$prefix.$key"
+                if (value is JSONObject) flatten(value, path, output)
+                else output[path] = value.toString()
+            }
+        }
+    }
+}
