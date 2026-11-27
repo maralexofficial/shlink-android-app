@@ -152,6 +152,24 @@ class ShortUrlsViewModelTest {
     }
 
     @Test
+    fun newerMetadataRequestWinsWhenOlderRequestCompletesLate() = runTest(dispatcher) {
+        val staleDomains = CompletableDeferred<List<ShlinkDomain>>()
+        repository.nextDomains = staleDomains
+        viewModel.loadMetadata()
+        runCurrent()
+
+        profiles.activeId = "profile-b"
+        repository.domains = listOf(ShlinkDomain("b.example", isDefault = true))
+        viewModel.loadMetadata()
+        advanceUntilIdle()
+        staleDomains.complete(listOf(ShlinkDomain("a.example", isDefault = true)))
+        advanceUntilIdle()
+
+        assertEquals("profile-b", viewModel.state.value.profileId)
+        assertEquals(listOf("b.example"), viewModel.state.value.availableDomains.map { it.domain })
+    }
+
+    @Test
     fun defaultDomainFilterIncludesShortUrlsWithoutExplicitDomain() = runTest(dispatcher) {
         repository.domains = listOf(ShlinkDomain("s.example", isDefault = true))
         repository.allItems = listOf(
@@ -204,6 +222,7 @@ class ShortUrlsViewModelTest {
         var lastProfileId: String? = null
         var lastQuery: ShortUrlQuery? = null
         var nextPage: CompletableDeferred<ShortUrlPage>? = null
+        var nextDomains: CompletableDeferred<List<ShlinkDomain>>? = null
         var domains: List<ShlinkDomain> = emptyList()
         var allItems: List<ShortUrl> = emptyList()
         var mutationGate: CompletableDeferred<Unit>? = null
@@ -266,7 +285,11 @@ class ShortUrlsViewModelTest {
             deleteCalls++
             awaitMutation(profileId)
         }
-        override suspend fun getDomains(profileId: String) = domains
+        override suspend fun getDomains(profileId: String): List<ShlinkDomain> {
+            val pending = nextDomains
+            nextDomains = null
+            return pending?.await() ?: domains
+        }
         override suspend fun getTags(profileId: String) = emptyList<String>()
     }
 
