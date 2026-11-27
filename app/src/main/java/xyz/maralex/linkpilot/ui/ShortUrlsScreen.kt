@@ -1,5 +1,7 @@
 package xyz.maralex.linkpilot.ui
 
+import xyz.maralex.linkpilot.LocalLocaleStrings
+
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
@@ -52,6 +54,7 @@ import xyz.maralex.linkpilot.domain.shorturl.*
 
 @Composable
 fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
+    val strings = LocalLocaleStrings.current
     val state by viewModel.state.collectAsState()
     var showCreate by remember { mutableStateOf(false) }
     var editTarget by remember { mutableStateOf<ShortUrl?>(null) }
@@ -71,7 +74,7 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
                     if (maxWidth < 420.dp) {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text("Deine Kurzlinks", style = MaterialTheme.typography.headlineSmall)
+                                Text(strings["short_urls.heading"], style = MaterialTheme.typography.headlineSmall)
                                 Text("${state.totalItems} Einträge in dieser Instanz", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Button(onClick = { showCreate = true }, modifier = Modifier.fillMaxWidth(), enabled = state.profileId != null && !state.saving) {
@@ -81,7 +84,7 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
                     } else {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text("Deine Kurzlinks", style = MaterialTheme.typography.headlineSmall)
+                                Text(strings["short_urls.heading"], style = MaterialTheme.typography.headlineSmall)
                                 Text("${state.totalItems} Einträge in dieser Instanz", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Button(onClick = { showCreate = true }, enabled = state.profileId != null && !state.saving) {
@@ -109,7 +112,7 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
                             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                         ) {
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text("Aktive Filter", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                                Text(strings["short_urls.activeFilters"], style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                                 Text(
                                     buildString {
                                         state.domain?.let { append(it) }
@@ -123,7 +126,7 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
                             SecondaryActionButton(onClick = {
                                 viewModel.filterDomain(null)
                                 viewModel.filterTags(emptyList())
-                            }) { Text("Zurücksetzen") }
+                            }) { Text(strings["short_urls.reset"]) }
                         }
                     }
                 }
@@ -134,7 +137,7 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
                     ) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Kurzlinks konnten nicht geladen werden", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onErrorContainer)
+                            Text(strings["short_urls.loadFailed"], style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onErrorContainer)
                             Text(
                                 when (error) {
                                     "NO_ACTIVE_PROFILE" -> stringResource(R.string.short_urls_no_profile)
@@ -153,7 +156,7 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
                                 },
                                 color = MaterialTheme.colorScheme.onErrorContainer,
                             )
-                            OutlinedButton(onClick = { viewModel.load(state.page) }) { Text("Erneut versuchen") }
+                            OutlinedButton(onClick = { viewModel.load(state.page) }) { Text(strings["common.retry"]) }
                         }
                     }
                 }
@@ -173,8 +176,8 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
                     ) {
                         CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text("Kurzlinks werden geladen", style = MaterialTheme.typography.titleMedium)
-                            Text("LinkPilot fragt deine ausgewählte Shlink-Instanz ab.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                            Text(strings["short_urls.loading"], style = MaterialTheme.typography.titleMedium)
+                            Text(strings["short_urls.loadingDescription"], color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }
@@ -188,7 +191,7 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 ) {
                     Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Hier ist noch Platz für deinen nächsten Kurzlink.", style = MaterialTheme.typography.titleMedium)
+                        Text(strings["short_urls.emptyTitle"], style = MaterialTheme.typography.titleMedium)
                         Text(
                             stringResource(R.string.short_urls_empty),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -309,6 +312,7 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
 
 @Composable
 private fun ShortUrlCard(item: ShortUrl, onClick: () -> Unit) {
+    val strings = LocalLocaleStrings.current
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -333,7 +337,7 @@ private fun ShortUrlCard(item: ShortUrl, onClick: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(stringResource(R.string.short_urls_visits, item.totalVisits), style = MaterialTheme.typography.labelMedium)
-                SecondaryActionButton(onClick = onClick) { Text("Details anzeigen  →") }
+                SecondaryActionButton(onClick = onClick) { Text(strings["short_urls.showDetails"]) }
             }
             if (item.tags.isNotEmpty()) {
                 Text(item.tags.joinToString("  ·  "), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
@@ -344,6 +348,7 @@ private fun ShortUrlCard(item: ShortUrl, onClick: () -> Unit) {
 
 @Composable
 private fun UrlPreview(url: String) {
+    val strings = LocalLocaleStrings.current
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     val preview by produceState(initialValue = UrlPreviewState(loading = true), key1 = url) {
@@ -360,7 +365,7 @@ private fun UrlPreview(url: String) {
             .clickable {
                 runCatching { uriHandler.openUri(url) }
             }
-            .semantics { contentDescription = "Zielseite öffnen" },
+            .semantics { contentDescription = strings["short_urls.openTarget"] },
         contentAlignment = Alignment.Center,
     ) {
         when {
@@ -375,7 +380,7 @@ private fun UrlPreview(url: String) {
                 strokeWidth = 2.dp,
                 color = MaterialTheme.colorScheme.primary,
             )
-            else -> Text("WEB", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            else -> Text(strings["short_urls.webPreview"], style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -507,6 +512,7 @@ private fun ShortUrlEditorDialog(
     title: String, domains: List<String>, tags: List<String>, saving: Boolean,
     initial: ShortUrl? = null, onDismiss: () -> Unit, onSave: (ShortUrlDraft) -> Unit,
 ) {
+    val strings = LocalLocaleStrings.current
     var step by remember(initial) { mutableIntStateOf(0) }
     var longUrl by remember(initial) { mutableStateOf(initial?.longUrl.orEmpty()) }
     var customSlug by remember(initial) { mutableStateOf("") }
@@ -526,7 +532,7 @@ private fun ShortUrlEditorDialog(
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(title)
                 if (creating) {
-                    Text(listOf("1/3 · Zieladresse", "2/3 · Zuordnung", "3/3 · Prüfen & erstellen")[step], style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    Text(listOf(strings["short_urls.stepTarget"], strings["short_urls.stepAssignment"], strings["short_urls.stepReview"])[step], style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     LinearProgressIndicator(progress = (step + 1) / 3f, modifier = Modifier.fillMaxWidth())
                 }
             }
@@ -541,13 +547,13 @@ private fun ShortUrlEditorDialog(
             Column(Modifier.fillMaxWidth().heightIn(max = 480.dp).verticalScroll(rememberScrollState()).padding(4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 when (step) {
                     0 -> {
-                        Text("Wohin soll dein Kurzlink weiterleiten?", style = MaterialTheme.typography.titleMedium)
+                        Text(strings["short_urls.destinationQuestion"], style = MaterialTheme.typography.titleMedium)
                         OutlinedTextField(longUrl, { longUrl = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.short_urls_long_url)) }, placeholder = { Text("https://example.com/meine-seite") }, singleLine = true, isError = longUrl.isNotBlank() && !validUrl)
-                        if (longUrl.isNotBlank() && !validUrl) Text("Bitte eine gültige HTTP- oder HTTPS-Adresse eingeben.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                        if (longUrl.isNotBlank() && !validUrl) Text(strings["short_urls.invalidUrl"], color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                         if (creating) OutlinedTextField(customSlug, { customSlug = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.short_urls_custom_slug)) }, singleLine = true)
                     }
                     1 -> {
-                        Text("Domain und Tags zuordnen", style = MaterialTheme.typography.titleMedium)
+                        Text(strings["short_urls.domainTags"], style = MaterialTheme.typography.titleMedium)
                         if (creating && domains.isNotEmpty()) {
                             domains.forEach { domain ->
                                 Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -561,12 +567,12 @@ private fun ShortUrlEditorDialog(
                             }
                         }
                         OutlinedTextField(itemTitle, { itemTitle = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.short_urls_title_field)) }, singleLine = true)
-                        OutlinedTextField(newTag, { newTag = it }, Modifier.fillMaxWidth(), label = { Text("Neuen Tag hinzufügen") }, singleLine = true)
+                        OutlinedTextField(newTag, { newTag = it }, Modifier.fillMaxWidth(), label = { Text(strings["short_urls.newTag"]) }, singleLine = true)
                         SecondaryActionButton(onClick = {
                             val value = newTag.trim()
                             if (value.isNotEmpty() && selectedTags.none { it.equals(value, true) }) selectedTags = selectedTags + value
                             newTag = ""
-                        }, enabled = newTag.isNotBlank()) { Text("Tag übernehmen") }
+                        }, enabled = newTag.isNotBlank()) { Text(strings["short_urls.addTag"]) }
                         tags.forEach { tag ->
                             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                                 Checkbox(checked = tag in selectedTags, onCheckedChange = { checked -> selectedTags = if (checked) selectedTags + tag else selectedTags - tag })
@@ -575,17 +581,17 @@ private fun ShortUrlEditorDialog(
                         }
                     }
                     else -> {
-                        Text("Bitte prüfe deine Angaben.", style = MaterialTheme.typography.titleMedium)
-                        Text("Zieladresse", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(strings["short_urls.reviewDetails"], style = MaterialTheme.typography.titleMedium)
+                        Text(strings["short_urls.target"], style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(longUrl)
                         if (creating) {
-                            Text("Kurzcode", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(customSlug.ifBlank { "Wird von Shlink erzeugt" })
-                            Text("Domain", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(selectedDomain.ifBlank { "Standard-Domain" })
+                            Text(strings["short_urls.slug"], style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(customSlug.ifBlank { strings["short_urls.generated"] })
+                            Text(strings["short_urls.domainLabel"], style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(selectedDomain.ifBlank { strings["short_urls.defaultDomain"] })
                         }
-                        Text("Titel: " + itemTitle.ifBlank { "Kein Titel" })
-                        Text("Tags: " + selectedTags.joinToString().ifBlank { "Keine Tags" })
+                        Text(strings["short_urls.titlePrefix"] + itemTitle.ifBlank { strings["short_urls.noTitle"] })
+                        Text(strings["short_urls.tagsPrefix"] + selectedTags.joinToString().ifBlank { strings["short_urls.noTags"] })
                     }
                 }
             }
@@ -593,12 +599,12 @@ private fun ShortUrlEditorDialog(
         },
         confirmButton = {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (creating && step > 0) SecondaryActionButton(onClick = { step-- }, enabled = !saving) { Text("Zurück") }
+                if (creating && step > 0) SecondaryActionButton(onClick = { step-- }, enabled = !saving) { Text(strings["short_urls.back"]) }
                 Button(onClick = {
                     if (creating && step < 2) step++
                     else onSave(ShortUrlDraft(longUrl.trim(), customSlug.takeIf { creating && it.isNotBlank() }, selectedDomain.takeIf { creating && it.isNotBlank() }, itemTitle.takeIf { it.isNotBlank() }, selectedTags))
                 }, enabled = !saving && validUrl) {
-                    Text(if (saving) "Speichert …" else if (creating && step < 2) "Weiter" else if (creating) "Short URL erstellen" else "Änderungen speichern")
+                    Text(if (saving) strings["short_urls.saving"] else if (creating && step < 2) strings["short_urls.next"] else if (creating) strings["short_urls.create"] else strings["short_urls.saveChanges"])
                 }
             }
         },
