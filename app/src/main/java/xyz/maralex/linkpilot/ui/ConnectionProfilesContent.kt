@@ -240,7 +240,7 @@ private fun InstanceProfileCard(
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 SecondaryActionButton(onClick = onEdit) { Text(strings["instances.edit"]) }
-                DestructiveActionButton(onClick = onDelete) { Text(stringResource(R.string.delete_profile)) }
+                DestructiveActionButton(onClick = onDelete) { Text(strings["instances.delete"]) }
             }
         }
     }
