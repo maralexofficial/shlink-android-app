@@ -26,6 +26,7 @@ import xyz.maralex.linkpilot.domain.shorturl.ShortUrlQuery
 import xyz.maralex.linkpilot.domain.shorturl.ShortUrlRepository
 import xyz.maralex.linkpilot.domain.shorturl.ShortUrlUpdate
 import java.util.concurrent.TimeUnit
+import java.security.MessageDigest
 
 private const val API_VERSION = "v3"
 private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
@@ -83,6 +84,18 @@ class ShlinkApiException(
 class RetrofitShortUrlRepository(
     private val profiles: ConnectionProfileRepository,
 ) : ShortUrlRepository {
+    private data class CachedApi(
+        val baseUrl: String,
+        val credentialFingerprint: String,
+        val service: ShlinkShortUrlApi,
+    )
+
+    /*
+     * One Retrofit/OkHttp stack per profile configuration. The API key itself is
+     * captured only by the request interceptor; the cache retains only its digest.
+     */
+    private val apiCache = mutableMapOf<String, CachedApi>()
+
     override suspend fun list(profileId: String, query: ShortUrlQuery): ShortUrlPage {
         require(query.page >= 1) { "Page must be greater than zero." }
         require(query.itemsPerPage in 1..100) { "Items per page must be between 1 and 100." }
@@ -178,30 +191,53 @@ class RetrofitShortUrlRepository(
 
     private suspend fun apiFor(profileId: String): ShlinkShortUrlApi {
         val profile = profiles.getProfile(profileId)
-            ?: throw IllegalArgumentException("Connection profile does not exist.")
-        val apiKey = profiles.getApiKey(profileId)
-            ?.takeIf(String::isNotBlank)
-            ?: throw IllegalStateException("Connection credentials are unavailable.")
-        val auth = Interceptor { chain ->
-            val request = chain.request().newBuilder()
-                .header("X-Api-Key", apiKey)
-                .header("Accept", "application/json")
-                .build()
-            chain.proceed(request)
+        if (profile == null) {
+            synchronized(apiCache) { apiCache.remove(profileId) }
+            throw IllegalArgumentException("Connection profile does not exist.")
         }
-        val client = OkHttpClient.Builder()
-            .addInterceptor(auth)
-            .followRedirects(false)
-            .followSslRedirects(false)
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(20, TimeUnit.SECONDS)
-            .callTimeout(30, TimeUnit.SECONDS)
-            .build()
-        return Retrofit.Builder()
-            .baseUrl(profile.serverUrl.trimEnd('/') + "/")
-            .client(client)
-            .build()
-            .create(ShlinkShortUrlApi::class.java)
+        val apiKey = profiles.getApiKey(profileId)?.takeIf(String::isNotBlank)
+        if (apiKey == null) {
+            synchronized(apiCache) { apiCache.remove(profileId) }
+            throw IllegalStateException("Connection credentials are unavailable.")
+        }
+
+        val baseUrl = profile.serverUrl.trimEnd('/') + "/"
+        val credentialFingerprint = MessageDigest.getInstance("SHA-256")
+            .digest(apiKey.toByteArray(Charsets.UTF_8))
+            .joinToString("") { byte -> "%02x".format(byte) }
+
+        return synchronized(apiCache) {
+            val cached = apiCache[profileId]
+            if (cached != null &&
+                cached.baseUrl == baseUrl &&
+                cached.credentialFingerprint == credentialFingerprint
+            ) {
+                cached.service
+            } else {
+                val auth = Interceptor { chain ->
+                    val request = chain.request().newBuilder()
+                        .header("X-Api-Key", apiKey)
+                        .header("Accept", "application/json")
+                        .build()
+                    chain.proceed(request)
+                }
+                val client = OkHttpClient.Builder()
+                    .addInterceptor(auth)
+                    .followRedirects(false)
+                    .followSslRedirects(false)
+                    .connectTimeout(15, TimeUnit.SECONDS)
+                    .readTimeout(20, TimeUnit.SECONDS)
+                    .callTimeout(30, TimeUnit.SECONDS)
+                    .build()
+                val service = Retrofit.Builder()
+                    .baseUrl(baseUrl)
+                    .client(client)
+                    .build()
+                    .create(ShlinkShortUrlApi::class.java)
+                apiCache[profileId] = CachedApi(baseUrl, credentialFingerprint, service)
+                service
+            }
+        }
     }
 
     private suspend fun Response<ResponseBody>.requireJson(profileId: String): JSONObject {
