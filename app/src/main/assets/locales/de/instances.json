@@ -35,5 +35,7 @@
   "profileName": "Profilname",
   "serverUrl": "Shlink-Server-URL (HTTPS)",
   "apiKey": "API-Key",
-  "serverUrlHint": "https://shlink.example.com"
+  "serverUrlHint": "https://shlink.example.com",
+  "apiKeyOptional": "API-Key (optional)",
+  "saveError": "Profil konnte nicht gespeichert werden. Prüfe deine Eingaben."
 }
