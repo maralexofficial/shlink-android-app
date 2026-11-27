@@ -78,7 +78,7 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
                                 Text("${state.totalItems} Einträge in dieser Instanz", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Button(onClick = { showCreate = true }, modifier = Modifier.fillMaxWidth(), enabled = state.profileId != null && !state.saving) {
-                                Text(stringResource(R.string.short_urls_create))
+                                Text(strings["short_urls.create"])
                             }
                         }
                     } else {
@@ -97,7 +97,7 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
                     value = state.searchTerm,
                     onValueChange = viewModel::search,
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text(stringResource(R.string.short_urls_search)) },
+                    placeholder = { Text(strings["short_urls.search"]) },
                     singleLine = true,
                     shape = MaterialTheme.shapes.large,
                 )
@@ -140,19 +140,19 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
                             Text(strings["short_urls.loadFailed"], style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onErrorContainer)
                             Text(
                                 when (error) {
-                                    "NO_ACTIVE_PROFILE" -> stringResource(R.string.short_urls_no_profile)
-                                    "DETAIL_FAILED" -> stringResource(R.string.short_urls_detail_error)
-                                    "DELETE_FAILED" -> stringResource(R.string.short_urls_delete_error)
-                                    "SAVE_FAILED" -> stringResource(R.string.short_urls_save_error)
-                                    "AUTH_FAILED" -> stringResource(R.string.short_urls_auth_error)
-                                    "PERMISSION_DENIED" -> stringResource(R.string.short_urls_permission_error)
-                                    "RESOURCE_NOT_FOUND" -> stringResource(R.string.short_urls_not_found_error)
-                                    "CONFLICT" -> stringResource(R.string.short_urls_conflict_error)
-                                    "OPERATION_REJECTED" -> stringResource(R.string.short_urls_rejected_error)
-                                    "RATE_LIMITED" -> stringResource(R.string.short_urls_rate_limit_error)
-                                    "SERVER_ERROR" -> stringResource(R.string.short_urls_server_error)
-                                    "VALIDATION_FAILED" -> stringResource(R.string.short_urls_validation_error)
-                                    else -> stringResource(R.string.short_urls_load_error)
+                                    "NO_ACTIVE_PROFILE" -> strings["short_urls.noProfileError"]
+                                    "DETAIL_FAILED" -> strings["short_urls.detailError"]
+                                    "DELETE_FAILED" -> strings["short_urls.deleteError"]
+                                    "SAVE_FAILED" -> strings["short_urls.saveError"]
+                                    "AUTH_FAILED" -> strings["short_urls.authError"]
+                                    "PERMISSION_DENIED" -> strings["short_urls.permissionError"]
+                                    "RESOURCE_NOT_FOUND" -> strings["short_urls.notFoundError"]
+                                    "CONFLICT" -> strings["short_urls.conflictError"]
+                                    "OPERATION_REJECTED" -> strings["short_urls.rejectedError"]
+                                    "RATE_LIMITED" -> strings["short_urls.rateLimitError"]
+                                    "SERVER_ERROR" -> strings["short_urls.serverError"]
+                                    "VALIDATION_FAILED" -> strings["short_urls.validationError"]
+                                    else -> strings["short_urls.genericLoadError"]
                                 },
                                 color = MaterialTheme.colorScheme.onErrorContainer,
                             )
@@ -193,7 +193,7 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
                     Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(strings["short_urls.emptyTitle"], style = MaterialTheme.typography.titleMedium)
                         Text(
-                            stringResource(R.string.short_urls_empty),
+                            strings["short_urls.emptyDescription"],
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Button(onClick = { showCreate = true }, enabled = state.profileId != null) {
@@ -216,16 +216,16 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                 ) {
                     Text(
-                        stringResource(R.string.short_urls_page, state.page, maxOf(state.pagesCount, 1), state.totalItems),
+                        strings["short_urls.page"].replace("{page}", state.page.toString()).replace("{pages}", maxOf(state.pagesCount, 1).toString()).replace("{total}", state.totalItems.toString()),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Row {
                         SecondaryActionButton(onClick = { viewModel.load(state.page - 1) }, enabled = state.page > 1 && !state.loading) {
-                            Text(stringResource(R.string.short_urls_previous))
+                            Text(strings["short_urls.previous"])
                         }
                         SecondaryActionButton(onClick = { viewModel.load(state.page + 1) }, enabled = state.page < state.pagesCount && !state.loading) {
-                            Text(stringResource(R.string.short_urls_next))
+                            Text(strings["short_urls.nextPage"])
                         }
                     }
                 }
@@ -254,25 +254,25 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
                 ) {
                     Text(selected.shortUrl, color = MaterialTheme.colorScheme.primary)
                     Text(selected.longUrl, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    selected.domain?.let { Text(stringResource(R.string.short_urls_domain, it)) }
-                    Text(stringResource(R.string.short_urls_visits, selected.totalVisits))
-                    selected.validSince?.let { Text(stringResource(R.string.short_urls_valid_since, it)) }
-                    selected.validUntil?.let { Text(stringResource(R.string.short_urls_valid_until, it)) }
-                    selected.maxVisits?.let { Text(stringResource(R.string.short_urls_max_visits, it)) }
-                    Text(stringResource(R.string.short_urls_slug_readonly), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(stringResource(R.string.short_urls_tags, selected.tags.joinToString().ifBlank { "—" }))
-                    Text(stringResource(R.string.short_urls_created, selected.dateCreated), style = MaterialTheme.typography.bodySmall)
+                    selected.domain?.let { Text(strings["short_urls.domainInfo"].replace("{domain}", it)) }
+                    Text(strings["short_urls.visits"].replace("{count}", selected.totalVisits.toString()))
+                    selected.validSince?.let { Text(strings["short_urls.validSince"].replace("{date}", it)) }
+                    selected.validUntil?.let { Text(strings["short_urls.validUntil"].replace("{date}", it)) }
+                    selected.maxVisits?.let { Text(strings["short_urls.maxVisits"].replace("{count}", it.toString())) }
+                    Text(strings["short_urls.slugReadonly"], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(strings["short_urls.tagsInfo"].replace("{tags}", selected.tags.joinToString().ifBlank { "—" }))
+                    Text(strings["short_urls.created"].replace("{date}", selected.dateCreated), style = MaterialTheme.typography.bodySmall)
                 }
             },
             confirmButton = {
                 SecondaryActionButton(onClick = { editTarget = selected; viewModel.closeDetails() }) {
-                    Text(stringResource(R.string.short_urls_edit))
+                    Text(strings["short_urls.edit"])
                 }
             },
             dismissButton = {
                 Row {
-                    DestructiveActionButton(onClick = { deleteTarget = selected }) { Text(stringResource(R.string.short_urls_delete)) }
-                    SecondaryActionButton(onClick = viewModel::closeDetails) { Text(stringResource(R.string.cancel_edit)) }
+                    DestructiveActionButton(onClick = { deleteTarget = selected }) { Text(strings["short_urls.delete"]) }
+                    SecondaryActionButton(onClick = viewModel::closeDetails) { Text(strings["common.cancel"]) }
                 }
             },
         )
@@ -299,7 +299,7 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
         AlertDialog(
             onDismissRequest = { deleteTarget = null },
             title = { Text(stringResource(R.string.short_urls_delete)) },
-            text = { Text(stringResource(R.string.short_urls_confirm_delete, selected.shortUrl)) },
+            text = { Text(strings["short_urls.confirmDelete"].replace("{url}", selected.shortUrl)) },
             confirmButton = {
                 DestructiveActionButton(onClick = { viewModel.delete(selected); deleteTarget = null }) {
                     Text(stringResource(R.string.short_urls_delete), color = MaterialTheme.colorScheme.error)
@@ -548,9 +548,9 @@ private fun ShortUrlEditorDialog(
                 when (step) {
                     0 -> {
                         Text(strings["short_urls.destinationQuestion"], style = MaterialTheme.typography.titleMedium)
-                        OutlinedTextField(longUrl, { longUrl = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.short_urls_long_url)) }, placeholder = { Text("https://example.com/meine-seite") }, singleLine = true, isError = longUrl.isNotBlank() && !validUrl)
+                        OutlinedTextField(longUrl, { longUrl = it }, Modifier.fillMaxWidth(), label = { Text(strings["short_urls.longUrl"]) }, placeholder = { Text("https://example.com/my-page") }, singleLine = true, isError = longUrl.isNotBlank() && !validUrl)
                         if (longUrl.isNotBlank() && !validUrl) Text(strings["short_urls.invalidUrl"], color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                        if (creating) OutlinedTextField(customSlug, { customSlug = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.short_urls_custom_slug)) }, singleLine = true)
+                        if (creating) OutlinedTextField(customSlug, { customSlug = it }, Modifier.fillMaxWidth(), label = { Text(strings["short_urls.customSlug"]) }, singleLine = true)
                     }
                     1 -> {
                         Text(strings["short_urls.domainTags"], style = MaterialTheme.typography.titleMedium)
@@ -563,10 +563,10 @@ private fun ShortUrlEditorDialog(
                             }
                             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                                 RadioButton(selected = selectedDomain.isBlank(), onClick = { selectedDomain = "" })
-                                Text(stringResource(R.string.short_urls_default_domain))
+                                Text(strings["short_urls.defaultDomainChoice"])
                             }
                         }
-                        OutlinedTextField(itemTitle, { itemTitle = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.short_urls_title_field)) }, singleLine = true)
+                        OutlinedTextField(itemTitle, { itemTitle = it }, Modifier.fillMaxWidth(), label = { Text(strings["short_urls.titleField"]) }, singleLine = true)
                         OutlinedTextField(newTag, { newTag = it }, Modifier.fillMaxWidth(), label = { Text(strings["short_urls.newTag"]) }, singleLine = true)
                         SecondaryActionButton(onClick = {
                             val value = newTag.trim()
