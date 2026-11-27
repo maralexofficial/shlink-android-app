@@ -1,0 +1,13 @@
+{
+  "title": "Domains",
+  "intro": "Overview of the domains available for your Shlink instance.",
+  "search": "Search domains",
+  "count": "Domains",
+  "loading": "Loading domains",
+  "empty": "No domains found",
+  "error": "Could not load domains",
+  "errorDescription": "Check the connection to your Shlink instance and the API permissions.",
+  "retry": "Try again",
+  "select": "Use this domain",
+  "default": "Default domain"
+}
