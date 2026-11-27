@@ -12,6 +12,13 @@ val manualDebugSigning = listOf(
     "LINKPILOT_KEY_PASSWORD",
 ).all { !System.getenv(it).isNullOrBlank() }
 
+val releaseSigningConfigured = listOf(
+    "LINKPILOT_RELEASE_KEYSTORE_PATH",
+    "LINKPILOT_RELEASE_KEYSTORE_PASSWORD",
+    "LINKPILOT_RELEASE_KEY_ALIAS",
+    "LINKPILOT_RELEASE_KEY_PASSWORD",
+).all { !System.getenv(it).isNullOrBlank() }
+
 android {
     namespace = "xyz.maralex.linkpilot"
     compileSdk = 36
@@ -32,11 +39,29 @@ android {
                 keyPassword = System.getenv("LINKPILOT_KEY_PASSWORD")
             }
         }
+        if (releaseSigningConfigured) {
+            create("release") {
+                storeFile = file(System.getenv("LINKPILOT_RELEASE_KEYSTORE_PATH")!!)
+                storePassword = System.getenv("LINKPILOT_RELEASE_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("LINKPILOT_RELEASE_KEY_ALIAS")
+                keyPassword = System.getenv("LINKPILOT_RELEASE_KEY_PASSWORD")
+            }
+        }
     }
     buildTypes {
         getByName("debug") {
             if (manualDebugSigning) {
                 signingConfig = signingConfigs.getByName("manualDebug")
+            }
+        }
+        getByName("release") {
+            isMinifyEnabled = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+            if (releaseSigningConfigured) {
+                signingConfig = signingConfigs.getByName("release")
             }
         }
     }
