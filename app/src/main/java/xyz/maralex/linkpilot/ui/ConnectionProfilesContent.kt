@@ -1,4 +1,6 @@
 package xyz.maralex.linkpilot.ui
+
+import xyz.maralex.linkpilot.LocalLocaleStrings
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
