@@ -164,7 +164,7 @@ class ShortUrlsViewModelTest {
         viewModel.filterDomain("s.example")
         advanceUntilIdle()
 
-        assertEquals(null, repository.lastQuery?.domain)
+        assertEquals("DEFAULT", repository.lastQuery?.domain)
         assertEquals(listOf("default"), viewModel.state.value.items.map { it.shortCode })
         assertEquals(1, viewModel.state.value.totalItems)
     }
@@ -237,11 +237,16 @@ class ShortUrlsViewModelTest {
             nextPage = null
             if (pending != null) return pending.await()
             if (allItems.isNotEmpty()) {
-                val items = allItems.drop((query.page - 1) * query.itemsPerPage).take(query.itemsPerPage)
-                val pages = (allItems.size + query.itemsPerPage - 1) / query.itemsPerPage
+                val filteredItems = if (query.domain == "DEFAULT") {
+                    allItems.filter { it.domain == null }
+                } else {
+                    allItems
+                }
+                val items = filteredItems.drop((query.page - 1) * query.itemsPerPage).take(query.itemsPerPage)
+                val pages = (filteredItems.size + query.itemsPerPage - 1) / query.itemsPerPage
                 return ShortUrlPage(
                     items = items,
-                    pagination = ShortUrlPagination(query.page, pages, query.itemsPerPage, items.size, allItems.size),
+                    pagination = ShortUrlPagination(query.page, pages, query.itemsPerPage, items.size, filteredItems.size),
                 )
             }
             return page("current")
