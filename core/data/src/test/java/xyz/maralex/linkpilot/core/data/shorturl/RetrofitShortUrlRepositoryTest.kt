@@ -41,6 +41,26 @@ class RetrofitShortUrlRepositoryTest {
     }
 
     @Test
+    fun reusesProfileScopedHttpClientAcrossRequests() = runBlocking {
+        MockWebServer().use { server ->
+            repeat(2) {
+                server.enqueue(MockResponse().setResponseCode(200).setBody(
+                    """{"shortUrls":{"data":[],"pagination":{"currentPage":1,"pagesCount":0,"itemsPerPage":20,"itemsInCurrentPage":0,"totalItems":0}}}""",
+                ))
+            }
+            val repository = RetrofitShortUrlRepository(FakeProfiles(server, "profile-a", "secret-a"))
+
+            repository.list("profile-a", ShortUrlQuery())
+            repository.list("profile-a", ShortUrlQuery())
+
+            val first = server.takeRequest()
+            val second = server.takeRequest()
+            assertEquals(0, first.sequenceNumber)
+            assertEquals(1, second.sequenceNumber)
+        }
+    }
+
+    @Test
     fun createSendsOnlySupportedDraftFieldsAndMapsResponse() = runBlocking {
         MockWebServer().use { server ->
             server.enqueue(MockResponse().setResponseCode(200).setBody(
