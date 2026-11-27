@@ -43,10 +43,10 @@ jobs:
 
       - name: Validate release signing secrets
         env:
-          KEYSTORE_BASE64: ${{ secrets.LINKPILOT_DEBUG_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.LINKPILOT_DEBUG_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.LINKPILOT_DEBUG_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.LINKPILOT_DEBUG_KEY_PASSWORD }}
+          KEYSTORE_BASE64: ${{ secrets.LINKPILOT_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.LINKPILOT_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.LINKPILOT_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.LINKPILOT_KEY_PASSWORD }}
         shell: bash
         run: |
           set -euo pipefail
@@ -62,9 +62,9 @@ jobs:
 
       - name: Build signed Release AAB
         env:
-          LINKPILOT_KEYSTORE_PASSWORD: ${{ secrets.LINKPILOT_DEBUG_KEYSTORE_PASSWORD }}
-          LINKPILOT_KEY_ALIAS: ${{ secrets.LINKPILOT_DEBUG_KEY_ALIAS }}
-          LINKPILOT_KEY_PASSWORD: ${{ secrets.LINKPILOT_DEBUG_KEY_PASSWORD }}
+          LINKPILOT_KEYSTORE_PASSWORD: ${{ secrets.LINKPILOT_KEYSTORE_PASSWORD }}
+          LINKPILOT_KEY_ALIAS: ${{ secrets.LINKPILOT_KEY_ALIAS }}
+          LINKPILOT_KEY_PASSWORD: ${{ secrets.LINKPILOT_KEY_PASSWORD }}
         run: ./gradlew --no-daemon clean bundleRelease
 
       - name: Verify AAB signature and package metadata
