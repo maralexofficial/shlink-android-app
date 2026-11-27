@@ -52,7 +52,7 @@ jobs:
           set -euo pipefail
           for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
             if [[ -z "${!name}" ]]; then
-              echo "::error::One or more required LINKPILOT_DEBUG signing secrets are missing. See docs/RELEASE-BUILD.md."
+              echo "::error::One or more required LINKPILOT signing secrets are missing. See docs/RELEASE-BUILD.md."
               exit 1
             fi
           done
