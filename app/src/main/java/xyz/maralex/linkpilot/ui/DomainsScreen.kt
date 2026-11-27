@@ -34,7 +34,7 @@ fun DomainsScreen(viewModel: ShortUrlsViewModel, onSelectDomain: (String) -> Uni
                 Text(strings["domains.title"], style = MaterialTheme.typography.headlineSmall)
                 Text(strings["domains.intro"], color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedTextField(value = search, onValueChange = { search = it }, modifier = Modifier.fillMaxWidth(), label = { Text(strings["domains.search"]) }, singleLine = true)
-                Text("${visibleDomains.size} Domains", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                Text("${visibleDomains.size} ${strings["domains.countLabel"]}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
                 if (state.error != null) {
                     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
