@@ -1,0 +1,12 @@
+{
+  "title": "Deine Links. Deine Kontrolle.",
+  "intro": "Alles für deine Shlink-Instanz an einem Ort.",
+  "activeInstance": "AKTIVE INSTANZ",
+  "shortUrlsDescription": "Kurzlinks erstellen, durchsuchen und verwalten",
+  "domainsDescription": "Verfügbare Domains ansehen und auswählen",
+  "tagsDescription": "Kurzlinks thematisch organisieren",
+  "configure": "Instanz konfigurieren",
+  "configureDescription": "Verbindungsprofil und API-Zugang verwalten.",
+  "open": "Öffnen",
+  "openSection": "Bereich öffnen"
+}
