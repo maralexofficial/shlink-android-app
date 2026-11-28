@@ -70,5 +70,8 @@
   "emptyDescription": "Erstelle deinen ersten Kurzlink, um hier loszulegen.",
   "page": "Seite {page} von {pages} · {total} Einträge",
   "previous": "Zurück",
-  "nextPage": "Weiter"
+  "nextPage": "Weiter",
+  "shortLinkLabel": "Dein Kurzlink",
+  "visitsLabel": "Aufrufe",
+  "metadataHeading": "Weitere Informationen"
 }
