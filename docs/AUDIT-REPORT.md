@@ -367,3 +367,16 @@ Die Instanzprofil-Cards, Settings-Cards, Short-URL-Cards sowie Short-URL-Detail-
 **Dokumentation:** `docs/DESIGN-SYSTEM.md`; Findings und Roadmap wurden aktualisiert.  
 **Reststatus:** CI-Verifikation und manuelle DEBUG-APK-Abnahme stehen noch aus. Weitere Screens können die Basiskomponenten in Folgephasen übernehmen. First-Run (6.3), URL-Preview (6.4) und Allgemein-Tab (6.5) bleiben ausdrücklich getrennt.  
 **Nicht durchgeführt:** Emulator- und Android-Instrumentationstests, entsprechend der verbindlichen Projektvorgabe.
+
+
+## Phase 6.2 Nachbesserung und Phase 6.3 – Navy Blue, Modals und First Run (2026-11-28)
+
+**Status:** Implementierung direkt auf `main`; CI- und Geräteabnahme ausstehend.
+
+- Die Dark-Palette wurde auf Navy Blue ausgerichtet: Background `#050C18`, Surface `#0B1728`, SurfaceVariant `#11243A`. Türkis ist ausschließlich Akzentfarbe.
+- Die zentrale `LinkPilotAlertDialog`-Komponente verwendet explizit die Theme-Surface, kontrastreiche Textfarben und 0 dp Tonal Elevation. Damit wird ein Material-3-Tint-Overlay vermieden.
+- Die Short-URL-Detailansicht gruppiert Kurzlink, Zieladresse, Aufrufe und Metadaten in kontrastreichen Navy-Flächen. URLs sind auswählbar und Detailinhalte scrollbar.
+- Der First-Run wurde als eigenständiger Einrichtungsbildschirm mit Einführung, Fortschrittsanzeige, Verbindungsformular, Feldhilfen, Fehler-/Verbindungsstatus und lokalisiertem Sicherheitshinweis neu aufgebaut.
+- Neue Texte wurden in den deutschen und englischen JSON-Katalogen ergänzt.
+
+**Verifikation:** Der Standard-CI-Lauf nach den Änderungen muss JVM-Tests, Lint sowie Debug-/Release-Assembly bestätigen. Es wurden keine Emulator- oder Android-Instrumentationstests gestartet. Die visuelle Abnahme der Navy-Modals, der URL-Details und des First-Run bleibt auf einem realen Gerät erforderlich.
