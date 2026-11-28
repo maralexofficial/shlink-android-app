@@ -55,13 +55,6 @@ fun FirstRunSetupScreen(viewModel: ConnectionProfilesViewModel, onComplete: () -
             )
         }
 
-        LinearProgressIndicator(
-            progress = if (state.saving) 0.72f else 0.28f,
-            modifier = Modifier.fillMaxWidth(),
-            color = MaterialTheme.colorScheme.primary,
-            trackColor = MaterialTheme.colorScheme.surfaceVariant,
-        )
-
         LinkPilotCard(
             modifier = Modifier.fillMaxWidth(),
             contentPadding = 20.dp,
