@@ -32,7 +32,7 @@ Das bestehende helle Farbschema bleibt erhalten. Beide Themes werden über `Link
 - Tonal Elevation ist 0 dp, damit Material 3 keine Akzentfarbe in die Dialogoberfläche mischt.
 - Titel und Inhalt verwenden kontrastreiche `onSurface`-Farben.
 - Sekundäre Texte verwenden `onSurfaceVariant`.
-- Innere Informationsgruppen verwenden eine deckende `surfaceVariant)-Fläche.
+- Innere Informationsgruppen verwenden eine deckende `surfaceVariant`-Fläche.
 - Lange Inhalte müssen scrollbar und URLs umbrechbar bzw. auswählbar sein.
 - Aktionen müssen auf schmalen Displays bedienbar bleiben.
 
