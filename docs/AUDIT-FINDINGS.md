@@ -420,3 +420,14 @@
 - **Befund:** Bei einem fehlenden Key gab `LocaleStrings.get` den technischen Key zurück. Das machte Katalog-/Code-Abweichungen unmittelbar sichtbar, statt eine verfügbare Übersetzung der anderen unterstützten Sprache zu verwenden.
 - **Umsetzung:** Der Locale-Loader lädt zunächst den jeweils anderen unterstützten Sprachkatalog als Fallback und überschreibt anschließend mit der gewählten Sprache. Unbekannte Sprachcodes werden auf Deutsch normalisiert.
 - **Verifikation:** Statischer Key-Abgleich und JSON-Parität; Laufzeit-/CI-Verifikation steht aus.
+
+
+## UI-005 – Dark-Surfaces und Dialogkontrast (2026-11-28)
+
+- **Priorität:** Hoch
+- **Status:** Korrektur implementiert; CI- und Geräteabnahme offen.
+- **Befund:** Die Dark-Palette verwendete eine petrolfarbene Surface (`#101C2A`) und SurfaceVariant (`#172638`). Die gemeinsame Dialogkomponente nutzte zusätzlich 4 dp Tonal Elevation, wodurch Material 3 die Akzentfarbe in die Dialogoberfläche mischen konnte. Die URL-Detailansicht nutzte eine grün/türkise Primary-Container-Fläche als prominente Informationskarte.
+- **Risiko:** Dialoge weichen vom appweiten Navy-Blue-Design ab; Texte und Informationsgruppen weisen auf kleinen Displays unzureichende visuelle Trennung und Lesbarkeit auf.
+- **Korrektur:** Dark-Scheme auf Navy Blue umgestellt (`#050C18` Background, `#0B1728` Surface, `#11243A` SurfaceVariant); SurfaceTint neutralisiert; gemeinsame Dialoge auf 0 dp Tonal Elevation gesetzt; Textfarben auf kontrastreiche On-Surface-Rollen vereinheitlicht. URL-Details verwenden Navy-Surface-Gruppen, auswählbare URLs und eine klare Informationshierarchie.
+- **Verifikation:** CI nach den Korrekturcommits; manuelle Dark-Mode-Abnahme auf realem Android-Gerät bleibt erforderlich.
+- **Root Cause der grünen CI:** Standard-CI prüft JVM-Tests, Lint und Build-Assembly, nicht die tatsächliche visuelle Darstellung und Farbkontraste.
