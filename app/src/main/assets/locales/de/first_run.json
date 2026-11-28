@@ -7,5 +7,11 @@
   "apiKey": "API-Key",
   "error": "Profil konnte nicht gespeichert werden. Bitte Eingaben prüfen.",
   "save": "Verbindung prüfen & speichern",
-  "apiHint": "Der API-Key wird erst nach erfolgreicher Verbindungsprüfung lokal geschützt gespeichert."
+  "apiHint": "Der API-Key wird erst nach erfolgreicher Verbindungsprüfung lokal geschützt gespeichert.",
+  "stepTitle": "ERSTEINRICHTUNG",
+  "connectionHeading": "Deine Shlink-Instanz verbinden",
+  "connectionDescription": "Hinterlege die Zugangsdaten deiner Shlink-Instanz. LinkPilot prüft die Verbindung, bevor das Profil gespeichert wird.",
+  "serverDescription": "Die vollständige HTTPS-Adresse deiner Shlink-Installation.",
+  "apiKeyDescription": "Dein API-Key wird geschützt auf diesem Gerät gespeichert.",
+  "privacyNote": "Deine Zugangsdaten bleiben lokal auf diesem Gerät. Der API-Key wird erst nach erfolgreicher Verbindungsprüfung geschützt gespeichert."
 }
