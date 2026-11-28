@@ -70,5 +70,8 @@
   "emptyDescription": "Create your first short URL to get started.",
   "page": "Page {page} of {pages} · {total} entries",
   "previous": "Previous",
-  "nextPage": "Next"
+  "nextPage": "Next",
+  "shortLinkLabel": "Your short link",
+  "visitsLabel": "Visits",
+  "metadataHeading": "More information"
 }
