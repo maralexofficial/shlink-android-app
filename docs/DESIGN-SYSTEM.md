@@ -1,56 +1,79 @@
 # LinkPilot Design System
 
-**Stand:** 2026-11-27  
-**Einführung:** Audit-Phase 6.2
+**Stand:** 2026-11-28  
+**Einführung:** Audit-Phase 6.2 und Nachbesserung
 
-Dieses Dokument beschreibt die verbindlichen visuellen Basiselemente für Compose-Oberflächen. Neue und überarbeitete Screens verwenden die zentralen Theme-Tokens und UI-Komponenten, statt lokale Varianten für dieselben Elemente zu definieren.
+Dieses Dokument definiert die verbindlichen visuellen Basiselemente für alle Compose-Oberflächen. Farben, Dialoge, Cards, Eingabefelder und Statusdarstellungen werden zentral über Theme-Tokens und gemeinsame Komponenten gesteuert.
 
-## Theme-Tokens
+## Farbpalette
+
+### Dark Theme – Navy Blue
+
+| Rolle | Wert | Verwendung |
+| --- | --- | --- |
+| Background | `#050C18` | App-Hintergrund |
+| Surface | `#0B1728` | Cards, Dialoge und primäre Inhaltsflächen |
+| Surface variant | `#11243A` | Abgesetzte Informationsgruppen und Eingabeflächen |
+| On surface | `#F3F7FC` | Primäre Texte |
+| On surface variant | `#C0CDDC` | Sekundäre Texte und Beschreibungen |
+| Primary | `#18C99A` | Interaktionen, Links und Statusakzente |
+| Outline | `#49617B` | Sichtbare Feld- und Flächenkonturen |
+
+Türkis ist eine Akzentfarbe und keine Oberflächenfarbe. Es darf nicht als dunkler Dialog- oder Card-Hintergrund eingesetzt werden.
+
+### Light Theme
+
+Das bestehende helle Farbschema bleibt erhalten. Beide Themes werden über `LinkPilotTheme(darkTheme)` ausgewählt.
+
+## Dialogregeln
+
+- Jeder App-Dialog verwendet `LinkPilotAlertDialog`.
+- Dialogcontainer verwenden explizit `MaterialTheme.colorScheme.surface`.
+- Tonal Elevation ist 0 dp, damit Material 3 keine Akzentfarbe in die Dialogoberfläche mischt.
+- Titel und Inhalt verwenden kontrastreiche `onSurface`-Farben.
+- Sekundäre Texte verwenden `onSurfaceVariant`.
+- Innere Informationsgruppen verwenden eine deckende `surfaceVariant)-Fläche.
+- Lange Inhalte müssen scrollbar und URLs umbrechbar bzw. auswählbar sein.
+- Aktionen müssen auf schmalen Displays bedienbar bleiben.
+
+## Typografie und Formen
 
 | Bereich | Token | Verwendung |
 | --- | --- | --- |
-| Farben | `MaterialTheme.colorScheme` | Primär-/Sekundärfarben, Oberflächen, Text, Konturen und Fehlerzustände |
-| Typografie | `MaterialTheme.typography` | Material-3-Hierarchie; Überschriften fett, Titel semibold |
-| Kleine Rundung | `shapes.extraSmall` – 12 dp | Eingabefelder und kompakte Controls |
+| Typografie | `MaterialTheme.typography` | Überschriften fett, Titel semibold |
+| Kleine Rundung | `shapes.extraSmall` – 12 dp | Kompakte Controls |
 | Standard-Rundung | `shapes.small` – 12 dp | Kleine Controls und Chips |
 | Card-Rundung | `shapes.medium` – 18 dp / `shapes.large` – 24 dp | Cards und größere Flächen |
 | Dialog-Rundung | `shapes.extraLarge` – 28 dp | Dialogcontainer |
 
-Dark- und Light-Color-Schemes bleiben vollständig über `LinkPilotTheme(darkTheme)` auswählbar. Der Systemmodus wird durch die übergeordnete Theme-Auswahl aufgelöst.
+## Abstände
 
-## Abstands-Tokens
-
-Datei: `app/src/main/java/xyz/maralex/linkpilot/ui/LinkPilotComponents.kt`
-
-`LinkPilotSpacing` stellt die Stufen `compact` (8 dp), `standard` (12 dp), `section` (16 dp), `screen` (20 dp) und `spacious` (24 dp) bereit. Neue Layouts sollen diese Stufen bevorzugen und lokale Sonderwerte begrenzen.
+`LinkPilotSpacing` stellt kompakt (8 dp), standard (12 dp), section (16 dp), screen (20 dp) und spacious (24 dp) bereit.
 
 ## Gemeinsame Compose-Komponenten
 
-Datei: `app/src/main/java/xyz/maralex/linkpilot/ui/LinkPilotComponents.kt`
+- `LinkPilotCard`: einheitliche Card-Form, Oberfläche, Elevation und Innenabstand.
+- `LinkPilotAlertDialog`: zentraler Dialog mit expliziter Theme-Oberfläche und ohne Tonal-Farbüberlagerung.
+- `SecondaryActionButton` und `DestructiveActionButton`: einheitliche Aktionshöhe und semantische Farben.
+- `StatusBanner`: Erfolg-/Fehlerzustände mit semantischen Farbrollen.
 
-- `LinkPilotCard`: einheitliche Card-Form, Oberfläche, Elevation, Innenabstand und Standardabstand zwischen Elementen.
-- `LinkPilotAlertDialog`: einheitliche Dialogform, Container-/Textfarben und optionale Sekundäraktion.
-- `SecondaryActionButton`: sekundäre Aktion mit einheitlicher Mindesthöhe, Kontur und deaktiviertem Zustand.
-- `DestructiveActionButton`: destruktive Aktion mit Fehlerfarbrolle.
-- `StatusBanner`: Erfolg-/Fehlerzustände mit semantisch passenden Theme-Farben.
+## First Run
 
-## Layout-Grundsätze
+Der First-Run ist ein eigener, scrollbarer Einrichtungsbildschirm. Er verwendet dieselben Navy-/Türkis-Tokens, eine klare Einführung, einen Verbindungsschritt, verständliche Feldbeschreibungen, Statusfeedback und eine primäre Speicheraktion. Alle sichtbaren Texte stammen aus den strukturierten de/en-Locale-Katalogen.
+
+## URL-Details
+
+Die Detailansicht trennt Kurzlink, Zieladresse, Aufrufe und Metadaten in eigenständige Informationsgruppen. URLs sind auswählbar, lange Inhalte scrollbar und Sekundärtexte kontrastreich. Die Gruppen verwenden Navy-Oberflächen; Türkis bleibt auf Links und Kennzahlen beschränkt.
+
+## Layout- und Accessibility-Grundsätze
 
 - Screens verwenden ein konsistentes Außenraster und klar getrennte Inhaltsgruppen.
-- Cards gruppieren zusammengehörige Informationen; verschachtelte Cards nur bei echter inhaltlicher Trennung.
-- Dialoginhalte bleiben scrollbar und Aktionen erhalten ausreichend Touch-Höhe.
-- Sekundäre Informationen verwenden `onSurfaceVariant`; technische Rohdaten sollen nicht ohne Kontext als primäre Inhalte erscheinen.
-- Fehler, Erfolg, Laden und leere Zustände unterscheiden sich über Theme-Farbrollen und verständliche Beschriftungen.
+- Sekundäre Informationen verwenden gut lesbares `onSurfaceVariant`.
+- Fehler, Erfolg, Laden und leere Zustände unterscheiden sich über semantische Farbrollen und verständliche Beschriftungen.
+- Touch-Ziele sollen mindestens 48 dp hoch sein.
+- Dialoge und First-Run müssen bei kleinen Displays und großen Schriftgrößen scrollbar bleiben.
 - Neue sichtbare Texte müssen aus den strukturierten deutschen/englischen Locale-Katalogen kommen.
 
-## In Phase 6.2 vereinheitlichte Oberflächen
+## Verifikation und Grenzen
 
-- Theme-Typografie und Shape-Tokens.
-- Gemeinsame Cards, Aktionsbuttons, Statusbanner und Dialoge.
-- Instanzprofil-Cards und Profil-Dialoge.
-- Short-URL-Cards sowie Detail- und Löschdialoge. Die Detailansicht gruppiert Kurzlink, Zieladresse, Besuchszahl und Metadaten.
-- Settings-Cards.
-
-## Abgrenzung
-
-Die vollständige First-Run-Neugestaltung gehört zu Phase 6.3. URL-Preview-Verhalten und Fallback gehören zu Phase 6.4. Der zusätzliche Tab „Allgemein“ gehört zu Phase 6.5. Diese Phasen werden durch 6.2 nicht vorweggenommen.
+JVM-Tests, Lint sowie Debug-/Release-Assembly werden über CI geprüft. Die visuelle Abnahme, TalkBack, dynamische Schriftgrößen und WebView-Verhalten benötigen zusätzlich eine manuelle Prüfung auf einem realen Android-Gerät. Es werden keine Emulator- oder Android-Instrumentationstests ausgeführt.
