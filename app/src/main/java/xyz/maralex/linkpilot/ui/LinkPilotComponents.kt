@@ -55,6 +55,10 @@ fun LinkPilotCard(
     }
 }
 
+/**
+ * The one dialog entry point for the app. A zero tonal elevation prevents Material 3
+ * from blending the accent color into the explicitly selected navy surface.
+ */
 @Composable
 fun LinkPilotAlertDialog(
     onDismissRequest: () -> Unit,
@@ -73,8 +77,8 @@ fun LinkPilotAlertDialog(
         containerColor = MaterialTheme.colorScheme.surface,
         iconContentColor = MaterialTheme.colorScheme.primary,
         titleContentColor = MaterialTheme.colorScheme.onSurface,
-        textContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        tonalElevation = 4.dp,
+        textContentColor = MaterialTheme.colorScheme.onSurface,
+        tonalElevation = 0.dp,
     )
 }
 
