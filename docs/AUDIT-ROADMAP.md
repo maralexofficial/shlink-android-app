@@ -176,19 +176,25 @@ Die vollständige Bewertung, Gruppenübersicht, Nachweise und Abnahmekriterien s
 **Abgrenzung:** Design-System, First-Run-Layout und URL-Preview gehören zu späteren Phase-6-Teilphasen und werden hier nicht verändert.
 
 
-## Phase 6.2 – Design-System
+## Phase 6.2 – Design-System: Nachbesserung
+
+| Bereich | Korrektur | Abnahmekriterium | Status |
+| --- | --- | --- | --- |
+| Dark Palette | Navy Blue als Background-/Surface-/SurfaceVariant-Basis; Türkis ausschließlich als Akzent | Alle Dark-Surfaces verwenden die zentralen Navy-Rollen | Implementiert, CI offen |
+| Dialogsystem | Gemeinsamer Dialog mit expliziter Surface-Farbe und 0 dp Tonal Elevation | Kein türkisfarbener Material-Overlay; alle App-Dialoge zentralisiert | Implementiert, CI offen |
+| URL-Details | Kontrastreiche Informationsgruppen, auswählbare URLs, Scrollbereich und klare Hierarchie | Lange Zieladressen und Metadaten lesbar auf schmalen Displays | Implementiert, Geräteabnahme offen |
+| Regression | Locale-Key-Parität, Build, Lint und JVM-Tests | CI grün; manuelle Dark-Mode-Abnahme auf Zielgerät | Ausstehend |
+
+**Korrekturgrund:** Die vorherige Umsetzung verwendete eine petrolfarbene Dark-Surface und positive Tonal Elevation. Die CI prüfte Kompilierung und vorhandene Tests, aber keine visuellen Farbkontraste. Die Nutzerprüfung zeigte deshalb trotz grüner CI sichtbare Designfehler.
+
+## Phase 6.3 – First-Run-Neugestaltung
 
 | Bereich | Umsetzung | Abnahmekriterium | Status |
 | --- | --- | --- | --- |
-| Theme | Einheitliche Dark-/Light-Color-Rollen, Typografie-Hierarchie und Shape-Tokens | Alle Theme-Aufrufstellen kompilieren; beide Farbmodi bleiben auswählbar | Implementiert |
-| Cards | Zentrale `LinkPilotCard`-Komponente und konsistente Theme-Formen | Profil-, Short-URL- und Settings-Cards verwenden gemeinsame Basiselemente | Teilweise implementiert |
-| Buttons | Sekundär-/Destruktivaktionen mit einheitlicher Mindesthöhe, Form, Farben und Disabled-State | Gemeinsame Komponenten werden in den betroffenen Dialogen und Profilaktionen verwendet | Implementiert |
-| Dialoge | Gemeinsame Dialog-Komponente mit konsistenten Oberflächenfarben und Rundungen | Profil- und Short-URL-Dialoge verwenden `LinkPilotAlertDialog` | Implementiert |
-| Status | Erfolg-/Fehlerbanner mit zentralen Theme-Farbrollen | Statusdarstellung nutzt gemeinsame Komponente | Implementiert |
-| Dokumentation | Design-Tokens, Komponenten und Phasenabgrenzung dokumentieren | `docs/DESIGN-SYSTEM.md` entspricht dem Code | Implementiert |
+| Einstieg | Eigenständige, klare Willkommens- und Einführungsstruktur | Kein alter, unstrukturierter Formular-Card-Aufbau | Implementiert, CI offen |
+| Verbindung | Profilname, HTTPS-Serveradresse und API-Key mit Feldbeschreibungen | Eingaben sind auf kleinen Displays nutzbar und verständlich |
+| Feedback | Fortschritt, Ladezustand, Fehler- und Verbindungsergebnis | Status ist sichtbar und barrierearm beschriftet |
+| Sicherheitshinweis | Lokale Speicherung und Verbindungsprüfung verständlich erklärt | Keine falsche Aussage über Secret-Speicherung |
+| Lokalisierung | Alle neuen Texte in de/en JSON-Katalogen | Identische Key-Struktur in beiden Sprachen |
 
-**Änderungsumfang:** Theme-Typografie und Formen wurden zentralisiert. Gemeinsame Card-/Dialog-Komponenten wurden ergänzt. Instanzprofil-Cards, Settings-Cards, Short-URL-Cards sowie Short-URL-Detail-/Löschdialoge wurden angepasst. Die Detailansicht gruppiert Kurzlink, Zieladresse, Besuchszahl und Metadaten in klar getrennte Bereiche.
-
-**Abgrenzung:** First-Run-Neugestaltung bleibt Phase 6.3; URL-Preview bleibt Phase 6.4; allgemeine Einstellungen bleiben Phase 6.5. Keine Emulator- oder Android-Instrumentationstests; Verifikation erfolgt über JVM-Tests, Lint, Debug-/Release-Assembly und manuelle Geräteprüfung.
-
-**Offene Abnahme:** CI und anschließende manuelle DEBUG-APK-Prüfung. Das Design-System ist nicht vollständig abgeschlossen, solange weitere Screen-Cards/Inputs nicht im Rahmen der Folgearbeit konsolidiert und die Geräteansicht nicht geprüft wurden.
+**Abnahme:** JVM-Tests, Lint, Debug-/Release-Assembly und manuelle DEBUG-APK-Prüfung auf einem realen Gerät. Keine Emulator- oder Instrumentationstests.
