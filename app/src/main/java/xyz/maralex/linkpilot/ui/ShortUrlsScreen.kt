@@ -42,6 +42,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -249,45 +250,77 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
             title = { Text(selected.title ?: selected.shortCode) },
             text = {
                 Column(
-                    Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    Modifier.fillMaxWidth().heightIn(max = 540.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     LinkPilotCard(
                         contentPadding = 16.dp,
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
                     ) {
                         Text(
-                            selected.shortUrl,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            strings["short_urls.shortLinkLabel"],
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        SelectionContainer {
+                            Text(
+                                selected.shortUrl,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
                         Text(
                             strings["short_urls.slugReadonly"],
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    LinkPilotCard(contentPadding = 16.dp) {
+                    LinkPilotCard(contentPadding = 16.dp, containerColor = MaterialTheme.colorScheme.surfaceVariant) {
                         Text(strings["short_urls.destinationQuestion"], style = MaterialTheme.typography.titleSmall)
-                        Text(
-                            selected.longUrl,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
+                        SelectionContainer {
+                            Text(
+                                selected.longUrl,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
                         selected.domain?.let {
                             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                            Text(strings["short_urls.domainInfo"].replace("{domain}", it), style = MaterialTheme.typography.bodySmall)
+                            Text(
+                                strings["short_urls.domainInfo"].replace("{domain}", it),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
                     }
-                    LinkPilotCard(contentPadding = 16.dp) {
-                        Text(strings["short_urls.visits"].replace("{count}", selected.totalVisits.toString()), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
+                    LinkPilotCard(contentPadding = 16.dp, containerColor = MaterialTheme.colorScheme.surfaceVariant) {
+                        Text(
+                            strings["short_urls.visitsLabel"],
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            selected.totalVisits.toString(),
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
                     }
-                    LinkPilotCard(contentPadding = 16.dp) {
-                        Text(strings["short_urls.tagsInfo"].replace("{tags}", selected.tags.joinToString().ifBlank { "—" }))
+                    LinkPilotCard(contentPadding = 16.dp, containerColor = MaterialTheme.colorScheme.surfaceVariant) {
+                        Text(strings["short_urls.metadataHeading"], style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            strings["short_urls.tagsInfo"].replace("{tags}", selected.tags.joinToString().ifBlank { "—" }),
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        selected.validSince?.let { Text(strings["short_urls.validSince"].replace("{date}", it)) }
-                        selected.validUntil?.let { Text(strings["short_urls.validUntil"].replace("{date}", it)) }
-                        selected.maxVisits?.let { Text(strings["short_urls.maxVisits"].replace("{count}", it.toString())) }
+                        selected.validSince?.let {
+                            Text(strings["short_urls.validSince"].replace("{date}", it), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        selected.validUntil?.let {
+                            Text(strings["short_urls.validUntil"].replace("{date}", it), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        selected.maxVisits?.let {
+                            Text(strings["short_urls.maxVisits"].replace("{count}", it.toString()), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                         Text(
                             strings["short_urls.created"].replace("{date}", selected.dateCreated),
                             style = MaterialTheme.typography.bodySmall,
@@ -563,7 +596,7 @@ private fun ShortUrlEditorDialog(
         text = {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+                color = MaterialTheme.colorScheme.surfaceVariant,
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 shape = MaterialTheme.shapes.large,
             ) {
