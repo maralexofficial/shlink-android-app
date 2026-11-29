@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import xyz.maralex.linkpilot.R
 import xyz.maralex.linkpilot.domain.connection.ConnectionProfile
 import xyz.maralex.linkpilot.domain.connection.ConnectionTestResult
+import xyz.maralex.linkpilot.domain.connection.ConnectionProfileValidator
 
 @Composable
 fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
@@ -166,7 +167,14 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
             text = {
                 Column(Modifier.fillMaxWidth().heightIn(max = 460.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(strings["instances.profileName"]) }, singleLine = true, enabled = !state.saving)
-                    OutlinedTextField(serverUrl, { serverUrl = it }, Modifier.fillMaxWidth(), label = { Text(strings["instances.serverUrl"]) }, placeholder = { Text(strings["instances.serverUrlHint"]) }, singleLine = true, enabled = !state.saving)
+                    OutlinedTextField(serverUrl, { serverUrl = it }, Modifier.fillMaxWidth(), label = { Text(strings["instances.serverUrl"]) }, placeholder = { Text(strings["instances.serverUrlHint"]) },
+                        supportingText = {
+                            if (serverUrl.trim().length > "https://".length && !ConnectionProfileValidator.isValidServerUrl(serverUrl)) {
+                                Text(strings["first_run.serverDomainError"], color = MaterialTheme.colorScheme.error)
+                            }
+                        },
+                        isError = serverUrl.trim().length > "https://".length && !ConnectionProfileValidator.isValidServerUrl(serverUrl),
+                        singleLine = true, enabled = !state.saving)
                     OutlinedTextField(
                         apiKey, { apiKeyState.update(it) }, Modifier.fillMaxWidth(),
                         label = { Text(if (state.editingProfileId == null) strings["instances.apiKey"] else strings["instances.apiKeyOptional"]) },
@@ -180,7 +188,7 @@ fun ConnectionProfilesContent(viewModel: ConnectionProfilesViewModel) {
             confirmButton = {
                 Button(
                     onClick = { saveRequested = true; viewModel.saveProfile(name, serverUrl, apiKey) },
-                    enabled = !state.saving && name.isNotBlank() && serverUrl.startsWith("https://", true) && (state.editingProfileId != null || apiKey.isNotBlank()),
+                    enabled = !state.saving && name.isNotBlank() && ConnectionProfileValidator.isValidServerUrl(serverUrl) && (state.editingProfileId != null || apiKey.isNotBlank()),
                 ) {
                     if (state.saving) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                     else Text(if (state.editingProfileId == null) strings["instances.checkSave"] else strings["instances.checkApply"])
