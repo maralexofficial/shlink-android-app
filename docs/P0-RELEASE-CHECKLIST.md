@@ -52,3 +52,22 @@ Android-Instrumentationstests und Emulatorläufe sind ausdrücklich nicht Bestan
 
 Der Release-Workflow `.github/workflows/release-apk.yml` verwendet denselben Keystore und dieselben vier `LINKPILOT_*` Repository-Secrets wie der DEBUG-Workflow. Er baut ausschließlich `assembleRelease`, prüft die APK-Signatur und Paket-ID, erstellt eine SHA-256-Prüfsumme und stellt APK plus Prüfsumme als GitHub Actions Artefakt bereit. Der separate DEBUG-Workflow bleibt unverändert bestehen. Ein manueller Workflow-Dispatch ist erforderlich, um das signierte Release APK zu erzeugen.
 
+
+
+## Phase 7.5 – Konsolidierter Release-1.0.0-Maßnahmenplan
+
+Zentrale Planungsquelle: [RELEASE-1.0.0-REMEDIATION-PLAN.md](RELEASE-1.0.0-REMEDIATION-PLAN.md).
+
+**Aktueller CI-Nachweis:** Android CI #508 erfolgreich auf Commit `ac2d9523f26d30ace934d3d658112cf3464c7c95` (JVM-Tests, Lint, DEBUG-/Release-Assembly). Dieser Lauf ist kein signierter Release-Artefaktnachweis.
+
+**Weiterhin offen:**
+- erfolgreicher manueller Release-APK-Lauf auf dem finalen Release-Commit,
+- Zertifikats-Fingerprint-Prüfung gegen die erwartete öffentliche Zertifikatsidentität,
+- Download und SHA-256-Prüfung des finalen APK-Artefakts,
+- manuelle Installations-/Upgrade-Verifikation des finalen Release-Artefakts,
+- Nachweis der P0-Security-/Credential-/API-Maßnahmen und des vollständigen Git-History-Secret-Scans,
+- finaler Abgleich der Nutzer-/Privacy-Dokumentation und 1.0.0-Scope-Matrix.
+
+**Unverändert:** gemeinsamer DEBUG-/Release-Keystore gemäß REL-701. Keine PR-Pflicht, keine Emulator-/Instrumentationstests, kein AAB-/Store-Upload im aktuellen Distributionsweg.
+
+Die Release-Freigabe bleibt ausdrücklich **nicht erteilt**.
