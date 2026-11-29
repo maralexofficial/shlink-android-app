@@ -3,6 +3,10 @@
 **Status:** Manueller Release-APK-Workflow eingerichtet; erfolgreicher signierter Release-Lauf noch nachzuweisen.  
 **Distribution:** Signierte APK als GitHub Actions Workflow-Artefakt. Keine AAB-Erstellung, kein automatischer GitHub-Release-Publish und kein Store-Upload.
 
+## Signing-Entscheidung (Phase 7.2)
+
+Der gemeinsame Keystore für DEBUG und Release ist eine ausdrückliche, bewusst akzeptierte Projektentscheidung des Maintainers (2026-11-29). Diese Konfiguration bleibt bestehen. Sie darf im Rahmen des Release-Audits nicht eigenständig getrennt oder geändert werden. DEBUG-Artefakte bleiben trotzdem Testartefakte und dürfen nicht als offizieller Release verteilt werden.
+
 ## Gemeinsames Signing für DEBUG und Release
 
 LinkPilot verwendet denselben Keystore für DEBUG- und Release-Builds. Die GitHub Actions Repository Secrets lauten:
