@@ -484,3 +484,23 @@ Vollständiger Bericht: [SECURITY-PRIVACY-AUDIT.md](SECURITY-PRIVACY-AUDIT.md).
 | REL-701 | Akzeptiert | Gemeinsamer DEBUG-/Release-Keystore | Bewusste Nutzerentscheidung; keine Änderung ohne neue Freigabe |
 
 **REL-701 ist ausdrücklich keine Umsetzungsaufgabe:** Der Nutzer hat am 2026-11-29 bestätigt, dass der gemeinsame Keystore unverändert bleiben soll.
+
+## Phase 7.3 – Codequalität und Struktur (2026-11-29)
+
+Vollbericht: [CODE-QUALITY-STRUCTURE-AUDIT.md](CODE-QUALITY-STRUCTURE-AUDIT.md).
+
+| ID | Priorität | Befund | Status |
+| --- | --- | --- | --- |
+| ARCH-701 | Hoch | `ShortUrlsScreen.kt` bündelt Screen, Dialoge, WebView-Renderer und Cache | Offen – Refactoring-Plan |
+| ARCH-702 | Mittel | `LinkPilotApp.kt` bündelt Navigation, Drawer, Routing, Dashboard und Connectivity | Offen – Refactoring-Plan |
+| DATA-701 | Hoch | `RetrofitShortUrlRepository.kt` bündelt API-Transport, Client-Cache, Fehler- und JSON-Mapping | Offen – Refactoring-Plan |
+| ARCH-703 | Niedrig/Mittel | Manuelles Dependency-Wiring in `MainActivity.kt` | Beobachten; kleiner AppContainer bei Wachstum |
+| ARCH-704 | Hoch | `ShortUrlsViewModel` importiert `ShlinkApiException` aus `:core:data` | Offen – Domain-Fehlervertrag |
+| ARCH-705 | Mittel | Generische UI-Komponenten liegen im App-Modul statt im Designsystem | Offen – Komponenten auf App-Abhängigkeiten prüfen |
+| CODE-701 | Niedrig | Doppelte/ungenutzte Imports und doppelte responsive Header-Inhalte | Offen – zusammen mit ARCH-701 |
+
+**Baseline:** `45811dbaf35836b8cfbbf37019c7238de73a63e3`; 134 Git-Tree-Dateien, 52 Kotlin-Dateien (39 Produktion, 13 Tests), vier Gradle-Module.
+
+**Status:** Statische Analyse und Dokumentation abgeschlossen. Keine Produktivcodeänderungen. Keine Emulator- oder Instrumentationstests. Aktuelle CI-Runs waren zum Prüfzeitpunkt noch pending/in progress; kein grüner Abschluss wird behauptet.
+
+**Refactoring-Freigabe:** Nicht enthalten. Jedes Umsetzungspaket benötigt eine separate Freigabe. REL-701 bleibt ausdrücklich unverändert.
