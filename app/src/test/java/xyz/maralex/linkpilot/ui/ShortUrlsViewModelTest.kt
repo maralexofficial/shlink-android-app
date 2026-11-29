@@ -79,6 +79,29 @@ class ShortUrlsViewModelTest {
     }
 
     @Test
+    fun configurablePageSizeIsUsedForServerPaginationAndReloadsFromFirstPage() = runTest(dispatcher) {
+        viewModel.load(3)
+        advanceUntilIdle()
+        assertEquals(3, repository.lastQuery?.page)
+
+        viewModel.setItemsPerPage(50)
+        advanceUntilIdle()
+
+        assertEquals(50, repository.lastQuery?.itemsPerPage)
+        assertEquals(1, repository.lastQuery?.page)
+        assertEquals(50, viewModel.state.value.itemsPerPage)
+    }
+
+    @Test
+    fun unsupportedPageSizeFallsBackToTwenty() = runTest(dispatcher) {
+        viewModel.setItemsPerPage(25)
+        advanceUntilIdle()
+
+        assertEquals(20, repository.lastQuery?.itemsPerPage)
+        assertEquals(20, viewModel.state.value.itemsPerPage)
+    }
+
+    @Test
     fun concurrentCreateUpdateAndDeleteAreIgnoredWhileWriteIsInFlight() = runTest(dispatcher) {
         viewModel.load()
         advanceUntilIdle()
