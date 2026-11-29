@@ -251,3 +251,19 @@ Die vollständige Bewertung, Gruppenübersicht, Nachweise und Abnahmekriterien s
 - **7.5 Dokumentation & Maßnahmenplan:** Feature-Matrix, Datenschutz-/Nutzerhinweise, Release-Checkliste, Findings-Priorisierung und 1.0.0-Abnahme.
 
 **Verbindlich:** Kein Produktivcode-Refactoring, keine Versionserhöhung und keine Footer-/Branding-Änderung ohne jeweilige Freigabe. Änderungen weiterhin direkt auf `main`, keine Pull Requests.
+
+### Phase 7.2 – Security & Privacy
+
+**Status:** Statische Quellcode-/Konfigurationsprüfung und Dokumentation abgeschlossen; keine Produktivcodeänderungen.
+
+- Vollbericht: [SECURITY-PRIVACY-AUDIT.md](SECURITY-PRIVACY-AUDIT.md).
+- SEC-701/702: WebView-JavaScript, DOM Storage, Cookies, Navigation und externe Subressourcen.
+- SEC-703: Preview-Snapshot-Cache im privaten App-Cache.
+- SEC-704: API-Key-Lebensdauer im Retrofit-/OkHttp-Service-Cache.
+- SEC-705: explizites Leeren des First-Run-API-Key-Felds.
+- SEC-706: vollständiger Git-History-Secret-Scan als offener Nachweis.
+- Direkte Dependency-Liste geprüft; transitive CVE-/SDK-Auswertung bleibt offen.
+
+**REL-701 – akzeptiert:** Nutzerentscheidung vom 2026-11-29: derselbe geschützte Keystore bleibt für DEBUG und Release. Keine Änderung oder Trennung ohne neue Freigabe. Das verbleibende Risiko wird dokumentiert, aber nicht als offener Behebungsauftrag geführt.
+
+Keine Emulator- oder Instrumentationstests. Dynamische Geräte-/Netzwerkprüfung ist nicht erfolgt.
