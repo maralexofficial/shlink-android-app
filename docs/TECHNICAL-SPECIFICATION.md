@@ -1,5 +1,7 @@
 # LinkPilot – Technische Spezifikation
 
+> **Dokumentstatus (Phase 7.5, 2026-11-29):** Dieses Dokument ist die historische EP1-Umsetzungsgrundlage und enthält teilweise geplante Anforderungen, die nicht automatisch zum Funktionsumfang von LinkPilot 1.0.0 gehören. Für den aktuellen Release-Scope ist die [verbindliche Scope-Matrix und der zentrale Maßnahmenplan](RELEASE-1.0.0-REMEDIATION-PLAN.md) maßgeblich. Analytics, QR-Code und Teilen sind im aktuellen README als Future Scope geführt; ihre Nennung in dieser EP1-Spezifikation ist kein Implementierungsnachweis. Die Spezifikation wird in einer separat freizugebenden Dokumentationsmaßnahme fachlich aktualisiert.
+
 **Phase:** EP1  
 **Status:** Umsetzungsgrundlage; EP2-Buildwerte sind festgelegt  
 **Stand:** 2026-11-25
