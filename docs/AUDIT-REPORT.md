@@ -380,3 +380,8 @@ Die Instanzprofil-Cards, Settings-Cards, Short-URL-Cards sowie Short-URL-Detail-
 - Neue Texte wurden in den deutschen und englischen JSON-Katalogen ergänzt.
 
 **Verifikation:** Der Standard-CI-Lauf nach den Änderungen muss JVM-Tests, Lint sowie Debug-/Release-Assembly bestätigen. Es wurden keine Emulator- oder Android-Instrumentationstests gestartet. Die visuelle Abnahme der Navy-Modals, der URL-Details und des First-Run bleibt auf einem realen Gerät erforderlich.
+
+
+## VAL-001 – Server-URL ohne Domain-Endung (2026-11-29)
+
+Die manuelle First-Run-Prüfung zeigte, dass eine Eingabe wie `https://bbbh` erst beim Netzwerkaufruf mit einem DNS-Fehler auffiel. Die zentrale Domain-Validierung wurde deshalb erweitert. Hostnamen ohne Domain-Endung werden vor dem Verbindungstest blockiert; First-Run und Instanz-Manager zeigen einen lokalisierten Feldfehler. Unit-Tests decken ungültige Hostnamen und gültige Domains ab. CI-Verifikation läuft nach den Commits.
