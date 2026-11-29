@@ -7,6 +7,7 @@ Native Android client for self-hosted Shlink URL shortener instances.
 ## Project documentation
 
 - [Audit report and phase status](docs/AUDIT-REPORT.md)
+- [Release Readiness Audit 1.0.0](docs/RELEASE-READINESS-AUDIT.md)
 - [Audit findings and remediation plans](docs/AUDIT-FINDINGS.md)
 - [Audit roadmap](docs/AUDIT-ROADMAP.md)
 - [Audit test matrix](docs/AUDIT-TEST-MATRIX.md)
