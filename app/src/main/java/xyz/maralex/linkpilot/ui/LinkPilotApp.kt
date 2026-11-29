@@ -71,6 +71,10 @@ fun LinkPilotApp(
             themeMode = themeMode,
             appLanguage = appLanguage,
             localeStrings = localeStrings,
+            shortUrlDisplaySettings = shortUrlDisplaySettings,
+            onShortUrlLayoutChange = onShortUrlLayoutChange,
+            onShortUrlPreviewsChange = onShortUrlPreviewsChange,
+            onShortUrlItemsPerPageChange = onShortUrlItemsPerPageChange,
             onAppLanguageChange = onAppLanguageChange,
             onThemeModeChange = onThemeModeChange,
         )
