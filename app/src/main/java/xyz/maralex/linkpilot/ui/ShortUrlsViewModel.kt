@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import xyz.maralex.linkpilot.core.data.shorturl.ShlinkApiException
 import xyz.maralex.linkpilot.domain.connection.GetConnectionProfilesUseCase
 import xyz.maralex.linkpilot.domain.shorturl.*
 
@@ -298,16 +297,16 @@ class ShortUrlsViewModel(
 }
 
 private fun Exception.toUiError(fallback: String): String = when (this) {
-    is ShlinkApiException -> when (status) {
-        401 -> "AUTH_FAILED"
-        403 -> "PERMISSION_DENIED"
-        404 -> "RESOURCE_NOT_FOUND"
-        409 -> "CONFLICT"
-        422 -> "OPERATION_REJECTED"
-        429 -> "RATE_LIMITED"
-        in 500..599 -> "SERVER_ERROR"
-        in 400..499 -> "VALIDATION_FAILED"
-        else -> fallback
+    is ShortUrlException -> when (reason) {
+        ShortUrlFailureReason.AUTHENTICATION -> "AUTH_FAILED"
+        ShortUrlFailureReason.PERMISSION_DENIED -> "PERMISSION_DENIED"
+        ShortUrlFailureReason.NOT_FOUND -> "RESOURCE_NOT_FOUND"
+        ShortUrlFailureReason.CONFLICT -> "CONFLICT"
+        ShortUrlFailureReason.REJECTED -> "OPERATION_REJECTED"
+        ShortUrlFailureReason.RATE_LIMITED -> "RATE_LIMITED"
+        ShortUrlFailureReason.SERVER -> "SERVER_ERROR"
+        ShortUrlFailureReason.VALIDATION -> "VALIDATION_FAILED"
+        ShortUrlFailureReason.UNKNOWN -> fallback
     }
     else -> fallback
 }
