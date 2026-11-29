@@ -79,10 +79,12 @@ Vorhandene Tests zur Secret-Redaktion und zur Autorität des tatsächlichen HTTP
 
 ## 6. CI-Verifikation
 
-Der letzte Push hat Android CI Run **#554** auf Commit `8c446bf816a2def4a474c4c23950ac58aec0eacf` ausgelöst:
-https://github.com/maralexofficial/shlink-android-app/actions/runs/46289809413
+Der Code-Push löste Android CI Run **#554** auf Commit `8c446bf816a2def4a474c4c23950ac58aec0eacf` aus. Dieser Zwischenlauf wurde durch nachfolgende Dokumentationscommits und den damit gestarteten neueren Push-Lauf abgebrochen; das ist kein Fehlernachweis.
 
-Zum Zeitpunkt dieser Dokumentation war der Lauf `in_progress`. Frühere Zwischenläufe wurden durch nachfolgende Pushes abgebrochen und sind kein Fehlernachweis. Ein erfolgreicher Abschluss wird erst nach Prüfung des finalen Runs dokumentiert.
+Der letzte bekannte Lauf vor diesem Dokumentationsupdate ist Android CI **#560** auf Commit `38d00cd600cf62690a54bfad3afe7f310ebe996b` und war bei der Prüfung noch `in_progress`:
+https://github.com/maralexofficial/shlink-android-app/actions/runs/46289929653
+
+Ein erfolgreicher Abschluss wird erst nach Prüfung eines nicht abgebrochenen finalen Runs dokumentiert.
 
 Der Workflow führt `./gradlew --no-daemon test lint assembleDebug assembleRelease` aus. Keine Emulator- oder Instrumentationstests.
 
