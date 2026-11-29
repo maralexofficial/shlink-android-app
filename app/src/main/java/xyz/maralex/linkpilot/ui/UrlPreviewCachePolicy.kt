@@ -3,6 +3,10 @@ package xyz.maralex.linkpilot.ui
 import java.io.File
 
 internal object UrlPreviewCachePolicy {
+    fun clearCache(directory: File?) {
+        directory?.deleteRecursively()
+    }
+
     fun isFresh(lastModifiedMillis: Long, nowMillis: Long, ttlMillis: Long): Boolean =
         lastModifiedMillis > 0L && nowMillis >= lastModifiedMillis &&
             nowMillis - lastModifiedMillis < ttlMillis
