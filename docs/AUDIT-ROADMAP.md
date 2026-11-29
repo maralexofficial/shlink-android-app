@@ -217,3 +217,16 @@ Die vollständige Bewertung, Gruppenübersicht, Nachweise und Abnahmekriterien s
 | Cache | 7-Tage-TTL und 40-MiB-Pruning beibehalten | Cache-Policy-JVM-Tests grün | Vorhanden |
 
 **Abnahme:** CI grün und sichtbare Vorschau auf einem realen Android-Gerät. Keine Emulator- oder Instrumentationstests.
+
+
+## Phase 6.5 – Allgemeine App-Einstellungen
+
+| Bereich | Umsetzung | Abnahmekriterium | Status |
+| --- | --- | --- | --- |
+| Darstellung | Karten- und Listenansicht für Short URLs | Listenansicht ist kompakt und enthält keine Preview-Komponente | Implementiert, CI offen |
+| Website-Previews | DataStore-Schalter; Preview-Rendering bei deaktivierter Einstellung vollständig übersprungen | Kein WebView-Preview-Aufruf bei deaktivierter Option; Listenansicht deaktiviert Previews | Implementiert, CI offen |
+| Seitengröße | 10 / 20 / 50 / 100; DataStore-Persistenz und serverseitige API-Pagination | ViewModel übergibt gewählte Seitengröße und startet nach Änderung bei Seite 1 | Implementiert, JVM-Tests ergänzt |
+| Pagination | Controls nur bei `pagesCount > 1` | Bei null oder einer Seite werden keine Pagination-Aktionen angezeigt | Implementiert, CI offen |
+| Lokalisierung | Allgemein-Tab in de/en JSON | Identische Keys in beiden Sprachen | Implementiert, Key-Parität zu prüfen |
+
+**Standardwerte:** Kartenansicht, Website-Vorschauen aktiviert, 20 Einträge pro Seite. Bestehende Nutzer erhalten diese Werte ohne Migration. Keine Emulator- oder Android-Instrumentationstests.
