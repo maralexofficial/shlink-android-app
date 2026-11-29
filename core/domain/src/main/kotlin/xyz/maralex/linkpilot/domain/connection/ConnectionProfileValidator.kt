@@ -39,6 +39,9 @@ object ConnectionProfileValidator {
             "Server URL must use HTTPS."
         }
         require(!uri.host.isNullOrBlank()) { "Server URL must contain a valid host." }
+        require(hasDomainSuffix(uri.host)) {
+            "Server URL host must include a valid domain suffix, for example .com or .de."
+        }
         require(uri.rawUserInfo == null) { "Server URL must not contain credentials." }
         require(uri.rawQuery == null && uri.rawFragment == null) {
             "Server URL must not contain a query or fragment."
@@ -56,4 +59,18 @@ object ConnectionProfileValidator {
             .replaceFirst(Regex("^https:", RegexOption.IGNORE_CASE), "https:")
             .trimEnd('/')
     }
+    private fun hasDomainSuffix(hostValue: String): Boolean {
+        val host = hostValue.trimEnd('.')
+        val labels = host.split('.')
+        if (labels.size < 2 || labels.any { it.isBlank() || it.length > 63 }) return false
+        if (labels.any { label ->
+                !label.first().isLetterOrDigit() ||
+                    !label.last().isLetterOrDigit() ||
+                    label.any { !it.isLetterOrDigit() && it != '-' }
+            }
+        ) return false
+        val suffix = labels.last()
+        return suffix.length >= 2 && suffix.all { it.isLetter() }
+    }
+
 }
