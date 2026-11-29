@@ -294,3 +294,21 @@ Keine Emulator- oder Instrumentationstests. Dynamische Geräte-/Netzwerkprüfung
 - **REL-701 bleibt unverändert:** gemeinsamer DEBUG-/Release-Keystore.
 - Keine Emulator-/Instrumentationstests; keine PRs; Änderungen weiterhin direkt auf `main`.
 
+
+
+## Phase 7.5 – Dokumentationskonsolidierung und Release-Maßnahmenplan
+
+**Status:** Abgeschlossen – Analyse, Crosswalk, Priorisierung und Abnahmekriterien dokumentiert. Keine technische Umsetzung.
+
+- Zentraler Plan: [RELEASE-1.0.0-REMEDIATION-PLAN.md](RELEASE-1.0.0-REMEDIATION-PLAN.md).
+- Finding-Historie ergänzt und mit WP-01 bis WP-10 verbunden.
+- Produkt-Scope-Matrix trennt implementierte Funktionen von älteren EP1-Anforderungen und Future Scope.
+- Privacy-Baseline präzisiert: Shlink-API-Key wird für authentifizierte Requests an die konfigurierte Instanz gesendet; Website-Previews laden Zielseiten/Drittressourcen direkt; Preview-Snapshots liegen im privaten App-Cache.
+- Release-Gates für exakten Commit-SHA, signierten APK-Build, Zertifikats-Fingerprint, SHA-256, Paket-ID und manuelle Installation/Upgrade festgelegt.
+- Android CI #508 erfolgreich für `ac2d9523f26d30ace934d3d658112cf3464c7c95`; kein Nachweis eines signierten manuellen Release-Artefakts.
+- **REL-701 bleibt unverändert:** gemeinsamer DEBUG-/Release-Keystore ist akzeptiert.
+- Keine PRs, keine Emulator-/Instrumentationstests, keine Versionserhöhung und kein Release 1.0.0.
+
+### Nächste empfohlene Phase
+
+**Phase 7.6 – P0 Security, Credential- und API-Datenintegrität.** Die Umsetzung ist nicht durch Phase 7.5 freigegeben. Jedes Arbeitspaket benötigt eine eigene konkrete Freigabe. Vorgeschlagene Reihenfolge: WP-02, WP-01, WP-03, WP-04. WP-07 und WP-08 bleiben notwendige Release-Gates.
