@@ -13,5 +13,6 @@
   "connectionDescription": "Hinterlege die Zugangsdaten deiner Shlink-Instanz. LinkPilot prüft die Verbindung, bevor das Profil gespeichert wird.",
   "serverDescription": "Die vollständige HTTPS-Adresse deiner Shlink-Installation.",
   "apiKeyDescription": "Dein API-Key wird geschützt auf diesem Gerät gespeichert.",
-  "privacyNote": "Deine Zugangsdaten bleiben lokal auf diesem Gerät. Der API-Key wird erst nach erfolgreicher Verbindungsprüfung geschützt gespeichert."
+  "privacyNote": "Deine Zugangsdaten bleiben lokal auf diesem Gerät. Der API-Key wird erst nach erfolgreicher Verbindungsprüfung geschützt gespeichert.",
+  "serverDomainError": "Bitte gib eine vollständige Server-Domain mit Endung ein, z. B. shlink.example.com."
 }
