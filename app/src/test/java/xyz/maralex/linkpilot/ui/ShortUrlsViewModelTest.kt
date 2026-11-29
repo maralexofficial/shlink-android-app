@@ -94,6 +94,8 @@ class ShortUrlsViewModelTest {
 
     @Test
     fun unsupportedPageSizeFallsBackToTwenty() = runTest(dispatcher) {
+        viewModel.load()
+        advanceUntilIdle()
         viewModel.setItemsPerPage(25)
         advanceUntilIdle()
 
