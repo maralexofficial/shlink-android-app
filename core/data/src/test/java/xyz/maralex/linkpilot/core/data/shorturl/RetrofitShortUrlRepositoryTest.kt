@@ -171,6 +171,26 @@ class RetrofitShortUrlRepositoryTest {
         }
     }
 
+    @Test
+    fun loadsAllTagPagesAndDeduplicatesInResponseOrder() = runBlocking {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setResponseCode(200).setBody(
+                """{"tags":{"data":["alpha","shared"],"pagination":{"currentPage":1,"pagesCount":2,"itemsPerPage":100,"itemsInCurrentPage":2,"totalItems":3}}}""",
+            ))
+            server.enqueue(MockResponse().setResponseCode(200).setBody(
+                """{"tags":{"data":["shared","beta"],"pagination":{"currentPage":2,"pagesCount":2,"itemsPerPage":100,"itemsInCurrentPage":2,"totalItems":3}}}""",
+            ))
+            val repository = RetrofitShortUrlRepository(FakeProfiles(server, "profile-a", "secret-a"))
+
+            val result = repository.getTags("profile-a")
+
+            assertEquals(listOf("alpha", "shared", "beta"), result)
+            assertTrue(server.takeRequest().path!!.contains("page=1"))
+            assertTrue(server.takeRequest().path!!.contains("page=2"))
+            assertEquals(2, server.requestCount)
+        }
+    }
+
     private class FakeProfiles(
         private val server: MockWebServer,
         private val id: String,
