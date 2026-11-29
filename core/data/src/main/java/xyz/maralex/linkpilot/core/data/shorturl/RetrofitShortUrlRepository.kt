@@ -29,6 +29,8 @@ import java.util.concurrent.TimeUnit
 import java.security.MessageDigest
 
 private const val API_VERSION = "v3"
+private const val TAGS_PAGE_SIZE = 100
+private const val MAX_TAG_PAGES = 10_000
 private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
 
 private interface ShlinkShortUrlApi {
@@ -69,7 +71,10 @@ private interface ShlinkShortUrlApi {
     suspend fun domains(): Response<ResponseBody>
 
     @GET("rest/$API_VERSION/tags")
-    suspend fun tags(): Response<ResponseBody>
+    suspend fun tags(
+        @Query("page") page: Int,
+        @Query("itemsPerPage") itemsPerPage: Int,
+    ): Response<ResponseBody>
 }
 
 class ShlinkApiException(
@@ -184,9 +189,28 @@ class RetrofitShortUrlRepository(
     }
 
     override suspend fun getTags(profileId: String): List<String> {
-        val data = apiFor(profileId).tags().requireJson(profileId)
-            .getJSONObject("tags").getJSONArray("data")
-        return List(data.length()) { index -> data.getString(index) }
+        val api = apiFor(profileId)
+        val tags = linkedSetOf<String>()
+        var page = 1
+        var pagesCount = 1
+
+        do {
+            val root = api.tags(page = page, itemsPerPage = TAGS_PAGE_SIZE)
+                .requireJson(profileId).getJSONObject("tags")
+            val data = root.getJSONArray("data")
+            repeat(data.length()) { index ->
+                tags += data.getString(index)
+            }
+
+            val pagination = root.getJSONObject("pagination")
+            pagesCount = pagination.requireInt("pagesCount")
+            if (pagesCount < 0 || pagesCount > MAX_TAG_PAGES) {
+                throw IllegalStateException("Shlink returned an invalid tag pagination range.")
+            }
+            page++
+        } while (page <= pagesCount)
+
+        return tags.toList()
     }
 
     private suspend fun apiFor(profileId: String): ShlinkShortUrlApi {
