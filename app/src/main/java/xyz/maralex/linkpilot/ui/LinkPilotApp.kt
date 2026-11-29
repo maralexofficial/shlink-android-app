@@ -25,6 +25,8 @@ import xyz.maralex.linkpilot.domain.connection.ConnectionProfile
 import xyz.maralex.linkpilot.ThemeMode
 import xyz.maralex.linkpilot.AppLanguage
 import xyz.maralex.linkpilot.LocaleStrings
+import xyz.maralex.linkpilot.ShortUrlDisplaySettings
+import xyz.maralex.linkpilot.ShortUrlLayout
 
 @Composable
 fun LinkPilotApp(
@@ -33,6 +35,10 @@ fun LinkPilotApp(
     themeMode: ThemeMode,
     appLanguage: AppLanguage,
     localeStrings: LocaleStrings,
+    shortUrlDisplaySettings: ShortUrlDisplaySettings,
+    onShortUrlLayoutChange: (ShortUrlLayout) -> Unit,
+    onShortUrlPreviewsChange: (Boolean) -> Unit,
+    onShortUrlItemsPerPageChange: (Int) -> Unit,
     onAppLanguageChange: (AppLanguage) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
 ) {
@@ -110,6 +116,10 @@ private fun MainNavigationShell(
     themeMode: ThemeMode,
     appLanguage: AppLanguage,
     localeStrings: LocaleStrings,
+    shortUrlDisplaySettings: ShortUrlDisplaySettings,
+    onShortUrlLayoutChange: (ShortUrlLayout) -> Unit,
+    onShortUrlPreviewsChange: (Boolean) -> Unit,
+    onShortUrlItemsPerPageChange: (Int) -> Unit,
     onAppLanguageChange: (AppLanguage) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
 ) {
@@ -217,7 +227,7 @@ private fun MainNavigationShell(
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                 when (destination) {
                     AppDestination.DASHBOARD -> DashboardScreen(activeProfile, onNavigate = ::navigate)
-                    AppDestination.SHORT_URLS -> ShortUrlsScreen(shortUrlsViewModel)
+                    AppDestination.SHORT_URLS -> ShortUrlsScreen(shortUrlsViewModel, shortUrlDisplaySettings)
                     AppDestination.DOMAINS -> DomainsScreen(shortUrlsViewModel) {
                         shortUrlsViewModel.filterDomain(it)
                         navigate(AppDestination.SHORT_URLS)
@@ -230,7 +240,7 @@ private fun MainNavigationShell(
                     AppDestination.INSTANCE_SETTINGS -> InstanceSettingsScreen(activeProfile) {
                         navigate(AppDestination.INSTANCE_MANAGER)
                     }
-                    AppDestination.SETTINGS -> SettingsScreen(themeMode, onThemeModeChange, appLanguage, onAppLanguageChange, localeStrings)
+                    AppDestination.SETTINGS -> SettingsScreen(themeMode, onThemeModeChange, appLanguage, onAppLanguageChange, shortUrlDisplaySettings, onShortUrlLayoutChange, onShortUrlPreviewsChange, onShortUrlItemsPerPageChange, localeStrings)
                 }
                 }
             }
