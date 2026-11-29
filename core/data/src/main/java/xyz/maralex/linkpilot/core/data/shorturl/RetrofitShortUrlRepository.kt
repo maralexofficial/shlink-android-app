@@ -92,6 +92,7 @@ class RetrofitShortUrlRepository(
     private data class CachedApi(
         val baseUrl: String,
         val credentialFingerprint: String,
+        val client: OkHttpClient,
         val service: ShlinkShortUrlApi,
     )
 
@@ -100,6 +101,23 @@ class RetrofitShortUrlRepository(
      * captured only by the request interceptor; the cache retains only its digest.
      */
     private val apiCache = mutableMapOf<String, CachedApi>()
+    private val profileGenerations = mutableMapOf<String, Long>()
+
+    /**
+     * Drops the profile-scoped service and cancels calls that still hold its
+     * credential interceptor. A generation guard prevents an apiFor() call
+     * that started before the invalidation from repopulating the cache.
+     */
+    fun invalidateProfile(profileId: String) {
+        val cached = synchronized(apiCache) {
+            profileGenerations[profileId] = (profileGenerations[profileId] ?: 0L) + 1L
+            apiCache.remove(profileId)
+        }
+        cached?.client?.let { client ->
+            client.dispatcher.cancelAll()
+            client.connectionPool.evictAll()
+        }
+    }
 
     override suspend fun list(profileId: String, query: ShortUrlQuery): ShortUrlPage {
         require(query.page >= 1) { "Page must be greater than zero." }
@@ -214,14 +232,15 @@ class RetrofitShortUrlRepository(
     }
 
     private suspend fun apiFor(profileId: String): ShlinkShortUrlApi {
+        val generation = synchronized(apiCache) { profileGenerations[profileId] ?: 0L }
         val profile = profiles.getProfile(profileId)
         if (profile == null) {
-            synchronized(apiCache) { apiCache.remove(profileId) }
+            invalidateProfile(profileId)
             throw IllegalArgumentException("Connection profile does not exist.")
         }
         val apiKey = profiles.getApiKey(profileId)?.takeIf(String::isNotBlank)
         if (apiKey == null) {
-            synchronized(apiCache) { apiCache.remove(profileId) }
+            invalidateProfile(profileId)
             throw IllegalStateException("Connection credentials are unavailable.")
         }
 
@@ -231,6 +250,9 @@ class RetrofitShortUrlRepository(
             .joinToString("") { byte -> "%02x".format(byte) }
 
         return synchronized(apiCache) {
+            if ((profileGenerations[profileId] ?: 0L) != generation) {
+                throw IllegalStateException("Connection profile changed during request setup.")
+            }
             val cached = apiCache[profileId]
             if (cached != null &&
                 cached.baseUrl == baseUrl &&
@@ -238,6 +260,10 @@ class RetrofitShortUrlRepository(
             ) {
                 cached.service
             } else {
+                cached?.client?.let { oldClient ->
+                    oldClient.dispatcher.cancelAll()
+                    oldClient.connectionPool.evictAll()
+                }
                 val auth = Interceptor { chain ->
                     val request = chain.request().newBuilder()
                         .header("X-Api-Key", apiKey)
@@ -258,7 +284,7 @@ class RetrofitShortUrlRepository(
                     .client(client)
                     .build()
                     .create(ShlinkShortUrlApi::class.java)
-                apiCache[profileId] = CachedApi(baseUrl, credentialFingerprint, service)
+                apiCache[profileId] = CachedApi(baseUrl, credentialFingerprint, client, service)
                 service
             }
         }
