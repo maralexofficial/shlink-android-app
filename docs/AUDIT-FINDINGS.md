@@ -584,12 +584,12 @@ Vollständige Prioritäten, Scope-Matrix, Abhängigkeiten und Release-1.0.0-Abna
 
 - **SEC-701:** JavaScript, DOM Storage und Database Storage deaktiviert; Cookie-Annahme deaktiviert, Cookies/WebView-Cache/Verlauf beim Teardown bereinigt. Manuelle Preview-/Redirect-/Netzwerkprüfung offen.
 - **SEC-702:** Cookie- und DOM-Storage-Risiko technisch reduziert; Geräteprüfung offen.
-- **SEC-703:** Offen – persistenter WebP-Cache (7 Tage / 40 MiB) wird noch nicht gezielt bei Profil-Löschung bereinigt; sensible URL-Strategie offen.
-- **SEC-704:** Offen – gecachter OkHttp-Interceptor hält API-Key im Prozessspeicher; explizite Invalidierung nach Profiländerung/-löschung fehlt.
+- **SEC-703:** Teilweise behoben – Profil-Löschung entfernt jetzt das gesamte Preview-Cache-Verzeichnis; Nicht-Caching-Strategie für sensible URLs und Geräteverifikation offen.
+- **SEC-704:** Technische Korrektur implementiert – Profil-Save/Delete invalidiert den Retrofit-Service, bricht laufende Calls ab und leert den Connection-Pool; Generation-Guard schützt vor Cache-Neubefüllung aus veraltetem Setup. JVM-Tests ergänzt, CI-Verifikation offen.
 - **SEC-705:** First-Run-API-Key-State wird bei Erfolg und Dispose explizit geleert.
 - **SEC-706:** Offen – vollständiger Git-History-Secret-Scan nicht durchgeführt.
 - **API-001:** Server-seitiger `domain=DEFAULT`-Filter und Pagination sind vorhanden; Regressionstest prüft einen einzelnen paginierten Request.
 - **API-002:** Shlink-v3-Tags-Pagination implementiert (`page`, `itemsPerPage=100`); JVM-MockWebServer-Test für mehrere Seiten ergänzt.
-- **WP-04:** Generation-/Job-Guards und Mutationssperren vorhanden; deterministische Abschlussreihenfolge- und Cache-Invalidierungstests bleiben offen.
+- **WP-04:** Profilbezogene Cache-Invalidierung und JVM-Regressionstest ergänzt; deterministische Tests für umgekehrte Refresh-Abschlussreihenfolge und verspätete Antworten über Profilwechsel bleiben offen.
 
 Details und Abnahmekriterien: [Phase 7.6 P0-Remediation](PHASE-7.6-P0-REMEDIATION.md).
