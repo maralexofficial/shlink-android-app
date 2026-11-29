@@ -136,7 +136,7 @@ class RetrofitShortUrlRepositoryTest {
                 429 to xyz.maralex.linkpilot.domain.shorturl.ShortUrlFailureReason.RATE_LIMITED,
                 503 to xyz.maralex.linkpilot.domain.shorturl.ShortUrlFailureReason.SERVER,
                 400 to xyz.maralex.linkpilot.domain.shorturl.ShortUrlFailureReason.VALIDATION,
-                418 to xyz.maralex.linkpilot.domain.shorturl.ShortUrlFailureReason.UNKNOWN,
+                418 to xyz.maralex.linkpilot.domain.shorturl.ShortUrlFailureReason.VALIDATION,
             )
             cases.forEach { (status, _) ->
                 server.enqueue(MockResponse().setResponseCode(status).setBody("""{"title":"Request failed"}"""))
