@@ -21,10 +21,12 @@ class ConnectionProfilesViewModelTest {
     private lateinit var repository: FakeProfiles
     private lateinit var tester: FakeTester
     private lateinit var viewModel: ConnectionProfilesViewModel
+    private val invalidatedProfileIds = mutableListOf<String>()
 
     @Before
     fun setUp() {
         Dispatchers.setMain(dispatcher)
+        invalidatedProfileIds.clear()
         repository = FakeProfiles()
         tester = FakeTester()
         viewModel = ConnectionProfilesViewModel(
@@ -34,12 +36,29 @@ class ConnectionProfilesViewModelTest {
             SetActiveConnectionProfileUseCase(repository),
             TestConnectionUseCase(repository, tester),
             TestConnectionCandidateUseCase(repository, tester),
+            onProfileSaved = { invalidatedProfileIds += it },
+            onProfileDeleted = { invalidatedProfileIds += it },
         )
     }
 
     @After
     fun tearDown() {
         Dispatchers.resetMain()
+    }
+
+    @Test
+    fun profileSaveAndDeleteInvalidateProfileScopedResources() = runTest(dispatcher) {
+        advanceUntilIdle()
+
+        viewModel.saveProfile("Primary", "https://shlink.example", "api-key")
+        advanceUntilIdle()
+        val profileId = viewModel.state.value.profiles.single().id
+        assertEquals(listOf(profileId), invalidatedProfileIds)
+
+        viewModel.deleteProfile(profileId)
+        advanceUntilIdle()
+
+        assertEquals(listOf(profileId, profileId), invalidatedProfileIds)
     }
 
     @Test
