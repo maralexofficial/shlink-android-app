@@ -399,3 +399,16 @@ Der Preview-Renderer wurde nach dem Gerätefeedback überarbeitet. Das bisherige
 Die instanzübergreifenden Einstellungen enthalten nun einen Tab **Allgemein**. Dort lassen sich Karten- und Listenansicht, Website-Previews und Seitengröße (10/20/50/100) einstellen. Alle drei Werte werden über DataStore dauerhaft gespeichert. In der Listenansicht werden keine Preview-Komponenten erstellt; in der Kartenansicht werden Preview-WebViews bei deaktivierter Option vollständig übersprungen. Die API-Seitengröße wird vom ShortUrlsViewModel an Shlink übergeben. Nach einer Änderung wird auf Seite 1 neu geladen. Pagination-Aktionen werden nur bei mehr als einer Seite gerendert.
 
 Die de/en-Locale-Kataloge wurden ergänzt und auf 30 identische Key-Pfade geprüft. JVM-Regressionstests prüfen Seitengrößen, Rücksetzen auf Seite 1 sowie Fallback-Verhalten für ungültige Werte. CI-Verifikation ist nach den Implementierungscommits erforderlich.
+
+## Phase 7.1 – Release Readiness 1.0.0 (2026-11-29)
+
+- **Status:** Repository- und Architektur-Audit abgeschlossen; Produktivcode unverändert.
+- **Baseline:** `b83211b21f3dadad139006f906e8d2924222d827`.
+- **Inventur:** 132 Git-Tree-Dateien, vier Gradle-Module, Hauptstack Kotlin/Compose/Retrofit/OkHttp/DataStore.
+- **Größte Verantwortlichkeitscluster:** `ShortUrlsScreen.kt` 764 Zeilen, `LinkPilotApp.kt` 422 Zeilen, `RetrofitShortUrlRepository.kt` 347 Zeilen, `ShortUrlsViewModel.kt` 314 Zeilen und `SettingsScreen.kt` 311 Zeilen.
+- **Neue Findings:** ARCH-701 bis ARCH-703, DATA-701, SEC-701, REL-701, CI-701 und DOC-701.
+- **Wichtige positive Kontrollen:** Backup und Cleartext sind deaktiviert; API-Credentials werden per AES-GCM mit Android Keystore verschlüsselt; Shlink-Redirect-Following ist deaktiviert; direkte Analytics-/Advertising-/Crash-SDKs wurden in den Produktionsabhängigkeiten nicht gefunden.
+- **Release-Risiken:** JavaScript ist in der Preview-WebView aktiv, obwohl Codekommentar und Architektur-Dokument JavaScript-Deaktivierung behaupten. DEBUG und Release verwenden denselben Signaturschlüssel. Beide Punkte benötigen Security-/Release-Entscheidung vor 1.0.0.
+- **Nächste Phasen:** 7.2 Security/Privacy, 7.3 Codequalität/Refactoring, 7.4 CI/CD/Release-Infrastruktur, 7.5 Dokumentationskonsolidierung.
+
+Vollständige Prüfergebnisse, Dateien, Risiken und Behebungspläne: [RELEASE-READINESS-AUDIT.md](RELEASE-READINESS-AUDIT.md).
