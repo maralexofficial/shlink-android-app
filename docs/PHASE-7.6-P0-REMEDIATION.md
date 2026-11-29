@@ -32,7 +32,7 @@ Es wurden ausschließlich gezielte P0-Korrekturen und Regressionstests umgesetzt
 
 **Wichtige Einschränkung:** Androids `CookieManager` ist prozessweit. Die Cookie-Annahme wird daher global deaktiviert und Cookies werden global entfernt. Das ist mit dem aktuellen Repository vereinbar, weil die Preview-WebView der einzige gefundene WebView-Einsatz ist. Bei Einführung weiterer WebViews muss diese Entscheidung neu bewertet werden.
 
-**Noch offen:** manuelle Geräteprüfung mit statischen und JavaScript-abhängigen Zielseiten, Redirects und Netzwerkbeobachtung. Die Preview lädt weiterhin HTTP(S)-Zielseiten und deren Ressourcen direkt vom Gerät. Der private WebP-Snapshot-Cache (7 Tage / 40 MiB) bleibt bestehen. Bei Profil-Löschung wird jetzt das gesamte Preview-Cache-Verzeichnis entfernt. SEC-703 bleibt teilweise offen, weil die gezielte Nicht-Caching-Strategie für sensible URLs noch nicht entschieden und verifiziert ist.
+**Noch offen:** manuelle Geräteprüfung mit statischen und JavaScript-abhängigen Zielseiten, Redirects und Netzwerkbeobachtung. Die Preview lädt weiterhin HTTP(S)-Zielseiten und deren Ressourcen direkt vom Gerät. Der private WebP-Snapshot-Cache (7 Tage / 40 MiB) bleibt bestehen. Bei Profil-Löschung wird jetzt das gesamte Preview-Cache-Verzeichnis entfernt. URLs mit Userinfo, Query oder Fragment werden nicht auf Disk persistiert. Pfadbasierte Token lassen sich ohne Kenntnis der Zielseiten-Semantik nicht zuverlässig erkennen; SEC-703 bleibt deshalb hinsichtlich solcher URLs und der manuellen Geräteverifikation teilweise offen.
 
 ### WP-03 – Shlink API-Vertrag
 
@@ -72,7 +72,7 @@ Es wurden ausschließlich gezielte P0-Korrekturen und Regressionstests umgesetzt
 
 Phase 7.6 ist **nicht vollständig abnahmefähig**, solange folgende Punkte offen sind:
 
-1. SEC-703: Nicht-Caching-Strategie für sensible URLs entscheiden und verifizieren; Profil-Löschung entfernt bereits den gesamten Preview-Cache.
+1. SEC-703: Restrisiko pfadbasierter Tokens bewerten und Cache-Lösch-/Nicht-Caching-Verhalten auf echter Hardware verifizieren; Profil-Löschung entfernt bereits den gesamten Preview-Cache, URLs mit Userinfo/Query/Fragment werden nicht persistiert.
 2. SEC-706: vollständigen Git-History-Secret-Scan durchführen; bestätigte Leaks rotieren.
 3. WP-04: deterministische Race-Tests für umgekehrte Refresh-Abschlussreihenfolge und verspätete Antworten über Profilwechsel ergänzen.
 4. WP-01/WP-02: manuelle Geräteprüfungen dokumentieren.
