@@ -398,4 +398,4 @@ Der Preview-Renderer wurde nach dem Gerätefeedback überarbeitet. Das bisherige
 
 Die instanzübergreifenden Einstellungen enthalten nun einen Tab **Allgemein**. Dort lassen sich Karten- und Listenansicht, Website-Previews und Seitengröße (10/20/50/100) einstellen. Alle drei Werte werden über DataStore dauerhaft gespeichert. In der Listenansicht werden keine Preview-Komponenten erstellt; in der Kartenansicht werden Preview-WebViews bei deaktivierter Option vollständig übersprungen. Die API-Seitengröße wird vom ShortUrlsViewModel an Shlink übergeben. Nach einer Änderung wird auf Seite 1 neu geladen. Pagination-Aktionen werden nur bei mehr als einer Seite gerendert.
 
-Die de/en-Locale-Kataloge wurden ergänzt. JVM-Regressionstests prüfen Seitengrößen, Rücksetzen auf Seite 1 sowie Fallback-Verhalten für ungültige Werte. CI-Verifikation ist nach den Implementierungscommits erforderlich.
+Die de/en-Locale-Kataloge wurden ergänzt und auf 30 identische Key-Pfade geprüft. JVM-Regressionstests prüfen Seitengrößen, Rücksetzen auf Seite 1 sowie Fallback-Verhalten für ungültige Werte. CI-Verifikation ist nach den Implementierungscommits erforderlich.
