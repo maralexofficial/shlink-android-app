@@ -385,3 +385,10 @@ Die Instanzprofil-Cards, Settings-Cards, Short-URL-Cards sowie Short-URL-Detail-
 ## VAL-001 – Server-URL ohne Domain-Endung (2026-11-29)
 
 Die manuelle First-Run-Prüfung zeigte, dass eine Eingabe wie `https://bbbh` erst beim Netzwerkaufruf mit einem DNS-Fehler auffiel. Die zentrale Domain-Validierung wurde deshalb erweitert. Hostnamen ohne Domain-Endung werden vor dem Verbindungstest blockiert; First-Run und Instanz-Manager zeigen einen lokalisierten Feldfehler. Unit-Tests decken ungültige Hostnamen und gültige Domains ab. CI-Verifikation läuft nach den Commits.
+
+
+## Phase 6.4 – URL-Preview-Rendering (2026-11-29)
+
+Der Preview-Renderer wurde nach dem Gerätefeedback überarbeitet. Das bisherige Zeitlimit umfasste nicht die Wartezeit auf den globalen Render-Slot. Das neue 12-Sekunden-Gesamtlimit umfasst jetzt Slot-Akquise, WebView-Laden und Snapshot. Nach `onPageFinished` wartet der Renderer zusätzlich auf `postVisualStateCallback`, verwendet einen Software-Layer für den Bitmap-Draw und beendet den Renderer bei Hauptframe-Fehlern oder Renderprozess-Abbruch. Cache-Hits und der bestehende TTL-/Pruning-Vertrag bleiben erhalten.
+
+**Verifikation:** CI deckt JVM-Tests, Lint und Debug-/Release-Assembly ab. Die tatsächliche Bitmap-Erzeugung bleibt eine manuelle Geräteabnahme; Android-Instrumentation-/Emulator-Tests werden gemäß Projektvorgabe nicht ergänzt.
