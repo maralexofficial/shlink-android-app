@@ -19,10 +19,17 @@ fun FirstRunSetupScreen(viewModel: ConnectionProfilesViewModel, onComplete: () -
     val state by viewModel.state.collectAsState()
     var profileName by remember { mutableStateOf("") }
     var serverUrl by remember { mutableStateOf("https://") }
-    var apiKey by remember { mutableStateOf("") }
+    val apiKeyState = remember { SensitiveTextState() }
+    val apiKey = apiKeyState.value
 
     LaunchedEffect(state.saveCompleted) {
-        if (state.saveCompleted) onComplete()
+        if (state.saveCompleted) {
+            apiKeyState.clear()
+            onComplete()
+        }
+    }
+    DisposableEffect(Unit) {
+        onDispose { apiKeyState.clear() }
     }
 
     Column(
@@ -99,7 +106,7 @@ fun FirstRunSetupScreen(viewModel: ConnectionProfilesViewModel, onComplete: () -
             )
             OutlinedTextField(
                 value = apiKey,
-                onValueChange = { apiKey = it },
+                onValueChange = apiKeyState::update,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(strings["first_run.apiKey"]) },
                 supportingText = { Text(strings["first_run.apiKeyDescription"]) },
