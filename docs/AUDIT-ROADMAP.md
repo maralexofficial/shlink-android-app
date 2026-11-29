@@ -323,6 +323,6 @@ Keine Emulator- oder Instrumentationstests. Dynamische Geräte-/Netzwerkprüfung
 - Shlink-v3-Tag-Pagination implementiert; JVM-MockWebServer-Test für mehrere Seiten ergänzt.
 - Bereits vorhandene Profilmutationssperren sowie Request-Generation-/Job-Guards bleiben aktiv.
 - SEC-704 ist technisch adressiert: Profil-Save/Delete invalidiert gecachte Retrofit-Services, bricht laufende Calls ab und nutzt einen Generation-Guard; Profil-Löschung leert zusätzlich den Preview-Cache.
-- Offen: SEC-703 (Nicht-Caching-Strategie für sensible URLs), SEC-706 (Git-History-Secret-Scan), deterministische Race-Tests für verspätete Antworten und manuelle Hardwaretests.
+- Offen: SEC-703 (Restrisiko pfadbasierter Tokens und manuelle Geräteverifikation), SEC-706 (Git-History-Secret-Scan), deterministische Race-Tests für verspätete Antworten und manuelle Hardwaretests.
 
 Verbindliche Detailübersicht: [PHASE-7.6-P0-REMEDIATION.md](PHASE-7.6-P0-REMEDIATION.md). Keine Emulator-/Instrumentationstests; kein Release 1.0.0 bei offenen P0-Gates.
