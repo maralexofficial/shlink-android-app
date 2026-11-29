@@ -18,6 +18,14 @@ class UrlPreviewCachePolicyTest {
     }
 
     @Test
+    fun URLsWithCredentialQueryOrFragmentAreNotPersisted() {
+        assertTrue(UrlPreviewCachePolicy.isPersistableUrl(false, false, false))
+        assertFalse(UrlPreviewCachePolicy.isPersistableUrl(true, false, false))
+        assertFalse(UrlPreviewCachePolicy.isPersistableUrl(false, true, false))
+        assertFalse(UrlPreviewCachePolicy.isPersistableUrl(false, false, true))
+    }
+
+    @Test
     fun cacheEntryIsFreshOnlyWithinTtlAndNotFromFuture() {
         val now = 10_000L
         assertTrue(UrlPreviewCachePolicy.isFresh(9_000L, now, 2_000L))
