@@ -441,3 +441,13 @@
 - **Risiko:** Ungültige oder nicht auflösbare Serveradressen konnten bis zum Verbindungstest gelangen und erzeugten erst dort einen DNS-Fehler.
 - **Korrektur:** `ConnectionProfileValidator` verlangt jetzt einen Hostnamen mit mindestens zwei gültigen Labels und einer mindestens zweistelligen alphabetischen Domain-Endung. Dieselbe zentrale Validierung wird im First-Run, im Instanz-Manager und beim tatsächlichen Speichern verwendet. Ungültige Eingaben zeigen direkt am Feld einen lokalisierten Fehler.
 - **Regressionstests:** Hostnamen ohne Endung werden abgewiesen; vollständige Domainnamen einschließlich mehrteiliger Endungen werden akzeptiert.
+
+
+## UI-006 – Konfigurierbare Short-URL-Darstellung und Pagination (2026-11-29)
+
+- **Priorität:** Mittel
+- **Status:** Implementiert; CI-Verifikation ausstehend.
+- **Anforderung:** Nutzer können zwischen Karten- und Listenansicht wechseln, Website-Previews deaktivieren und die Seitengröße festlegen.
+- **Korrektur:** Neue instanzübergreifende Einstellungen im Tab Allgemein. DataStore speichert Layout, Preview-Schalter und Seitengröße. Zulässige Seitengrößen sind 10, 20, 50 und 100. Die Listenansicht startet keine Preview-WebViews. Die Kartenansicht respektiert den Preview-Schalter. Die gewählte Seitengröße wird in den Shlink-API-Request übernommen.
+- **Pagination:** Zurück-/Weiter-Steuerung wird ausschließlich bei `pagesCount > 1` angezeigt.
+- **Regressionstests:** ViewModel testet Seitengrößen-Übernahme, Rückkehr auf Seite 1 und Fallback bei ungültigen Werten. Settings-Model testet erlaubte Seitengrößen und unbekannte Layoutwerte.
