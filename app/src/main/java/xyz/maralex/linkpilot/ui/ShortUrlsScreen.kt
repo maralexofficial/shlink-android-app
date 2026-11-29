@@ -7,6 +7,13 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.net.Uri
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -506,13 +513,16 @@ private object UrlPreviewCache {
 
     private suspend fun render(context: android.content.Context, url: String): Bitmap? =
         withContext(Dispatchers.Main.immediate) {
+            val activity = context.findActivity() ?: return@withContext null
+            val host = activity.window.decorView as? ViewGroup ?: return@withContext null
             suspendCancellableCoroutine { continuation ->
-                val webView = WebView(context)
+                val webView = WebView(activity)
                 val destroyed = AtomicBoolean(false)
                 val completed = AtomicBoolean(false)
                 fun dispose() {
                     if (destroyed.compareAndSet(false, true)) {
                         runCatching { webView.stopLoading() }
+                        runCatching { (webView.parent as? ViewGroup)?.removeView(webView) }
                         runCatching { webView.destroy() }
                     }
                 }
@@ -523,7 +533,8 @@ private object UrlPreviewCache {
                     dispose()
                 }
                 webView.setBackgroundColor(Color.WHITE)
-                webView.setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, null)
+                webView.setLayerType(View.LAYER_TYPE_SOFTWARE, null)
+                webView.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
                 webView.isVerticalScrollBarEnabled = false
                 webView.isHorizontalScrollBarEnabled = false
                 webView.settings.apply {
@@ -537,6 +548,7 @@ private object UrlPreviewCache {
                     javaScriptCanOpenWindowsAutomatically = false
                     setSupportMultipleWindows(false)
                     mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                    setOffscreenPreRaster(true)
                 }
                 webView.webViewClient = object : WebViewClient() {
                     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
@@ -587,7 +599,19 @@ private object UrlPreviewCache {
                 continuation.invokeOnCancellation {
                     webView.post { dispose() }
                 }
-                runCatching { webView.loadUrl(url) }.onFailure { finish(null) }
+                // A detached WebView can report page completion without producing a drawable frame.
+                // Attach it to the Activity window, positioned outside the visible viewport.
+                runCatching {
+                    host.addView(
+                        webView,
+                        FrameLayout.LayoutParams(PREVIEW_WIDTH, PREVIEW_HEIGHT).apply {
+                            gravity = Gravity.TOP or Gravity.START
+                            leftMargin = -PREVIEW_WIDTH
+                            topMargin = -PREVIEW_HEIGHT
+                        },
+                    )
+                    webView.loadUrl(url)
+                }.onFailure { finish(null) }
             }
         }
 
@@ -600,6 +624,16 @@ private object UrlPreviewCache {
         val files = directory?.listFiles()?.filter { it.isFile } ?: return
         UrlPreviewCachePolicy.filesToPrune(files, MAX_CACHE_BYTES).forEach(File::delete)
     }
+}
+
+
+private fun Context.findActivity(): Activity? {
+    var current: Context = this
+    while (current is ContextWrapper) {
+        if (current is Activity) return current
+        current = current.baseContext
+    }
+    return current as? Activity
 }
 
 @Composable
