@@ -2,11 +2,12 @@
 
 Native Android client for self-hosted Shlink URL shortener instances.
 
-> **Project status:** EP0–EP6 implementation is present; repository audit and final device validation are in progress.
+> **Project status:** EP0–EP6 implementation is present; the 1.0.0 audit plan is consolidated. P0 verification and the signed release-artifact proof remain open.
 
 ## Project documentation
 
 - [Audit report and phase status](docs/AUDIT-REPORT.md)
+- [Central 1.0.0 audit and remediation plan](docs/RELEASE-1.0.0-REMEDIATION-PLAN.md)
 - [Release Readiness Audit 1.0.0](docs/RELEASE-READINESS-AUDIT.md)
 - [Security & Privacy Audit 1.0.0](docs/SECURITY-PRIVACY-AUDIT.md)
 - [Audit findings and remediation plans](docs/AUDIT-FINDINGS.md)
@@ -21,6 +22,7 @@ Native Android client for self-hosted Shlink URL shortener instances.
 - [EP4 – Shlink API contract](docs/EP4-API-CONTRACT.md)
 - [EP6 – UI/UX redesign](docs/EP6-UI-UX-REDESIGN.md)
 - [Manual signed DEBUG APK](docs/DEBUG-BUILD.md)
+- [Manual signed Release APK](docs/RELEASE-BUILD.md)
 - [Architecture Decision Records](docs/adr/README.md)
 - [Lessons learned and engineering rules](docs/LESSONS-LEARNED.md)
 
@@ -38,12 +40,13 @@ Native Android client for self-hosted Shlink URL shortener instances.
 
 ## Development status
 
-EP0 recorded the repository baseline, EP1 documented the architecture, EP2 established the Android/Gradle foundation, EP3 implemented secure per-key connection profiles and authenticated Shlink connection checks, and EP4 added profile-isolated Short URL management. EP6 introduced the redesigned navigation and dark UI. The current audit validates implementation, security, navigation, API behavior, tests, documentation, and release assets. Features such as analytics, QR generation, sharing, and light theme remain future scope unless explicitly planned in a later phase.
+EP0 recorded the repository baseline, EP1 documented the architecture, EP2 established the Android/Gradle foundation, EP3 implemented secure per-key connection profiles and authenticated Shlink connection checks, and EP4 added profile-isolated Short URL management. EP6 introduced the redesigned navigation and dark UI. The current audit validates implementation, security, navigation, API behavior, tests, documentation, and release assets. Features such as analytics, QR generation and sharing remain future scope unless explicitly planned in a later phase. Light and dark appearance are available; the visual system remains dark-first.
 
 ## Build workflows
 
-- **Android CI:** automatically validates pushes to `main` with unit tests, lint, and Android debug compilation/assembly. Emulator-based instrumentation tests are kept separate.
+- **Android CI:** automatically validates pushes to `main` with JVM unit tests, lint, and DEBUG-/Release-APK assembly. No emulator or Android instrumentation tests are run.
 - **Manual DEBUG APK:** a separate workflow, started only with GitHub Actions → Actions → Manual DEBUG APK → Run workflow. It signs and publishes the APK as a downloadable artifact. See [the setup guide](docs/DEBUG-BUILD.md).
+- **Manual Release APK:** a separate manually triggered workflow creates a signed Release APK artifact; it does not automatically publish a GitHub Release or upload to a store. See [the release build guide](docs/RELEASE-BUILD.md).
 
 ## Technology
 
