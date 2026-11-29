@@ -584,7 +584,7 @@ Vollständige Prioritäten, Scope-Matrix, Abhängigkeiten und Release-1.0.0-Abna
 
 - **SEC-701:** JavaScript, DOM Storage und Database Storage deaktiviert; Cookie-Annahme deaktiviert, Cookies/WebView-Cache/Verlauf beim Teardown bereinigt. Manuelle Preview-/Redirect-/Netzwerkprüfung offen.
 - **SEC-702:** Cookie- und DOM-Storage-Risiko technisch reduziert; Geräteprüfung offen.
-- **SEC-703:** Teilweise behoben – Profil-Löschung entfernt jetzt das gesamte Preview-Cache-Verzeichnis; Nicht-Caching-Strategie für sensible URLs und Geräteverifikation offen.
+- **SEC-703:** Teilweise behoben – Profil-Löschung entfernt das gesamte Preview-Cache-Verzeichnis; URLs mit Userinfo, Query oder Fragment werden nicht auf Disk persistiert. Restrisiko pfadbasierter Tokens und Geräteverifikation offen.
 - **SEC-704:** Technische Korrektur implementiert – Profil-Save/Delete invalidiert den Retrofit-Service, bricht laufende Calls ab und leert den Connection-Pool; Generation-Guard schützt vor Cache-Neubefüllung aus veraltetem Setup. JVM-Tests ergänzt, CI-Verifikation offen.
 - **SEC-705:** First-Run-API-Key-State wird bei Erfolg und Dispose explizit geleert.
 - **SEC-706:** Offen – vollständiger Git-History-Secret-Scan nicht durchgeführt.
