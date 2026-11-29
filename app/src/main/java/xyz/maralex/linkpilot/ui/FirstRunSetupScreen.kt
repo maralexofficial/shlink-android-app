@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import xyz.maralex.linkpilot.domain.connection.ConnectionTestResult
+import xyz.maralex.linkpilot.domain.connection.ConnectionProfileValidator
 
 @Composable
 fun FirstRunSetupScreen(viewModel: ConnectionProfilesViewModel, onComplete: () -> Unit) {
@@ -84,7 +85,14 @@ fun FirstRunSetupScreen(viewModel: ConnectionProfilesViewModel, onComplete: () -
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(strings["first_run.serverUrl"]) },
                 placeholder = { Text("https://shlink.example.com") },
-                supportingText = { Text(strings["first_run.serverDescription"]) },
+                supportingText = {
+                    Text(
+                        if (serverUrl.trim().length > "https://".length && !ConnectionProfileValidator.isValidServerUrl(serverUrl))
+                            strings["first_run.serverDomainError"]
+                        else strings["first_run.serverDescription"],
+                    )
+                },
+                isError = serverUrl.trim().length > "https://".length && !ConnectionProfileValidator.isValidServerUrl(serverUrl),
                 singleLine = true,
                 enabled = !state.saving,
                 shape = MaterialTheme.shapes.medium,
@@ -116,7 +124,7 @@ fun FirstRunSetupScreen(viewModel: ConnectionProfilesViewModel, onComplete: () -
                 modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
                 enabled = !state.saving &&
                     profileName.isNotBlank() &&
-                    serverUrl.startsWith("https://", true) &&
+                    ConnectionProfileValidator.isValidServerUrl(serverUrl) &&
                     apiKey.isNotBlank(),
             ) {
                 if (state.saving) {
