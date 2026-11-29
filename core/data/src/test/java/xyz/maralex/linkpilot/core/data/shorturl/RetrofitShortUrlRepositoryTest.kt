@@ -191,6 +191,25 @@ class RetrofitShortUrlRepositoryTest {
         }
     }
 
+    @Test
+    fun invalidatingProfileDropsItsCachedHttpClient() = runBlocking {
+        MockWebServer().use { server ->
+            repeat(2) {
+                server.enqueue(MockResponse().setResponseCode(200).setBody(
+                    """{"shortUrls":{"data":[],"pagination":{"currentPage":1,"pagesCount":0,"itemsPerPage":20,"itemsInCurrentPage":0,"totalItems":0}}}""",
+                ))
+            }
+            val repository = RetrofitShortUrlRepository(FakeProfiles(server, "profile-a", "secret-a"))
+
+            repository.list("profile-a", ShortUrlQuery())
+            repository.invalidateProfile("profile-a")
+            repository.list("profile-a", ShortUrlQuery())
+
+            assertEquals(0, server.takeRequest().sequenceNumber)
+            assertEquals(0, server.takeRequest().sequenceNumber)
+        }
+    }
+
     private class FakeProfiles(
         private val server: MockWebServer,
         private val id: String,
