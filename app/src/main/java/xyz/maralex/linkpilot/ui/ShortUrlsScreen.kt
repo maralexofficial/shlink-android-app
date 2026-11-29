@@ -503,13 +503,26 @@ private object UrlPreviewCache {
     suspend fun load(context: android.content.Context, url: String): Bitmap? {
         val parsed = runCatching { Uri.parse(url) }.getOrNull() ?: return null
         if (parsed.scheme !in setOf("http", "https") || parsed.host.isNullOrBlank()) return null
-        val file = File(File(context.cacheDir, "url-previews"), sha256(url) + ".webp")
-        val cached = withContext(Dispatchers.IO) {
-            if (file.isFile && UrlPreviewCachePolicy.isFresh(file.lastModified(), System.currentTimeMillis(), CACHE_TTL_MS)) {
-                BitmapFactory.decodeFile(file.absolutePath)
-            } else {
-                file.delete()
-                null
+        val cacheable = UrlPreviewCachePolicy.isPersistableUrl(
+            hasUserInfo = !parsed.encodedUserInfo.isNullOrBlank(),
+            hasQuery = !parsed.encodedQuery.isNullOrBlank(),
+            hasFragment = !parsed.encodedFragment.isNullOrBlank(),
+        )
+        // URLs carrying common credential/token components are rendered without
+        // persisting their snapshots to disk.
+        val file = if (cacheable) {
+            File(File(context.cacheDir, "url-previews"), sha256(url) + ".webp")
+        } else {
+            null
+        }
+        val cached = file?.let { cacheFile ->
+            withContext(Dispatchers.IO) {
+                if (cacheFile.isFile && UrlPreviewCachePolicy.isFresh(cacheFile.lastModified(), System.currentTimeMillis(), CACHE_TTL_MS)) {
+                    BitmapFactory.decodeFile(cacheFile.absolutePath)
+                } else {
+                    cacheFile.delete()
+                    null
+                }
             }
         }
         if (cached != null) return cached
@@ -517,19 +530,23 @@ private object UrlPreviewCache {
         // The deadline includes waiting for the global renderer slot as well as WebView loading.
         return withTimeoutOrNull(12_000L) {
             renderSemaphore.withPermit {
-                val secondCheck = withContext(Dispatchers.IO) {
-                    if (file.isFile && UrlPreviewCachePolicy.isFresh(file.lastModified(), System.currentTimeMillis(), CACHE_TTL_MS)) {
-                        BitmapFactory.decodeFile(file.absolutePath)
-                    } else null
+                val secondCheck = file?.let { cacheFile ->
+                    withContext(Dispatchers.IO) {
+                        if (cacheFile.isFile && UrlPreviewCachePolicy.isFresh(cacheFile.lastModified(), System.currentTimeMillis(), CACHE_TTL_MS)) {
+                            BitmapFactory.decodeFile(cacheFile.absolutePath)
+                        } else null
+                    }
                 }
                 if (secondCheck != null) return@withPermit secondCheck
 
                 val bitmap = render(context, url) ?: return@withPermit null
-                withContext(Dispatchers.IO) {
-                    file.parentFile?.mkdirs()
-                    runCatching {
-                        file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.WEBP, 76, it) }
-                        pruneCache(file.parentFile)
+                file?.let { cacheFile ->
+                    withContext(Dispatchers.IO) {
+                        cacheFile.parentFile?.mkdirs()
+                        runCatching {
+                            cacheFile.outputStream().use { bitmap.compress(Bitmap.CompressFormat.WEBP, 76, it) }
+                            pruneCache(cacheFile.parentFile)
+                        }
                     }
                 }
                 bitmap
