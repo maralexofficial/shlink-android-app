@@ -38,6 +38,8 @@ class ConnectionProfilesViewModel(
     private val setActiveProfileUseCase: SetActiveConnectionProfileUseCase,
     private val testConnectionUseCase: TestConnectionUseCase,
     private val testConnectionCandidateUseCase: TestConnectionCandidateUseCase,
+    private val onProfileSaved: (String) -> Unit = {},
+    private val onProfileDeleted: (String) -> Unit = {},
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(ConnectionProfilesUiState())
     val state: StateFlow<ConnectionProfilesUiState> = mutableState.asStateFlow()
@@ -99,6 +101,7 @@ class ConnectionProfilesViewModel(
                     return@launch
                 }
                 val saved = saveProfileUseCase(name, serverUrl, apiKey, editingId)
+                onProfileSaved(saved.id)
                 mutableState.value = mutableState.value.copy(
                     saving = false, editingProfileId = null, saveCompleted = true,
                     testResults = mutableState.value.testResults + (saved.id to ConnectionTestResult.Connected),
@@ -148,6 +151,7 @@ class ConnectionProfilesViewModel(
         viewModelScope.launch {
             try {
                 deleteProfileUseCase(profileId)
+                onProfileDeleted(profileId)
                 mutableState.value = mutableState.value.copy(testResults = mutableState.value.testResults - profileId)
                 refresh()
             } catch (exception: CancellationException) {
