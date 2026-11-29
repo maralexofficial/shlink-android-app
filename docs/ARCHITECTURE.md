@@ -184,7 +184,7 @@ Beim Löschen eines Profils werden nur lokale Profildaten und das zugehörige Se
 
 - Short-URL-Cards können eine echte Miniaturansicht der Zielseite anzeigen. Die Vorschau wird lokal mit einer kleinen Android-WebView gerendert; sie ist kein Open-Graph-Bild.
 - Vorschauen werden erst angefordert, wenn die jeweilige Card in der Lazy-Liste komponiert wird. Das Laden der Shlink-Short-URL-Daten wartet nicht auf die Vorschau.
-- Die Renderwarteschlange ist global auf einen parallelen WebView-Render begrenzt. Jeder Render hat ein Zeitlimit; Fehler oder nicht unterstützte URLs führen zu einem neutralen Fallback und beeinflussen weder Short-URL-State noch Navigation.
+- Die Renderwarteschlange ist global auf einen parallelen WebView-Render begrenzt. Das Zeitlimit umfasst sowohl das Warten auf den Render-Slot als auch Laden und Snapshot-Erzeugung. Der Renderer wartet auf den visuellen WebView-Commit, zeichnet mit Software-Layer und entsorgt WebViews bei Fehler, Renderprozess-Abbruch, Timeout oder Cancellation. Fehler oder nicht unterstützte URLs führen zu einem neutralen Fallback und beeinflussen weder Short-URL-State noch Navigation.
 - JavaScript und DOM Storage sind für moderne Zielseiten aktiviert; Safe Browsing ist aktiv. Datei-/Content-Zugriff und Mixed Content bleiben deaktiviert. Es wird keine JavaScript-Bridge zur nativen App bereitgestellt; nur HTTP(S)-Navigation ist zulässig.
 - Fertige Vorschaubilder werden unter dem App-Cache-Verzeichnis lokal anhand eines SHA-256-URL-Schlüssels gespeichert. Cache-Gültigkeit: sieben Tage; maximale Cachegröße: 40 MiB, ältere Einträge werden zuerst entfernt.
 - Ein Tipp auf die Miniaturansicht öffnet die Zieladresse über den System-URI-Handler. Das Bild selbst ist keine interaktive WebView.
