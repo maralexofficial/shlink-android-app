@@ -4,6 +4,9 @@ import java.net.URI
 import java.util.UUID
 
 object ConnectionProfileValidator {
+    fun isValidServerUrl(value: String): Boolean =
+        runCatching { normalizeServerUrl(value) }.isSuccess
+
     fun create(name: String, serverUrl: String): ConnectionProfile {
         return ConnectionProfile(
             id = UUID.randomUUID().toString(),
