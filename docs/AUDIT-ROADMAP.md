@@ -212,11 +212,11 @@ Die vollständige Bewertung, Gruppenübersicht, Nachweise und Abnahmekriterien s
 | Bereich | Korrektur | Abnahmekriterium | Status |
 | --- | --- | --- | --- |
 | Render-Warteschlange | 12-Sekunden-Gesamtlimit umfasst Slot-Wartezeit und Rendering | Kein dauerhaft aktiver Ladeindikator bei blockiertem Render | Implementiert, CI offen |
-| WebView-Snapshot | Auf visuellen Commit warten; Software-Layer für Bitmap-Zeichnung | Vorschau enthält sichtbaren Seiteninhalt oder neutralen Fallback | Implementiert, Geräteabnahme offen |
+| WebView-Snapshot | Auf visuellen Commit warten; Software-Layer für Bitmap-Zeichnung | Vorschau enthält sichtbaren Seiteninhalt oder neutralen Fallback | Implementiert; Geräteprüfung vom Nutzer bestätigt |
 | Fehlerbehandlung | Hauptframe-Fehler und Renderprozess-Abbruch beenden Vorschau | Preview-Fehler beeinflussen Short-URL-Liste nicht | Implementiert |
 | Cache | 7-Tage-TTL und 40-MiB-Pruning beibehalten | Cache-Policy-JVM-Tests grün | Vorhanden |
 
-**Abnahme:** CI grün und sichtbare Vorschau auf einem realen Android-Gerät. Keine Emulator- oder Instrumentationstests.
+**Abnahme:** Sichtbare Vorschau auf dem realen Android-Gerät vom Nutzer bestätigt. CI-Verifikation für die Renderkorrektur ist separat nachzuweisen. Keine Emulator- oder Instrumentationstests.
 
 
 ## Phase 6.5 – Allgemeine App-Einstellungen
@@ -227,6 +227,6 @@ Die vollständige Bewertung, Gruppenübersicht, Nachweise und Abnahmekriterien s
 | Website-Previews | DataStore-Schalter; Preview-Rendering bei deaktivierter Einstellung vollständig übersprungen | Kein WebView-Preview-Aufruf bei deaktivierter Option; Listenansicht deaktiviert Previews | Implementiert, CI offen |
 | Seitengröße | 10 / 20 / 50 / 100; DataStore-Persistenz und serverseitige API-Pagination | ViewModel übergibt gewählte Seitengröße und startet nach Änderung bei Seite 1 | Implementiert, JVM-Tests ergänzt |
 | Pagination | Controls nur bei `pagesCount > 1` | Bei null oder einer Seite werden keine Pagination-Aktionen angezeigt | Implementiert, CI offen |
-| Lokalisierung | Allgemein-Tab in de/en JSON | Identische Keys in beiden Sprachen | Implementiert, Key-Parität zu prüfen |
+| Lokalisierung | Allgemein-Tab in de/en JSON | Identische Keys in beiden Sprachen | Implementiert; 30 identische Keys geprüft |
 
 **Standardwerte:** Kartenansicht, Website-Vorschauen aktiviert, 20 Einträge pro Seite. Bestehende Nutzer erhalten diese Werte ohne Migration. Keine Emulator- oder Android-Instrumentationstests.
