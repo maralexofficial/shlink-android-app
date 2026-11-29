@@ -3,7 +3,7 @@
 **Audit-Basis:** `main`  
 **Baseline-Commit:** `79c61e8654866f781993b30ab807aced6b2fc298`  
 **Stand:** 2026-11-26  
-**Status:** Phasen 0–7.5 abgeschlossen; Phase 7.6 teilweise umgesetzt, P0-Restbefunde und Geräteverifikation offen  
+**Status:** Phasen 0–7.5 abgeschlossen; Phase 7.6 teilweise umgesetzt; Phase 7.7 P1-Audit dokumentiert; Phase 7.8 WP-05 teilweise umgesetzt, CI-Abnahme ausstehend; P0-Restbefunde und Geräteverifikation offen  
 **Änderungsregel:** Auditphasen sind zunächst read-only. Produktivcode wird erst nach separater Freigabe geändert.
 
 ## Ziel und Vorgehen
@@ -23,6 +23,10 @@ Dieses Audit bewertet Repository, Android-App, Architektur, Sicherheit, API-Verh
 | 6 | Tests & CI/CD | Offen | Testabdeckung, CI-Gates, Instrumentation und Dependency Checks |
 | 7 | Dokumentation & Release Readiness | Phase 7.5 abgeschlossen; 7.6 teilweise umgesetzt | Zentraler Maßnahmenplan vorhanden; P0-Security-/API-Restbefunde blockieren Abschluss |
 | 8 | Abschluss & Maßnahmenplan | Offen | Priorisierung, Restrisiken, Abschlussentscheidung |
+
+## Phase 7.8 – WP-05 Fehlergrenzen und Schichtenarchitektur
+
+Der transportneutrale Domain-Fehlervertrag wurde eingeführt. Der Data-Layer klassifiziert Shlink-HTTP-Fehler in Domain-Kategorien; `ShortUrlsViewModel` kennt keine konkrete Data-Ausnahme mehr. Die Domain-Validierung wurde um Portgrenzen und Update-URL-Normalisierung ergänzt. Regressionstests wurden in Domain, Data und App erweitert. CI #554 auf dem letzten Codecommit ist für die Abnahme noch ausstehend. ARC-004 bleibt als separate Verantwortlichkeitsbeobachtung offen. Details: [Phase 7.8 WP-05](PHASE-7.8-WP05-IMPLEMENTATION.md).
 
 ## Phase 0 – Baseline
 
