@@ -392,3 +392,10 @@ Die manuelle First-Run-Prüfung zeigte, dass eine Eingabe wie `https://bbbh` ers
 Der Preview-Renderer wurde nach dem Gerätefeedback überarbeitet. Das bisherige Zeitlimit umfasste nicht die Wartezeit auf den globalen Render-Slot. Das neue 12-Sekunden-Gesamtlimit umfasst jetzt Slot-Akquise, WebView-Laden und Snapshot. Die WebView wird während des Renderns an das Activity-Fenster außerhalb des sichtbaren Viewports angehängt (mit Offscreen-Prerasterization), damit Android tatsächlich einen Render-Surface bereitstellt. Nach `onPageFinished` wartet der Renderer zusätzlich auf `postVisualStateCallback`, verwendet einen Software-Layer für den Bitmap-Draw und beendet den Renderer bei Hauptframe-Fehlern oder Renderprozess-Abbruch. Cache-Hits und der bestehende TTL-/Pruning-Vertrag bleiben erhalten.
 
 **Verifikation:** CI deckt JVM-Tests, Lint und Debug-/Release-Assembly ab. Die tatsächliche Bitmap-Erzeugung bleibt eine manuelle Geräteabnahme; Android-Instrumentation-/Emulator-Tests werden gemäß Projektvorgabe nicht ergänzt.
+
+
+## Phase 6.5 – Allgemeine App-Einstellungen (2026-11-29)
+
+Die instanzübergreifenden Einstellungen enthalten nun einen Tab **Allgemein**. Dort lassen sich Karten- und Listenansicht, Website-Previews und Seitengröße (10/20/50/100) einstellen. Alle drei Werte werden über DataStore dauerhaft gespeichert. In der Listenansicht werden keine Preview-Komponenten erstellt; in der Kartenansicht werden Preview-WebViews bei deaktivierter Option vollständig übersprungen. Die API-Seitengröße wird vom ShortUrlsViewModel an Shlink übergeben. Nach einer Änderung wird auf Seite 1 neu geladen. Pagination-Aktionen werden nur bei mehr als einer Seite gerendert.
+
+Die de/en-Locale-Kataloge wurden ergänzt. JVM-Regressionstests prüfen Seitengrößen, Rücksetzen auf Seite 1 sowie Fallback-Verhalten für ungültige Werte. CI-Verifikation ist nach den Implementierungscommits erforderlich.
