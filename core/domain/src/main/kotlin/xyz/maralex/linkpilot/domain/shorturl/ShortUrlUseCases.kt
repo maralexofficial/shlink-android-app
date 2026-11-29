@@ -34,7 +34,7 @@ class UpdateShortUrlUseCase(private val repository: ShortUrlRepository) {
             update.longUrl, update.title, update.tags, update.validSince,
             update.validUntil, update.maxVisits, update.crawlable, update.forwardQuery,
         ).any { it != null }) { "At least one editable field is required." }
-        return repository.update(profileId, shortCode, update, domain)
+        return repository.update(profileId, shortCode, update.copy(longUrl = update.longUrl?.trim()), domain)
     }
 }
 
@@ -45,7 +45,7 @@ private fun validateDestinationUrl(value: String) {
         throw IllegalArgumentException("Destination URL must be a valid absolute HTTP(S) URL.")
     }
     require(uri.isAbsolute && (uri.scheme.equals("http", true) || uri.scheme.equals("https", true)) &&
-        !uri.host.isNullOrBlank() && uri.rawUserInfo == null
+        !uri.host.isNullOrBlank() && uri.rawUserInfo == null && (uri.port == -1 || uri.port in 1..65535)
     ) { "Destination URL must be a valid absolute HTTP(S) URL without embedded credentials." }
 }
 
