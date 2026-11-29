@@ -20,7 +20,7 @@ Es wurden ausschließlich gezielte P0-Korrekturen und Regressionstests umgesetzt
 - Der API-Key wird weiterhin nicht in SavedState oder Logs übernommen.
 - Der vorhandene Instanzeditor hatte bereits einen zentralen `closeEditor()`-Pfad mit explizitem `clear()`.
 
-**Noch offen:** vollständiger Git-History-Secret-Scan, manuelle Keystore-Roundtrip-/Profilbindungs-/Key-Verlust-Prüfung auf echter Hardware sowie SEC-704 (langlebiger In-Memory-Interceptor und explizite Cache-Invalidierung nach Profiländerung/-löschung).
+**Noch offen:** vollständiger Git-History-Secret-Scan und manuelle Keystore-Roundtrip-/Profilbindungs-/Key-Verlust-Prüfung auf echter Hardware. SEC-704 wurde inzwischen durch explizite Profil-Cache-Invalidierung adressiert (siehe WP-04).
 
 ### WP-01 – Preview-Sicherheit
 
@@ -32,7 +32,7 @@ Es wurden ausschließlich gezielte P0-Korrekturen und Regressionstests umgesetzt
 
 **Wichtige Einschränkung:** Androids `CookieManager` ist prozessweit. Die Cookie-Annahme wird daher global deaktiviert und Cookies werden global entfernt. Das ist mit dem aktuellen Repository vereinbar, weil die Preview-WebView der einzige gefundene WebView-Einsatz ist. Bei Einführung weiterer WebViews muss diese Entscheidung neu bewertet werden.
 
-**Noch offen:** manuelle Geräteprüfung mit statischen und JavaScript-abhängigen Zielseiten, Redirects und Netzwerkbeobachtung. Die Preview lädt weiterhin HTTP(S)-Zielseiten und deren Ressourcen direkt vom Gerät. Der private WebP-Snapshot-Cache (7 Tage / 40 MiB) bleibt bestehen; SEC-703 (gezielte Bereinigung bei Profil-Löschung und Umgang mit sensiblen URLs) ist nicht geschlossen.
+**Noch offen:** manuelle Geräteprüfung mit statischen und JavaScript-abhängigen Zielseiten, Redirects und Netzwerkbeobachtung. Die Preview lädt weiterhin HTTP(S)-Zielseiten und deren Ressourcen direkt vom Gerät. Der private WebP-Snapshot-Cache (7 Tage / 40 MiB) bleibt bestehen. Bei Profil-Löschung wird jetzt das gesamte Preview-Cache-Verzeichnis entfernt. SEC-703 bleibt teilweise offen, weil die gezielte Nicht-Caching-Strategie für sensible URLs noch nicht entschieden und verifiziert ist.
 
 ### WP-03 – Shlink API-Vertrag
 
@@ -51,7 +51,7 @@ Es wurden ausschließlich gezielte P0-Korrekturen und Regressionstests umgesetzt
 - Bestehende JVM-Tests sichern doppelte Saves, doppelte Verbindungstests und Profilmutationssperren ab.
 - Die Default-Domain-Pagination ist serverseitig begrenzt.
 
-**Noch offen:** deterministische Tests für umgekehrte Refresh-Abschlussreihenfolge, verspätete Antworten über Profilwechsel, parallele Credential-Wechsel und explizite Invalidierung gecachter Retrofit-Services nach Profiländerung/-löschung. SEC-704 bleibt damit ein offener P0-Befund.
+**Umgesetzt:** Retrofit-Cache-Einträge halten jetzt den zugehörigen OkHttpClient; `invalidateProfile()` entfernt den Service, bricht laufende Calls ab und leert den Connection-Pool. Ein Generation-Guard verhindert, dass ein vor der Invalidierung begonnener `apiFor()`-Aufbau den Cache anschließend wieder auffüllt. Profil-Save und -Delete lösen die Invalidierung aus; Profil-Delete löscht zusätzlich den Preview-Cache. JVM-Tests prüfen die Invalidierung und die Callback-Auslösung. **Noch offen:** deterministische Tests für umgekehrte Refresh-Abschlussreihenfolge und verspätete Antworten über Profilwechsel.
 
 ## 3. Geänderte Dateien
 
@@ -72,12 +72,11 @@ Es wurden ausschließlich gezielte P0-Korrekturen und Regressionstests umgesetzt
 
 Phase 7.6 ist **nicht vollständig abnahmefähig**, solange folgende Punkte offen sind:
 
-1. SEC-704: Credential-Referenz im gecachten OkHttp-Interceptor explizit invalidieren oder sicher ersetzen.
-2. SEC-703: Preview-Cache-Löschstrategie bei Profil-Löschung und sensible URL-Behandlung entscheiden und nachweisen.
-3. SEC-706: vollständigen Git-History-Secret-Scan durchführen; bestätigte Leaks rotieren.
-4. WP-04: deterministische Race-/Cache-Invalidierungstests ergänzen.
-5. WP-01/WP-02: manuelle Geräteprüfungen dokumentieren.
-6. Finalen CI-Lauf für den letzten Phase-7.6-Commit erfolgreich abschließen.
+1. SEC-703: Nicht-Caching-Strategie für sensible URLs entscheiden und verifizieren; Profil-Löschung entfernt bereits den gesamten Preview-Cache.
+2. SEC-706: vollständigen Git-History-Secret-Scan durchführen; bestätigte Leaks rotieren.
+3. WP-04: deterministische Race-Tests für umgekehrte Refresh-Abschlussreihenfolge und verspätete Antworten über Profilwechsel ergänzen.
+4. WP-01/WP-02: manuelle Geräteprüfungen dokumentieren.
+5. Finalen CI-Lauf für den letzten Phase-7.6-Commit erfolgreich abschließen.
 
 ## 6. Verbindliche Projektentscheidungen
 
