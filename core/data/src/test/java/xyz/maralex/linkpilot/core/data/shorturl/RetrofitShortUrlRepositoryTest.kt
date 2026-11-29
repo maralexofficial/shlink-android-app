@@ -125,6 +125,33 @@ class RetrofitShortUrlRepositoryTest {
     }
 
     @Test
+    fun mapsHttpStatusesToTransportNeutralDomainFailureReasons() = runBlocking {
+        MockWebServer().use { server ->
+            val cases = listOf(
+                401 to xyz.maralex.linkpilot.domain.shorturl.ShortUrlFailureReason.AUTHENTICATION,
+                403 to xyz.maralex.linkpilot.domain.shorturl.ShortUrlFailureReason.PERMISSION_DENIED,
+                404 to xyz.maralex.linkpilot.domain.shorturl.ShortUrlFailureReason.NOT_FOUND,
+                409 to xyz.maralex.linkpilot.domain.shorturl.ShortUrlFailureReason.CONFLICT,
+                422 to xyz.maralex.linkpilot.domain.shorturl.ShortUrlFailureReason.REJECTED,
+                429 to xyz.maralex.linkpilot.domain.shorturl.ShortUrlFailureReason.RATE_LIMITED,
+                503 to xyz.maralex.linkpilot.domain.shorturl.ShortUrlFailureReason.SERVER,
+                400 to xyz.maralex.linkpilot.domain.shorturl.ShortUrlFailureReason.VALIDATION,
+                418 to xyz.maralex.linkpilot.domain.shorturl.ShortUrlFailureReason.UNKNOWN,
+            )
+            cases.forEach { (status, _) ->
+                server.enqueue(MockResponse().setResponseCode(status).setBody("""{"title":"Request failed"}"""))
+            }
+            val repository = RetrofitShortUrlRepository(FakeProfiles(server, "profile-a", "secret-a"))
+
+            cases.forEach { (status, expectedReason) ->
+                val error = runCatching { repository.list("profile-a", ShortUrlQuery()) }.exceptionOrNull()
+                assertTrue("Expected ShlinkApiException for HTTP $status", error is ShlinkApiException)
+                assertEquals(expectedReason, (error as ShlinkApiException).reason)
+            }
+        }
+    }
+
+    @Test
     fun rejectsShortUrlResponseWhenRequiredVisitSummaryIsMissing() = runBlocking {
         MockWebServer().use { server ->
             server.enqueue(MockResponse().setResponseCode(200).setBody(
