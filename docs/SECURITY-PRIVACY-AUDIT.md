@@ -158,3 +158,10 @@ Der Nutzer hat ausdrücklich bestätigt: „Wir bleiben dabei wie es ist“. Dam
 ## 8. Phase-7.2-Abnahme
 
 Phase 7.2 hat die statische Security-/Privacy-Prüfung abgeschlossen und Befunde dokumentiert. Es wurden keine Produktivcodeänderungen durchgeführt. Die Entscheidung REL-701 ist als akzeptiert festgehalten. Offene Befunde benötigen separate Freigaben zur Behebung. Phase 7.2 ist keine dynamische Penetrationsprüfung und keine abschließende Release-Sicherheitsfreigabe.
+
+
+## Phase 7.6 – Nachtrag zur technischen Behebung (2026-11-29)
+
+Die ursprüngliche Phase-7.2-Bewertung bleibt als historischer Auditstand erhalten. Seitdem wurden folgende Korrekturen umgesetzt: First-Run-API-Key-State wird nach erfolgreichem Setup und beim Dispose geleert; Preview-WebView deaktiviert JavaScript, DOM Storage, Database Storage und Cookies und bereinigt Cache/Verlauf beim Teardown; Shlink-v3-Tags werden paginiert geladen und per MockWebServer-JVM-Test abgesichert.
+
+Nicht geschlossen sind SEC-703 (Preview-Cache bei Profil-Löschung/sensible URLs), SEC-704 (langlebiger In-Memory-Interceptor ohne explizite Invalidierung), SEC-706 (vollständiger Git-History-Secret-Scan) sowie die manuellen Geräteprüfungen. Die genaue Änderungs- und Restpunktliste steht in [Phase 7.6 P0-Remediation](PHASE-7.6-P0-REMEDIATION.md). Die Phase ist deshalb nicht vollständig abnahmefähig.
