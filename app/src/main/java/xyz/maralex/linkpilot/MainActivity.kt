@@ -1,6 +1,7 @@
 package xyz.maralex.linkpilot
 
 import android.os.Bundle
+import java.io.File
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.CompositionLocalProvider
@@ -20,6 +21,7 @@ import xyz.maralex.linkpilot.domain.shorturl.*
 import xyz.maralex.linkpilot.ui.ConnectionProfilesViewModel
 import xyz.maralex.linkpilot.ui.LinkPilotApp
 import xyz.maralex.linkpilot.ui.ShortUrlsViewModel
+import xyz.maralex.linkpilot.ui.UrlPreviewCachePolicy
 import xyz.maralex.linkpilot.core.designsystem.LinkPilotTheme
 
 class MainActivity : ComponentActivity() {
@@ -42,6 +44,11 @@ class MainActivity : ComponentActivity() {
                             setActiveProfileUseCase = SetActiveConnectionProfileUseCase(profiles),
                             testConnectionUseCase = TestConnectionUseCase(profiles, connectionTester),
                             testConnectionCandidateUseCase = TestConnectionCandidateUseCase(profiles, connectionTester),
+                            onProfileSaved = shortUrls::invalidateProfile,
+                            onProfileDeleted = { profileId ->
+                                shortUrls.invalidateProfile(profileId)
+                                UrlPreviewCachePolicy.clearCache(File(applicationContext.cacheDir, "url-previews"))
+                            },
                         )
                     modelClass.isAssignableFrom(ShortUrlsViewModel::class.java) ->
                         ShortUrlsViewModel(
