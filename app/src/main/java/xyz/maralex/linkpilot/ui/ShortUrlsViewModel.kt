@@ -22,6 +22,7 @@ data class ShortUrlsUiState(
     val page: Int = 1,
     val pagesCount: Int = 0,
     val totalItems: Int = 0,
+    val itemsPerPage: Int = 20,
     val searchTerm: String = "",
     val domain: String? = null,
     val tags: List<String> = emptyList(),
@@ -50,13 +51,14 @@ class ShortUrlsViewModel(
     private var metadataGeneration = 0L
     private var mutationInProgress = false
     private var requestGeneration = 0L
+    private var configuredItemsPerPage = 20
 
     fun load(page: Int = 1) {
         if (page < 1) return
         loadJob?.cancel()
         val generation = ++requestGeneration
         loadJob = viewModelScope.launch {
-            mutableState.value = mutableState.value.copy(loading = true, error = null)
+            mutableState.value = mutableState.value.copy(loading = true, error = null, itemsPerPage = configuredItemsPerPage)
             try {
                 val snapshot = getProfiles()
                 val profileId = snapshot.activeProfileId
@@ -85,7 +87,7 @@ class ShortUrlsViewModel(
                 val current = mutableState.value
                 val query = ShortUrlQuery(
                     page = page,
-                    itemsPerPage = 20,
+                    itemsPerPage = configuredItemsPerPage,
                     searchTerm = current.searchTerm,
                     tags = current.tags,
                     domain = current.domain,
@@ -168,6 +170,14 @@ class ShortUrlsViewModel(
                 }
             }
         }
+    }
+
+    fun setItemsPerPage(value: Int) {
+        val normalized = value.takeIf { it in listOf(10, 20, 50, 100) } ?: 20
+        if (configuredItemsPerPage == normalized) return
+        configuredItemsPerPage = normalized
+        mutableState.value = mutableState.value.copy(itemsPerPage = normalized, page = 1)
+        load(1)
     }
 
     fun search(value: String) {
