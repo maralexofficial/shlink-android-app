@@ -8,6 +8,16 @@ import org.junit.Test
 
 class UrlPreviewCachePolicyTest {
     @Test
+    fun clearCacheRemovesPreviewDirectoryAndItsContents() {
+        val directory = createTempDir(prefix = "linkpilot-preview-clear")
+        File(directory, "snapshot.webp").writeBytes(byteArrayOf(1, 2, 3))
+
+        UrlPreviewCachePolicy.clearCache(directory)
+
+        assertFalse(directory.exists())
+    }
+
+    @Test
     fun cacheEntryIsFreshOnlyWithinTtlAndNotFromFuture() {
         val now = 10_000L
         assertTrue(UrlPreviewCachePolicy.isFresh(9_000L, now, 2_000L))
