@@ -481,23 +481,26 @@ private object UrlPreviewCache {
         }
         if (cached != null) return cached
 
-        return renderSemaphore.withPermit {
-            val secondCheck = withContext(Dispatchers.IO) {
-                if (file.isFile && System.currentTimeMillis() - file.lastModified() < CACHE_TTL_MS) {
-                    BitmapFactory.decodeFile(file.absolutePath)
-                } else null
-            }
-            if (secondCheck != null) return@withPermit secondCheck
-
-            val bitmap = withTimeoutOrNull(12_000L) { render(context, url) } ?: return@withPermit null
-            withContext(Dispatchers.IO) {
-                file.parentFile?.mkdirs()
-                runCatching {
-                    file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.WEBP, 76, it) }
-                    pruneCache(file.parentFile)
+        // The deadline includes waiting for the global renderer slot as well as WebView loading.
+        return withTimeoutOrNull(12_000L) {
+            renderSemaphore.withPermit {
+                val secondCheck = withContext(Dispatchers.IO) {
+                    if (file.isFile && UrlPreviewCachePolicy.isFresh(file.lastModified(), System.currentTimeMillis(), CACHE_TTL_MS)) {
+                        BitmapFactory.decodeFile(file.absolutePath)
+                    } else null
                 }
+                if (secondCheck != null) return@withPermit secondCheck
+
+                val bitmap = render(context, url) ?: return@withPermit null
+                withContext(Dispatchers.IO) {
+                    file.parentFile?.mkdirs()
+                    runCatching {
+                        file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.WEBP, 76, it) }
+                        pruneCache(file.parentFile)
+                    }
+                }
+                bitmap
             }
-            bitmap
         }
     }
 
@@ -506,16 +509,28 @@ private object UrlPreviewCache {
             suspendCancellableCoroutine { continuation ->
                 val webView = WebView(context)
                 val destroyed = AtomicBoolean(false)
+                val completed = AtomicBoolean(false)
                 fun dispose() {
                     if (destroyed.compareAndSet(false, true)) {
                         runCatching { webView.stopLoading() }
                         runCatching { webView.destroy() }
                     }
                 }
+                fun finish(bitmap: Bitmap?) {
+                    if (continuation.isActive && completed.compareAndSet(false, true)) {
+                        continuation.resume(bitmap)
+                    }
+                    dispose()
+                }
                 webView.setBackgroundColor(Color.WHITE)
+                webView.setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, null)
+                webView.isVerticalScrollBarEnabled = false
+                webView.isHorizontalScrollBarEnabled = false
                 webView.settings.apply {
                     javaScriptEnabled = true
                     domStorageEnabled = true
+                    loadsImagesAutomatically = true
+                    blockNetworkImage = false
                     safeBrowsingEnabled = true
                     allowFileAccess = false
                     allowContentAccess = false
@@ -529,30 +544,50 @@ private object UrlPreviewCache {
                     }
 
                     override fun onPageFinished(view: WebView, loadedUrl: String) {
-                        view.postDelayed({
-                            if (!continuation.isActive || destroyed.get()) return@postDelayed
-                            val bitmap = runCatching {
-                                view.measure(
-                                    android.view.View.MeasureSpec.makeMeasureSpec(PREVIEW_WIDTH, android.view.View.MeasureSpec.EXACTLY),
-                                    android.view.View.MeasureSpec.makeMeasureSpec(PREVIEW_HEIGHT, android.view.View.MeasureSpec.EXACTLY),
-                                )
-                                view.layout(0, 0, PREVIEW_WIDTH, PREVIEW_HEIGHT)
-                                Bitmap.createBitmap(PREVIEW_WIDTH, PREVIEW_HEIGHT, Bitmap.Config.RGB_565).also {
-                                    view.draw(Canvas(it))
+                        if (completed.get() || destroyed.get()) return
+                        view.postVisualStateCallback(
+                            System.nanoTime(),
+                            object : WebView.VisualStateCallback() {
+                                override fun onComplete(requestId: Long) {
+                                    view.postDelayed({
+                                        if (!continuation.isActive || destroyed.get() || completed.get()) return@postDelayed
+                                        val bitmap = runCatching {
+                                            view.measure(
+                                                android.view.View.MeasureSpec.makeMeasureSpec(PREVIEW_WIDTH, android.view.View.MeasureSpec.EXACTLY),
+                                                android.view.View.MeasureSpec.makeMeasureSpec(PREVIEW_HEIGHT, android.view.View.MeasureSpec.EXACTLY),
+                                            )
+                                            view.layout(0, 0, PREVIEW_WIDTH, PREVIEW_HEIGHT)
+                                            Bitmap.createBitmap(PREVIEW_WIDTH, PREVIEW_HEIGHT, Bitmap.Config.RGB_565).also {
+                                                view.draw(Canvas(it))
+                                            }
+                                        }.getOrNull()
+                                        finish(bitmap)
+                                    }, 500L)
                                 }
-                            }.getOrNull()
-                            if (continuation.isActive) continuation.resume(bitmap)
-                            dispose()
-                        }, 650L)
+                            },
+                        )
+                    }
+
+                    override fun onReceivedError(
+                        view: WebView,
+                        request: WebResourceRequest,
+                        error: android.webkit.WebResourceError,
+                    ) {
+                        if (request.isForMainFrame) finish(null)
+                    }
+
+                    override fun onRenderProcessGone(
+                        view: WebView,
+                        detail: android.webkit.RenderProcessGoneDetail,
+                    ): Boolean {
+                        finish(null)
+                        return true
                     }
                 }
                 continuation.invokeOnCancellation {
                     webView.post { dispose() }
                 }
-                runCatching { webView.loadUrl(url) }.onFailure {
-                    if (continuation.isActive) continuation.resume(null)
-                    dispose()
-                }
+                runCatching { webView.loadUrl(url) }.onFailure { finish(null) }
             }
         }
 
