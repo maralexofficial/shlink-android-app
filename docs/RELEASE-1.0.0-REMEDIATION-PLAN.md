@@ -5,7 +5,7 @@
 **Repository:** `maralexofficial/shlink-android-app`  
 **Branch:** `main`  
 **Audit-Baseline:** `ac2d9523f26d30ace934d3d658112cf3464c7c95`  
-**Status:** Phase 7.5 abgeschlossen; Phase 7.6 teilweise umgesetzt. Restbefunde und Release-Gates siehe [Phase 7.6 P0-Remediation](PHASE-7.6-P0-REMEDIATION.md).
+**Status:** Phase 7.5 abgeschlossen; Phase 7.6 teilweise umgesetzt; Phase 7.7 P1-Audit dokumentiert. P1-Befunde und Umsetzungspläne siehe [Phase 7.7 P1-Audit](PHASE-7.7-P1-AUDIT.md). P0-Restbefunde und Release-Gates siehe [Phase 7.6 P0-Remediation](PHASE-7.6-P0-REMEDIATION.md).
 
 ## 1. Zweck und verbindliche Grenzen
 
