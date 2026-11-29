@@ -279,3 +279,18 @@ Keine Emulator- oder Instrumentationstests. Dynamische Geräte-/Netzwerkprüfung
 - Keine Umsetzung ohne separate Freigabe; keine Emulator-/Instrumentationstests.
 - **REL-701 bleibt unverändert.**
 
+
+
+## Phase 7.4 – CI/CD und Release-Infrastruktur
+
+**Status:** Statische Prüfung und Dokumentation abgeschlossen; keine Workflow-/Gradle-/Signing-Änderungen.
+
+- Vollbericht: [CI-CD-RELEASE-AUDIT.md](CI-CD-RELEASE-AUDIT.md).
+- Android CI #504 auf Baseline `a96dba7` erfolgreich (Tests, Lint, Debug-/Release-Assembly).
+- Manual Debug APK #18 erfolgreich auf älterem Commit `b83211b`.
+- Manueller Release-APK-Build und Release-Artefakt noch nicht nachgewiesen.
+- Findings: CI-701 bis CI-704 sowie REL-702/REL-703.
+- Release-Gate: grüner CI-Lauf für exakt den Release-Commit, erfolgreicher signierter Release-Build, Zertifikats-Fingerprint, APK-SHA-256 und manueller Installations-/Upgrade-Test.
+- **REL-701 bleibt unverändert:** gemeinsamer DEBUG-/Release-Keystore.
+- Keine Emulator-/Instrumentationstests; keine PRs; Änderungen weiterhin direkt auf `main`.
+
