@@ -3,7 +3,7 @@
 **Audit-Basis:** `main`  
 **Baseline-Commit:** `79c61e8654866f781993b30ab807aced6b2fc298`  
 **Stand:** 2026-11-26  
-**Status:** Phase 0 und Phase 1 abgeschlossen; Phase 2 implementiert mit Geräteverifikation ausstehend; Phase 3 bis Phase 7 dokumentiert, Umsetzung ausstehend  
+**Status:** Phasen 0–7.5 abgeschlossen; Phase 7.6 teilweise umgesetzt, P0-Restbefunde und Geräteverifikation offen  
 **Änderungsregel:** Auditphasen sind zunächst read-only. Produktivcode wird erst nach separater Freigabe geändert.
 
 ## Ziel und Vorgehen
@@ -17,11 +17,11 @@ Dieses Audit bewertet Repository, Android-App, Architektur, Sicherheit, API-Verh
 | 0 | Baseline & Repository-Inventur | Abgeschlossen | Projektstruktur, Toolchain, Module, Tests, CI und Dokumente erfasst |
 | 1 | Architektur & Codequalität | Abgeschlossen | 8 Findings ARC-001 bis ARC-008 |
 | 2 | Security Audit | Korrekturen implementiert; Gerätetests ausstehend | SEC-001 bis SEC-003 adressiert; Unit-CI und echte Android-Keystore-Instrumentierung getrennt ausweisen |
-| 3 | Shlink API & Datenintegrität | Audit dokumentiert; Umsetzung ausstehend | API-001 bis API-006, Behebungs- und Testplan festgehalten |
+| 3 | Shlink API & Datenintegrität | Teilweise umgesetzt (Phase 7.6) | Default-Domain-Paging vorhanden; Tag-Pagination implementiert und JVM-Test ergänzt; weitere Vertragstests offen |
 | 4 | UI/UX & Design | Audit dokumentiert; Umsetzung ausstehend | UI-001 bis UI-004 mit Behebungs- und Testplänen festgehalten |
 | 5 | Stabilität & Performance | Audit dokumentiert; Umsetzung ausstehend | STAB-001 bis STAB-006 mit Behebungs- und Testplänen festgehalten |
 | 6 | Tests & CI/CD | Offen | Testabdeckung, CI-Gates, Instrumentation und Dependency Checks |
-| 7 | Dokumentation & Release Readiness | Offen | Dokumentationsabgleich, Signing, Versionierung, Store-Bereitschaft |
+| 7 | Dokumentation & Release Readiness | Phase 7.5 abgeschlossen; 7.6 teilweise umgesetzt | Zentraler Maßnahmenplan vorhanden; P0-Security-/API-Restbefunde blockieren Abschluss |
 | 8 | Abschluss & Maßnahmenplan | Offen | Priorisierung, Restrisiken, Abschlussentscheidung |
 
 ## Phase 0 – Baseline
@@ -48,7 +48,7 @@ Die Findings ARC-001 bis ARC-008 sind in [AUDIT-FINDINGS.md](AUDIT-FINDINGS.md) 
 - API-Keys werden getrennt von Profilmetadaten gespeichert und über AES/GCM/NoPadding mit Android Keystore geschützt; die Profil-ID wird als GCM-AAD gebunden.
 - Shlink-HTTP-Clients deaktivieren HTTP- und HTTPS-Redirect-Following.
 - Der Health-Check sendet den API-Key nicht; der authentifizierte API-Aufruf sendet ihn über `X-Api-Key`.
-- Vorschau-WebView: Safe Browsing aktiv, Datei-/Content-Zugriff deaktiviert, Mixed Content verboten und keine JavaScript-Bridge zur nativen App dokumentiert/im geprüften Code vorhanden.
+- Vorschau-WebView (nach Phase 7.6): JavaScript, DOM Storage, Database Storage und Cookies deaktiviert; Safe Browsing aktiv, Datei-/Content-Zugriff deaktiviert, Mixed Content verboten und keine native JavaScript-Bridge vorhanden.
 
 ### Umsetzungsstatus SEC-001 bis SEC-003
 
@@ -485,3 +485,8 @@ Android CI #508 ist erfolgreich für Commit `ac2d9523f26d30ace934d3d658112cf3464
 Run: https://github.com/maralexofficial/shlink-android-app/actions/runs/46258548565
 
 **Nächster Schritt:** Separate Freigabe für Phase 7.6 und einzelne P0-Umsetzungspakete. Die Konsolidierung selbst erteilt keine Umsetzungsfreigabe.
+
+
+## Phase 7.6 – P0-Remediation (Zwischenstand)
+
+First-Run-Credential-State wird bei Erfolg und Dispose geleert. Die Preview-WebView wurde auf JavaScript-/Storage-/Cookie-freien Betrieb umgestellt und beim Teardown bereinigt. Shlink-v3-Tags werden mit `page`/`itemsPerPage` vollständig paginiert; ein JVM-MockWebServer-Test prüft mehrseitige Antworten. Die vollständige Race-/Cache-Invalidierung, SEC-703/704/706 und manuelle Geräteprüfungen bleiben offen. Die Detailbewertung steht in [PHASE-7.6-P0-REMEDIATION.md](PHASE-7.6-P0-REMEDIATION.md).
