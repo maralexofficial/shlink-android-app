@@ -431,3 +431,13 @@
 - **Korrektur:** Dark-Scheme auf Navy Blue umgestellt (`#050C18` Background, `#0B1728` Surface, `#11243A` SurfaceVariant); SurfaceTint neutralisiert; gemeinsame Dialoge auf 0 dp Tonal Elevation gesetzt; Textfarben auf kontrastreiche On-Surface-Rollen vereinheitlicht. URL-Details verwenden Navy-Surface-Gruppen, auswählbare URLs und eine klare Informationshierarchie.
 - **Verifikation:** CI nach den Korrekturcommits; manuelle Dark-Mode-Abnahme auf realem Android-Gerät bleibt erforderlich.
 - **Root Cause der grünen CI:** Standard-CI prüft JVM-Tests, Lint und Build-Assembly, nicht die tatsächliche visuelle Darstellung und Farbkontraste.
+
+
+## VAL-001 – Server-URLs ohne Domain-Endung (2026-11-29)
+
+- **Priorität:** Hoch
+- **Status:** Implementiert; CI-Verifikation ausstehend.
+- **Befund:** Die Eingabeprüfung verlangte HTTPS, akzeptierte aber Hostnamen ohne Domain-Endung (z. B. `https://shlink`).
+- **Risiko:** Ungültige oder nicht auflösbare Serveradressen konnten bis zum Verbindungstest gelangen und erzeugten erst dort einen DNS-Fehler.
+- **Korrektur:** `ConnectionProfileValidator` verlangt jetzt einen Hostnamen mit mindestens zwei gültigen Labels und einer mindestens zweistelligen alphabetischen Domain-Endung. Dieselbe zentrale Validierung wird im First-Run, im Instanz-Manager und beim tatsächlichen Speichern verwendet. Ungültige Eingaben zeigen direkt am Feld einen lokalisierten Fehler.
+- **Regressionstests:** Hostnamen ohne Endung werden abgewiesen; vollständige Domainnamen einschließlich mehrteiliger Endungen werden akzeptiert.
