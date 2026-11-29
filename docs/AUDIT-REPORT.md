@@ -412,3 +412,15 @@ Die de/en-Locale-Kataloge wurden ergänzt und auf 30 identische Key-Pfade geprü
 - **Nächste Phasen:** 7.2 Security/Privacy, 7.3 Codequalität/Refactoring, 7.4 CI/CD/Release-Infrastruktur, 7.5 Dokumentationskonsolidierung.
 
 Vollständige Prüfergebnisse, Dateien, Risiken und Behebungspläne: [RELEASE-READINESS-AUDIT.md](RELEASE-READINESS-AUDIT.md).
+
+## Phase 7.2 – Security & Privacy (2026-11-29)
+
+Die statische Sicherheitsprüfung ist abgeschlossen und in [SECURITY-PRIVACY-AUDIT.md](SECURITY-PRIVACY-AUDIT.md) vollständig dokumentiert.
+
+Bestätigt wurden Android-Backup-Deaktivierung, Cleartext-Verbot, AES-GCM/Android-Keystore-Credential-Schutz, Profil-ID-Bindung, Health-Check ohne API-Key, HTTPS-API-Header, deaktiviertes Redirect-Following und fehlendes HTTP-Logging im geprüften Netzwerkcode. Der API-Key wird nur für die bestimmungsgemäße Authentifizierung an den vom Nutzer konfigurierten Shlink-Server gesendet. Preview-Webseiten werden separat direkt vom Gerät geladen und können Drittanbieter-Ressourcen ansprechen.
+
+Neue Findings: SEC-701 bis SEC-706 (WebView-JavaScript/Storage, Cookies, Preview-Cache, In-Memory-Credential-Cache, First-Run-Secret-State und Git-History-Scan).
+
+**REL-701 – bewusste Nutzerentscheidung:** Der gemeinsame DEBUG-/Release-Keystore bleibt unverändert. Keine Trennung und keine Änderung der Signing-Konfiguration ohne neue ausdrückliche Freigabe. Der verbleibende Signatur-Risikokontext ist dokumentiert.
+
+Prüfgrenzen: keine dynamische Netzwerk-/Speicheranalyse, kein vollständiger transitive Dependency-CVE-Scan und kein vollständiger Git-History-Secret-Scan. Keine Emulator- oder Instrumentationstests. Produktivcode wurde in Phase 7.2 nicht verändert.
