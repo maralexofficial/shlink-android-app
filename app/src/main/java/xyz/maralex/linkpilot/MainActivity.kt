@@ -65,6 +65,7 @@ class MainActivity : ComponentActivity() {
             val themeMode by appPreferences.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
             val systemIsDark = isSystemInDarkTheme()
             val appLanguage by appPreferences.appLanguage.collectAsState(initial = AppLanguage.SYSTEM)
+            val shortUrlDisplaySettings by appPreferences.shortUrlDisplaySettings.collectAsState(initial = ShortUrlDisplaySettings())
             val localeCode = appLanguage.resolve(resources.configuration.locales[0].language)
             val localeStrings = androidx.compose.runtime.remember(localeCode) {
                 LocaleStrings.load(assets, localeCode)
@@ -77,9 +78,13 @@ class MainActivity : ComponentActivity() {
                     shortUrlsViewModel = shortUrlsViewModel,
                     themeMode = themeMode,
                     appLanguage = appLanguage,
+                    shortUrlDisplaySettings = shortUrlDisplaySettings,
                     localeStrings = localeStrings,
                     onAppLanguageChange = { selected -> scope.launch { appPreferences.setAppLanguage(selected) } },
                     onThemeModeChange = { selected -> scope.launch { appPreferences.setThemeMode(selected) } },
+                    onShortUrlLayoutChange = { selected -> scope.launch { appPreferences.setShortUrlLayout(selected) } },
+                    onShortUrlPreviewsChange = { enabled -> scope.launch { appPreferences.setShortUrlPreviewsEnabled(enabled) } },
+                    onShortUrlItemsPerPageChange = { count -> scope.launch { appPreferences.setShortUrlItemsPerPage(count) } },
                 )
                 }
             }
