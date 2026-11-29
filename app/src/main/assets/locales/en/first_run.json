@@ -13,5 +13,6 @@
   "connectionDescription": "Enter the access details for your Shlink instance. LinkPilot verifies the connection before saving the profile.",
   "serverDescription": "The complete HTTPS address of your Shlink installation.",
   "apiKeyDescription": "Your API key is stored securely on this device.",
-  "privacyNote": "Your credentials stay on this device. The API key is stored securely only after the connection has been verified."
+  "privacyNote": "Your credentials stay on this device. The API key is stored securely only after the connection has been verified.",
+  "serverDomainError": "Enter a complete server domain with a suffix, for example shlink.example.com."
 }
