@@ -438,3 +438,18 @@ Die Domain-Schicht ist im Grundsatz plattformunabhängig und Data hängt korrekt
 Vollbericht und konkrete Abnahmekriterien: [CODE-QUALITY-STRUCTURE-AUDIT.md](CODE-QUALITY-STRUCTURE-AUDIT.md).
 
 **REL-701:** Der gemeinsame DEBUG-/Release-Keystore bleibt unverändert. Diese Nutzerentscheidung ist keine Refactoring-Maßnahme.
+
+
+## Phase 7.4 – CI/CD und Release-Infrastruktur (2026-11-29)
+
+Die CI/CD- und Release-Infrastruktur wurde read-only geprüft. Vollbericht: [CI-CD-RELEASE-AUDIT.md](CI-CD-RELEASE-AUDIT.md).
+
+- Android CI #504 auf Commit `a96dba7d4679123a5624d8bc52ca8e1febae15c9` erfolgreich: JVM-Tests, Lint, DEBUG- und Release-Assembly sowie Testreport-Upload.
+- Manual Debug APK #18 auf `b83211b21f3dadad139006f906e8d2924222d827` erfolgreich; das ist ein älterer Stand.
+- Kein erfolgreicher manueller Release-APK-Build im geprüften Actions-Verlauf nachgewiesen. Das Release-Artefakt bleibt ein offener P0-Nachweis.
+- Neue bzw. bestätigte Findings: CI-701 (Action-SHA-Pinning), CI-702 (Core-Testreports fehlen im Upload), CI-703 (Dependency Locking/Verification fehlt), CI-704 (kein bestätigter Main-Branch-CI-Zwang), REL-702 (Zertifikats-Fingerprint nicht geprüft), REL-703 (ungenutzte Build-Note-Eingaben).
+- Positive Kontrollen: minimale Workflow-Berechtigungen, getrennte manuelle DEBUG-/Release-Builds, Runner-Keystore-Bereinigung, APK-Signatur-/Paket-ID-Prüfung, Release-SHA-256 und Gradle-Wrapper-Prüfsumme.
+
+**Status:** Audit und Dokumentation abgeschlossen; keine Workflow-, Gradle-, Signing- oder Secret-Änderungen vorgenommen. Kein Emulator und keine Android-Instrumentationstests.
+
+**REL-701:** Gemeinsamer DEBUG-/Release-Keystore bleibt unverändert. Kein Release 1.0.0 und kein Store-Upload in dieser Phase.
