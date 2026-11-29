@@ -451,3 +451,20 @@
 - **Korrektur:** Neue instanzübergreifende Einstellungen im Tab Allgemein. DataStore speichert Layout, Preview-Schalter und Seitengröße. Zulässige Seitengrößen sind 10, 20, 50 und 100. Die Listenansicht startet keine Preview-WebViews. Die Kartenansicht respektiert den Preview-Schalter. Die gewählte Seitengröße wird in den Shlink-API-Request übernommen.
 - **Pagination:** Zurück-/Weiter-Steuerung wird ausschließlich bei `pagesCount > 1` angezeigt.
 - **Regressionstests:** ViewModel testet Seitengrößen-Übernahme, Rückkehr auf Seite 1 und Fallback bei ungültigen Werten. Settings-Model testet erlaubte Seitengrößen und unbekannte Layoutwerte.
+
+## Phase 7.1 – Release-Readiness-Architektur-Findings (2026-11-29)
+
+Die vollständige Baseline, Codeinventur, Risiken, positive Kontrollen und Maßnahmen stehen in [RELEASE-READINESS-AUDIT.md](RELEASE-READINESS-AUDIT.md).
+
+| ID | Priorität | Befund | Status |
+| --- | --- | --- | --- |
+| ARCH-701 | Hoch | `ShortUrlsScreen.kt` (764 Zeilen) bündelt UI, Dialoge und WebView-Preview-/Cache-Infrastruktur | Offen – Refactoring-Plan |
+| ARCH-702 | Mittel | `LinkPilotApp.kt` (422 Zeilen) bündelt Navigation, Drawer und Routing | Offen – Refactoring-Plan |
+| DATA-701 | Hoch | `RetrofitShortUrlRepository.kt` (347 Zeilen) bündelt Transport, Auth, Fehler- und JSON-Mapping | Offen – Refactoring-Plan |
+| ARCH-703 | Niedrig/Mittel | Manuelles Dependency-Wiring in `MainActivity.kt` | Beobachten / AppContainer prüfen |
+| SEC-701 | Hoch | Preview-WebView aktiviert JavaScript, Dokumentation behauptet das Gegenteil | Phase 7.2 – Security Review |
+| REL-701 | Hoch | DEBUG und Release verwenden denselben Signaturschlüssel | Phase 7.2/7.4 – Release-Blocker-Prüfung |
+| CI-701 | Mittel | GitHub Actions verwenden bewegliche Versions-Tags statt Commit-SHAs | Phase 7.4 |
+| DOC-701 | Mittel | Technische Spezifikation und aktueller Produktumfang weichen voneinander ab | Phase 7.5 |
+
+Phase 7.1 war read-only für Produktivcode. Diese Findings sind dokumentiert, aber nicht als behoben markiert.
