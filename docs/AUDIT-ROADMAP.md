@@ -230,3 +230,24 @@ Die vollständige Bewertung, Gruppenübersicht, Nachweise und Abnahmekriterien s
 | Lokalisierung | Allgemein-Tab in de/en JSON | Identische Keys in beiden Sprachen | Implementiert; 30 identische Keys geprüft |
 
 **Standardwerte:** Kartenansicht, Website-Vorschauen aktiviert, 20 Einträge pro Seite. Bestehende Nutzer erhalten diese Werte ohne Migration. Keine Emulator- oder Android-Instrumentationstests.
+
+## Phase 7 – Release Readiness 1.0.0
+
+### Phase 7.1 – Repository- und Architektur-Audit
+
+**Status:** Analyse und Dokumentation abgeschlossen; keine Produktivcodeänderungen.
+
+- Baseline: `b83211b21f3dadad139006f906e8d2924222d827`.
+- Vollständiger Git-Tree mit 132 Dateien erfasst; vier Gradle-Module identifiziert.
+- Verantwortlichkeitsinventur der größten Kotlin-Dateien durchgeführt.
+- ARCH-701 bis ARCH-703, DATA-701, SEC-701, REL-701, CI-701 und DOC-701 dokumentiert.
+- Vollständiger Bericht: [RELEASE-READINESS-AUDIT.md](RELEASE-READINESS-AUDIT.md).
+
+### Geplante Folgephasen (separat freizugeben)
+
+- **7.2 Security & Privacy:** Secret-Flüsse, Keystore, UI-/Memory-Lebensdauer, Netzwerk, WebView, Logs, Backup, Abhängigkeiten und Signing-Schlüsselgrenzen prüfen.
+- **7.3 Codequalität & Struktur:** große Dateien, Verantwortlichkeiten, Duplikate, Wiederverwendung, Testbarkeit und Refactoring-Reihenfolge.
+- **7.4 CI/CD & Release-Infrastruktur:** Action-SHA-Pinning, DEBUG-/Release-Signing-Trennung, Artefaktprüfung, Build-Reproduzierbarkeit und Release-Gates.
+- **7.5 Dokumentation & Maßnahmenplan:** Feature-Matrix, Datenschutz-/Nutzerhinweise, Release-Checkliste, Findings-Priorisierung und 1.0.0-Abnahme.
+
+**Verbindlich:** Kein Produktivcode-Refactoring, keine Versionserhöhung und keine Footer-/Branding-Änderung ohne jeweilige Freigabe. Änderungen weiterhin direkt auf `main`, keine Pull Requests.
