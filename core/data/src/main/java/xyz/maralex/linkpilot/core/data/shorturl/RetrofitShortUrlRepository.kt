@@ -20,6 +20,8 @@ import xyz.maralex.linkpilot.domain.connection.ConnectionProfileRepository
 import xyz.maralex.linkpilot.domain.shorturl.ShlinkDomain
 import xyz.maralex.linkpilot.domain.shorturl.ShortUrl
 import xyz.maralex.linkpilot.domain.shorturl.ShortUrlDraft
+import xyz.maralex.linkpilot.domain.shorturl.ShortUrlException
+import xyz.maralex.linkpilot.domain.shorturl.ShortUrlFailureReason
 import xyz.maralex.linkpilot.domain.shorturl.ShortUrlPage
 import xyz.maralex.linkpilot.domain.shorturl.ShortUrlPagination
 import xyz.maralex.linkpilot.domain.shorturl.ShortUrlQuery
@@ -84,7 +86,7 @@ class ShlinkApiException(
     val detail: String?,
     val invalidElements: List<String>,
     val problemStatus: Int?,
-) : Exception(title ?: "Shlink request failed with HTTP $status.")
+) : ShortUrlException(status.toFailureReason(), title ?: "Shlink request failed.")
 
 class RetrofitShortUrlRepository(
     private val profiles: ConnectionProfileRepository,
@@ -394,3 +396,16 @@ private fun JSONObject.optNullableString(name: String): String? =
 
 private fun JSONObject.optNullableLong(name: String): Long? =
     if (!has(name) || isNull(name)) null else optLong(name)
+
+
+private fun Int.toFailureReason(): ShortUrlFailureReason = when (this) {
+    401 -> ShortUrlFailureReason.AUTHENTICATION
+    403 -> ShortUrlFailureReason.PERMISSION_DENIED
+    404 -> ShortUrlFailureReason.NOT_FOUND
+    409 -> ShortUrlFailureReason.CONFLICT
+    422 -> ShortUrlFailureReason.REJECTED
+    429 -> ShortUrlFailureReason.RATE_LIMITED
+    in 500..599 -> ShortUrlFailureReason.SERVER
+    in 400..499 -> ShortUrlFailureReason.VALIDATION
+    else -> ShortUrlFailureReason.UNKNOWN
+}
