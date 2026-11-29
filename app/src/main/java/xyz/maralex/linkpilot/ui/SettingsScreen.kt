@@ -3,6 +3,8 @@ package xyz.maralex.linkpilot.ui
 import xyz.maralex.linkpilot.ThemeMode
 import xyz.maralex.linkpilot.AppLanguage
 import xyz.maralex.linkpilot.LocaleStrings
+import xyz.maralex.linkpilot.ShortUrlDisplaySettings
+import xyz.maralex.linkpilot.ShortUrlLayout
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -16,7 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 private enum class SettingsTab(val key: String) {
-    APPEARANCE("settings.appearance.title"), LANGUAGE("settings.language.title"), ABOUT("settings.about.linkpilot")
+    GENERAL("settings.general.title"), APPEARANCE("settings.appearance.title"), LANGUAGE("settings.language.title"), ABOUT("settings.about.linkpilot")
 }
 
 @Composable
@@ -25,9 +27,13 @@ fun SettingsScreen(
     onThemeModeChange: (ThemeMode) -> Unit,
     appLanguage: AppLanguage,
     onAppLanguageChange: (AppLanguage) -> Unit,
+    shortUrlDisplaySettings: ShortUrlDisplaySettings,
+    onShortUrlLayoutChange: (ShortUrlLayout) -> Unit,
+    onShortUrlPreviewsChange: (Boolean) -> Unit,
+    onShortUrlItemsPerPageChange: (Int) -> Unit,
     strings: LocaleStrings,
 ) {
-    var selectedTab by remember { mutableStateOf(SettingsTab.APPEARANCE) }
+    var selectedTab by remember { mutableStateOf(SettingsTab.GENERAL) }
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val wideLayout = maxWidth >= 600.dp
         Column(
@@ -103,9 +109,66 @@ fun SettingsScreen(
             }
 
             when (selectedTab) {
+                SettingsTab.GENERAL -> GeneralSettingsContent(shortUrlDisplaySettings, onShortUrlLayoutChange, onShortUrlPreviewsChange, onShortUrlItemsPerPageChange, strings)
                 SettingsTab.APPEARANCE -> AppearanceSettingsContent(themeMode, onThemeModeChange, strings)
                 SettingsTab.LANGUAGE -> LanguageSettingsContent(appLanguage, onAppLanguageChange, strings)
                 SettingsTab.ABOUT -> AboutSettingsContent(strings)
+            }
+        }
+    }
+}
+
+@Composable
+private fun GeneralSettingsContent(
+    settings: ShortUrlDisplaySettings,
+    onLayoutChange: (ShortUrlLayout) -> Unit,
+    onPreviewsChange: (Boolean) -> Unit,
+    onItemsPerPageChange: (Int) -> Unit,
+    strings: LocaleStrings,
+) {
+    SettingsCard {
+        Text(strings["settings.general.title"], style = MaterialTheme.typography.titleLarge)
+        Text(strings["settings.general.description"], color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(strings["settings.general.urlLayout"], style = MaterialTheme.typography.titleMedium)
+        listOf(
+            ShortUrlLayout.CARDS to strings["settings.general.cards"],
+            ShortUrlLayout.LIST to strings["settings.general.list"],
+        ).forEach { (layout, label) ->
+            Row(
+                Modifier.fillMaxWidth().clickable { onLayoutChange(layout) }.padding(vertical = 4.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            ) {
+                RadioButton(selected = settings.layout == layout, onClick = { onLayoutChange(layout) })
+                Text(label, Modifier.padding(start = 8.dp), style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Row(
+            Modifier.fillMaxWidth().padding(vertical = 6.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(strings["settings.general.previews"], style = MaterialTheme.typography.titleMedium)
+                Text(strings["settings.general.previewsDescription"], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Switch(checked = settings.previewsEnabled, onCheckedChange = onPreviewsChange, enabled = settings.layout == ShortUrlLayout.CARDS)
+        }
+        Text(
+            if (settings.layout == ShortUrlLayout.LIST) strings["settings.general.previewsListHint"] else strings["settings.general.previewsHint"],
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Text(strings["settings.general.itemsPerPage"], style = MaterialTheme.typography.titleMedium)
+        Text(strings["settings.general.itemsPerPageDescription"], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ShortUrlDisplaySettings.PAGE_SIZES.forEach { count ->
+                FilterChip(
+                    selected = settings.itemsPerPage == count,
+                    onClick = { onItemsPerPageChange(count) },
+                    label = { Text(count.toString()) },
+                )
             }
         }
     }
