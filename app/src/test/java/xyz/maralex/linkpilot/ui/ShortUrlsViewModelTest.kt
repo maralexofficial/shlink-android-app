@@ -67,6 +67,28 @@ class ShortUrlsViewModelTest {
     }
 
     @Test
+    fun mapsTransportNeutralDomainFailuresToStableUiErrors() = runTest(dispatcher) {
+        val cases = listOf(
+            ShortUrlFailureReason.AUTHENTICATION to "AUTH_FAILED",
+            ShortUrlFailureReason.PERMISSION_DENIED to "PERMISSION_DENIED",
+            ShortUrlFailureReason.NOT_FOUND to "RESOURCE_NOT_FOUND",
+            ShortUrlFailureReason.CONFLICT to "CONFLICT",
+            ShortUrlFailureReason.REJECTED to "OPERATION_REJECTED",
+            ShortUrlFailureReason.RATE_LIMITED to "RATE_LIMITED",
+            ShortUrlFailureReason.SERVER to "SERVER_ERROR",
+            ShortUrlFailureReason.VALIDATION to "VALIDATION_FAILED",
+            ShortUrlFailureReason.UNKNOWN to "LOAD_FAILED",
+        )
+
+        cases.forEach { (reason, expectedError) ->
+            repository.nextListFailure = ShortUrlException(reason)
+            viewModel.load()
+            advanceUntilIdle()
+            assertEquals(expectedError, viewModel.state.value.error)
+        }
+    }
+
+    @Test
     fun listIsBoundToActiveProfileAndUsesRequestedPage() = runTest(dispatcher) {
         viewModel.load(3)
         advanceUntilIdle()
@@ -266,6 +288,7 @@ class ShortUrlsViewModelTest {
     private class FakeShortUrls : ShortUrlRepository {
         var lastProfileId: String? = null
         var listCalls = 0
+        var nextListFailure: Exception? = null
         var lastQuery: ShortUrlQuery? = null
         var nextPage: CompletableDeferred<ShortUrlPage>? = null
         var nextDomains: CompletableDeferred<List<ShlinkDomain>>? = null
@@ -297,6 +320,10 @@ class ShortUrlsViewModelTest {
 
         override suspend fun list(profileId: String, query: ShortUrlQuery): ShortUrlPage {
             listCalls++
+            nextListFailure?.let { failure ->
+                nextListFailure = null
+                throw failure
+            }
             lastProfileId = profileId
             lastQuery = query
             val pending = nextPage
