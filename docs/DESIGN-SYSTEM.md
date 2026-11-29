@@ -77,3 +77,16 @@ Die Detailansicht trennt Kurzlink, Zieladresse, Aufrufe und Metadaten in eigenst
 ## Verifikation und Grenzen
 
 JVM-Tests, Lint sowie Debug-/Release-Assembly werden über CI geprüft. Die visuelle Abnahme, TalkBack, dynamische Schriftgrößen und WebView-Verhalten benötigen zusätzlich eine manuelle Prüfung auf einem realen Android-Gerät. Es werden keine Emulator- oder Android-Instrumentationstests ausgeführt.
+
+
+## Allgemeine App-Einstellungen und Short-URL-Darstellung
+
+Die Einstellungen im Tab **Allgemein** gelten instanzübergreifend und werden in DataStore gespeichert.
+
+- **Darstellung:** Kartenansicht oder kompakte Listenansicht.
+- **Website-Vorschauen:** Ein-/Ausschalter für die Kartenansicht. Bei deaktivierter Option werden keine Preview-WebViews gestartet. In der Listenansicht sind Vorschauen immer deaktiviert.
+- **Einträge pro Seite:** 10, 20, 50 oder 100. Die Auswahl wird als Shlink-Server-Pagination verwendet.
+- **Pagination-Steuerung:** Zurück-/Weiter-Aktionen erscheinen nur bei mehr als einer verfügbaren Seite. Bei einer einzelnen Seite wird die Steuerung vollständig ausgeblendet.
+- **Filter/Suche/Seitengröße:** Änderungen starten die Ergebnisabfrage wieder auf Seite 1.
+
+Standardwerte für bestehende Installationen: Kartenansicht, Vorschauen aktiviert, 20 Einträge pro Seite.
