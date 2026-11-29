@@ -53,6 +53,33 @@ class ShortUrlUseCasesTest {
     }
 
     @Test
+    fun updateTrimsValidatedDestinationBeforeCallingRepository() = runBlocking {
+        val useCase = UpdateShortUrlUseCase(repository)
+
+        useCase(
+            "profile-a",
+            "abc",
+            ShortUrlUpdate(longUrl = "  https://destination.example/path  "),
+        )
+
+        assertEquals("https://destination.example/path", repository.updatedUpdate?.longUrl)
+    }
+
+    @Test
+    fun createAndUpdateRejectInvalidPorts() {
+        val invalidUrl = "https://destination.example:70000/path"
+        val create = CreateShortUrlUseCase(repository)
+        val update = UpdateShortUrlUseCase(repository)
+
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking { create("profile-a", ShortUrlDraft(longUrl = invalidUrl)) }
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking { update("profile-a", "abc", ShortUrlUpdate(longUrl = invalidUrl)) }
+        }
+    }
+
+    @Test
     fun createRejectsBlankTagsAndSlugs() {
         val useCase = CreateShortUrlUseCase(repository)
 
@@ -70,13 +97,17 @@ class ShortUrlUseCasesTest {
 
     private class RecordingRepository : ShortUrlRepository {
         var createdDraft: ShortUrlDraft? = null
+        var updatedUpdate: ShortUrlUpdate? = null
         override suspend fun list(profileId: String, query: ShortUrlQuery) = error("Not used")
         override suspend fun get(profileId: String, shortCode: String, domain: String?) = error("Not used")
         override suspend fun create(profileId: String, draft: ShortUrlDraft): ShortUrl {
             createdDraft = draft
             return sampleShortUrl
         }
-        override suspend fun update(profileId: String, shortCode: String, update: ShortUrlUpdate, domain: String?) = sampleShortUrl
+        override suspend fun update(profileId: String, shortCode: String, update: ShortUrlUpdate, domain: String?): ShortUrl {
+            updatedUpdate = update
+            return sampleShortUrl
+        }
         override suspend fun delete(profileId: String, shortCode: String, domain: String?) = Unit
         override suspend fun getDomains(profileId: String) = emptyList<ShlinkDomain>()
         override suspend fun getTags(profileId: String) = emptyList<String>()
