@@ -468,3 +468,19 @@ Die vollständige Baseline, Codeinventur, Risiken, positive Kontrollen und Maßn
 | DOC-701 | Mittel | Technische Spezifikation und aktueller Produktumfang weichen voneinander ab | Phase 7.5 |
 
 Phase 7.1 war read-only für Produktivcode. Diese Findings sind dokumentiert, aber nicht als behoben markiert.
+
+## Phase 7.2 – Security-/Privacy-Findings (2026-11-29)
+
+Vollständiger Bericht: [SECURITY-PRIVACY-AUDIT.md](SECURITY-PRIVACY-AUDIT.md).
+
+| ID | Priorität | Befund | Status |
+| --- | --- | --- | --- |
+| SEC-701 | Hoch | Preview-WebView führt JavaScript und DOM Storage aus; externe Zielseiten und Subressourcen werden geladen | Offen – Preview-Bedrohungsmodell |
+| SEC-702 | Mittel/Hoch | Cookies und Web Storage werden nicht explizit isoliert oder gelöscht | Offen – zustandslose Preview prüfen |
+| SEC-703 | Mittel | Preview-Snapshots liegen bis zu 7 Tage im privaten App-Cache; keine profilbezogene Cache-Löschung | Offen – Cache-Datenlebenszyklus |
+| SEC-704 | Mittel | Retrofit-Interceptor hält API-Key im In-Memory-Service-Cache; Profil-Löschung invalidiert diesen Cache nicht unmittelbar | Offen – Credential-Cache invalidieren |
+| SEC-705 | Niedrig | First-Run-API-Key wird nicht explizit aus Compose-State geleert | Offen – Eingabewert beim Verlassen leeren |
+| SEC-706 | Mittel | Vollständiger Git-History-Secret-Scan ist noch nicht nachgewiesen | Offen – Vor Release scannen |
+| REL-701 | Akzeptiert | Gemeinsamer DEBUG-/Release-Keystore | Bewusste Nutzerentscheidung; keine Änderung ohne neue Freigabe |
+
+**REL-701 ist ausdrücklich keine Umsetzungsaufgabe:** Der Nutzer hat am 2026-11-29 bestätigt, dass der gemeinsame Keystore unverändert bleiben soll.
