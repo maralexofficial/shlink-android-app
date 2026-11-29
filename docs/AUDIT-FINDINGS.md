@@ -593,3 +593,11 @@ Vollständige Prioritäten, Scope-Matrix, Abhängigkeiten und Release-1.0.0-Abna
 - **WP-04:** Profilbezogene Cache-Invalidierung und JVM-Regressionstest ergänzt; deterministische Tests für umgekehrte Refresh-Abschlussreihenfolge und verspätete Antworten über Profilwechsel bleiben offen.
 
 Details und Abnahmekriterien: [Phase 7.6 P0-Remediation](PHASE-7.6-P0-REMEDIATION.md).
+
+
+## Phase 7.8 – Statusnachtrag zu WP-05 (2026-11-29)
+
+- **ARC-001 / ARCH-704:** Implementierung erfolgt. `ShortUrlsViewModel` verwendet den transportneutralen `ShortUrlException`-/`ShortUrlFailureReason`-Vertrag aus `:core:domain`; der direkte Import von `ShlinkApiException` und HTTP-Status-Verzweigungen im ViewModel wurden entfernt. Der Data-Layer ordnet Shlink-HTTP-Statuscodes den Domain-Kategorien zu. Regressionstests decken 401/403/404/409/422/429/503/400/418 und das UI-Mapping ab. CI-Abnahme steht aus.
+- **ARC-005 / API-004:** Domain-Validierung deckt weiterhin absolute HTTP(S)-URLs, Host und Userinfo ab und prüft zusätzlich den Portbereich. Update-Zieladressen werden nach erfolgreicher Validierung normalisiert an das Repository übergeben. Neue Domain-Tests sichern Normalisierung und ungültige Ports ab. Das schließt nicht automatisch weitere, noch nicht spezifizierte fachliche Update-Regeln.
+- **ARC-004:** Bleibt offen. Es wurde keine pauschale ViewModel-Aufteilung vorgenommen; weitere Extraktion erfolgt nur bei konkretem Bedarf und separater Maßnahme.
+- Details und Commitfolge: [Phase 7.8 WP-05](PHASE-7.8-WP05-IMPLEMENTATION.md).
