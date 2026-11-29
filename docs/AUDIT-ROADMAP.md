@@ -205,3 +205,15 @@ Die vollständige Bewertung, Gruppenübersicht, Nachweise und Abnahmekriterien s
 | Lokalisierung | Alle neuen Texte in de/en JSON-Katalogen | Identische Key-Struktur in beiden Sprachen |
 
 **Abnahme:** JVM-Tests, Lint, Debug-/Release-Assembly und manuelle DEBUG-APK-Prüfung auf einem realen Gerät. Keine Emulator- oder Instrumentationstests.
+
+
+## Phase 6.4 – URL-Preview-Rendering
+
+| Bereich | Korrektur | Abnahmekriterium | Status |
+| --- | --- | --- | --- |
+| Render-Warteschlange | 12-Sekunden-Gesamtlimit umfasst Slot-Wartezeit und Rendering | Kein dauerhaft aktiver Ladeindikator bei blockiertem Render | Implementiert, CI offen |
+| WebView-Snapshot | Auf visuellen Commit warten; Software-Layer für Bitmap-Zeichnung | Vorschau enthält sichtbaren Seiteninhalt oder neutralen Fallback | Implementiert, Geräteabnahme offen |
+| Fehlerbehandlung | Hauptframe-Fehler und Renderprozess-Abbruch beenden Vorschau | Preview-Fehler beeinflussen Short-URL-Liste nicht | Implementiert |
+| Cache | 7-Tage-TTL und 40-MiB-Pruning beibehalten | Cache-Policy-JVM-Tests grün | Vorhanden |
+
+**Abnahme:** CI grün und sichtbare Vorschau auf einem realen Android-Gerät. Keine Emulator- oder Instrumentationstests.
