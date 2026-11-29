@@ -188,6 +188,7 @@ Beim Löschen eines Profils werden nur lokale Profildaten und das zugehörige Se
 - JavaScript und DOM Storage sind für moderne Zielseiten aktiviert; Safe Browsing ist aktiv. Datei-/Content-Zugriff und Mixed Content bleiben deaktiviert. Es wird keine JavaScript-Bridge zur nativen App bereitgestellt; nur HTTP(S)-Navigation ist zulässig.
 - Fertige Vorschaubilder werden unter dem App-Cache-Verzeichnis lokal anhand eines SHA-256-URL-Schlüssels gespeichert. Cache-Gültigkeit: sieben Tage; maximale Cachegröße: 40 MiB, ältere Einträge werden zuerst entfernt.
 - Ein Tipp auf die Miniaturansicht öffnet die Zieladresse über den System-URI-Handler. Das Bild selbst ist keine interaktive WebView.
+- Preview-WebViews führen aktuell JavaScript und DOM Storage aus; Cookies/Web Storage werden im Renderer nicht explizit deaktiviert oder nach jedem Render gelöscht. Zielseiten und eingebundene Ressourcen werden direkt vom Gerät geladen. Die daraus entstehenden Netzwerk- und lokalen Cache-Datenflüsse sind in `SECURITY-PRIVACY-AUDIT.md` dokumentiert und vor 1.0.0 gesondert zu bewerten.
 - Die Vorschau ist ein best-effort Feature: Seiten, die JavaScript für ihre Darstellung benötigen, können unvollständig oder gar nicht erscheinen. Der eigentliche Link bleibt unabhängig davon verwendbar.
 
 ## 14. Bewusst nicht Teil der Architektur-Basis
