@@ -524,3 +524,57 @@ Vollbericht: [CI-CD-RELEASE-AUDIT.md](CI-CD-RELEASE-AUDIT.md).
 **Positive Kontrollen:** Minimalberechtigungen `contents: read`, manuelle getrennte DEBUG-/Release-Workflows, temporäre Keystore-Dateien werden bereinigt, APK-Signatur und Paket-ID werden geprüft, Release-SHA-256 wird erzeugt, Gradle-Wrapper-Distribution ist per SHA-256 abgesichert.
 
 **REL-701 bleibt unverändert:** gemeinsamer DEBUG-/Release-Keystore ist eine bewusste Nutzerentscheidung. Keine Änderung oder Trennung. Keine Workflow-/Gradle-/Secret-Änderungen in Phase 7.4.
+
+
+## Phase 7.5 – Zentraler Crosswalk und konsolidierte Maßnahmenpakete (2026-11-29)
+
+Zentrale Planungsquelle: [RELEASE-1.0.0-REMEDIATION-PLAN.md](RELEASE-1.0.0-REMEDIATION-PLAN.md). Die Original-Findings und historischen Formulierungen bleiben erhalten. Überschneidungen werden über Work Packages verbunden, nicht durch Löschen oder stilles Umnummerieren.
+
+### Ergänzende Phase-7-Findings aus den Einzelberichten
+
+| ID / Quelle | Priorität | Finding | Zentralpaket | Status |
+| --- | --- | --- | --- | --- |
+| ARCH-701 (7.1/7.3) | Hoch | ShortUrlsScreen bündelt UI und Preview-Infrastruktur | WP-06 | Offen |
+| ARCH-702 (7.1/7.3) | Mittel | LinkPilotApp bündelt Navigation und App-Shell | WP-06 | Offen |
+| DATA-701 (7.1/7.3) | Hoch | RetrofitShortUrlRepository bündelt Transport, Cache und Mapping | WP-04/WP-06 | Offen |
+| ARCH-703 (7.1/7.3) | Niedrig/Mittel | Manuelles Dependency-Wiring in MainActivity | WP-10 | Beobachten; keine DI-Framework-Einführung |
+| SEC-701 (7.1/7.2) | Hoch | WebView-JavaScript-Konfiguration, widersprüchliche Dokumentation und externe Preview-Angriffsfläche | WP-01 | Security-Entscheidung und Nachweise offen |
+| SEC-702/703 (7.2) | Mittel–Hoch/Mittel | Preview-Cookies/DOM-Storage und lokaler Preview-Cache | WP-01 | Offen |
+| SEC-704/705/706 (7.2) | Mittel/Niedrig/Mittel | In-Memory-Credential-Lebensdauer, First-Run-State, Git-History-Secret-Scan | WP-02 | Offen |
+| REL-701 (7.1/7.2) | Hoch, Risiko akzeptiert | Gemeinsamer DEBUG-/Release-Keystore | Akzeptiert | **Unverändert; kein Behebungsauftrag** |
+| CI-701 (7.1/7.4) | Mittel | Bewegliche GitHub-Actions-Tags statt Commit-SHAs | WP-07 | Offen |
+| DOC-701 (7.1) | Mittel | Technische Spezifikation beschreibt teilweise nicht implementierte Funktionen als MVP/Kernumfang | WP-09 | Offen |
+| ARCH-704 (7.3) | Hoch | ViewModel importiert konkrete Data-Layer-Exception | WP-05 | Offen |
+| ARCH-705 (7.3) | Mittel | Generische UI-Komponenten liegen außerhalb des Designsystem-Moduls | WP-06 | Offen |
+| CODE-701 (7.3) | Niedrig | Import- und kleine Duplikatbereinigung | WP-06 | Offen; mit ARCH-701 |
+| CI-702/703/704 (7.4) | Mittel | Core-Testreports fehlen; Dependency Locking/Verification fehlt; Main-CI-Gate für exakten Commit nicht nachgewiesen | WP-07 | Offen |
+| REL-702 (7.4) | Mittel | Release-Signatur wird nicht gegen erwarteten Zertifikats-Fingerprint geprüft | WP-08 | Offen |
+| REL-703 (7.4) | Niedrig | Build-Note-Eingabe wird nicht in Artefaktmetadaten übernommen | WP-07 | Offen |
+
+**ID-Hinweis:** SEC-701 und CI-701 werden in mehreren Phasen mit erweitertem Prüfkontext wiederverwendet. SEC-701 wurde in Phase 7.2 fachlich erweitert; CI-701 bezeichnet in 7.1 und 7.4 dieselbe Supply-Chain-Root-Cause. Originalberichte sind maßgeblich für den jeweiligen Detailbefund. Im zentralen Plan werden diese Punkte über WP-01 bzw. WP-07 konsolidiert.
+
+### Zentrale Maßnahmenpakete
+
+| Paket | Priorität | Finding-Gruppen | Abnahmekern |
+| --- | --- | --- | --- |
+| WP-01 Preview-Sicherheit und lokale Preview-Daten | P0 | SEC-701/702/703, STAB-006 | WebView-Policy, Cookies/Storage, Cache-Lebensdauer/-Bereinigung, manuelle Geräteprüfung |
+| WP-02 Credential-Lifecycle und Secret-Assurance | P0 | SEC-001/002/003, SEC-704/705/706, REL-701 | JVM-Regressionen, manuelle Vault-/Profiltests, History-Scan; REL-701 bleibt akzeptiert |
+| WP-03 API-Vertrag, Mapping und Domain-Validierung | P0 | API-001 bis API-006, ARC-005, STAB-003, VAL-001 | Shlink-Vertrag, Pagination, striktes Mapping, Validierung und MockWebServer-Regressionen |
+| WP-04 Profil-/Request-Races und Client-Cache | P0 | ARC-002/003/006, STAB-001/002/005, DATA-701 | Profilisolation, Generation Guards, Serialisierung, Cache-Invalidierung |
+| WP-05 Fehlergrenzen und Schichtenarchitektur | P1 | ARC-001/004/005, ARCH-704, API-004 | Domain-Fehlervertrag; keine Data-Imports/HTTP-Status-Verzweigungen im ViewModel |
+| WP-06 Verantwortlichkeiten und modulare Struktur | P1 | ARCH-701/702/705, DATA-701, CODE-701, ARC-006/008 | Inkrementelle Aufteilung mit unverändertem Nutzerverhalten |
+| WP-07 CI-Supply-Chain und Build-Nachvollziehbarkeit | P1 | CI-701 bis CI-704, TEST-003/004/005, REL-703 | Action-SHAs, Dependency Verification, Modulreports, exact-SHA CI-Nachweis |
+| WP-08 Release-Artefakt, Signatur und Version 1.0.0 | P0 | REL-001, REL-702, TEST-003, P0.6 | Signierter APK-Build, Zertifikats-Fingerprint, SHA-256, Installation/Upgrade |
+| WP-09 Produktumfang, UX und Assets | P1 | DOC-001/002/003/004/701, UI-001/002/003/004/005, LOC-001/002 | Konsistente Scope-Matrix, Lokalisierung, Assets, manuelle UI-Abnahme |
+| WP-10 Optionale Wartbarkeit und Qualitätsmetriken | P2 | ARCH-703, TEST-005, restliche API-006-Abdeckung | Nur bei messbarem Nutzen; keine unnötigen Frameworks |
+
+### Explizite Test- und Signing-Grenzen
+
+- TEST-001 wird nicht durch Emulator-/Instrumentation-Jobs umgesetzt. Die Projektstrategie bleibt JVM-Tests plus manuelle Tests auf realer Hardware.
+- TEST-004 bleibt ein separater manueller DEBUG-Workflow. Signing-Secrets gehören nicht in die Standard-CI.
+- UI-003 ist ohne Compose-Instrumentation zu behandeln: JVM-seitige State-/ViewModel-Tests und manuelle Geräteprüfung.
+- REL-701 ist eine ausdrücklich akzeptierte Entscheidung. Kein getrenntes Debug-/Release-Keystore-Setup, keine Umbenennung der vier `LINKPILOT_*` Secrets.
+- CI-704 darf keine PR-Pflicht erzeugen. Das Release-Gate verlangt einen erfolgreichen CI-Lauf für exakt den finalen Release-Commit-SHA.
+- UI-004 ist laut vorhandenem Finding-Status behoben; verbleibende visuelle Abnahme ist WP-09, keine erneute Theme-Implementierung.
+
+Vollständige Prioritäten, Scope-Matrix, Abhängigkeiten und Release-1.0.0-Abnahmeliste: [RELEASE-1.0.0-REMEDIATION-PLAN.md](RELEASE-1.0.0-REMEDIATION-PLAN.md).
