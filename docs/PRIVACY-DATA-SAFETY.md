@@ -35,6 +35,12 @@ Die direkt deklarierten Produktionsabhängigkeiten umfassen AndroidX Compose/Act
 
 Die Shlink-Instanz ist ein vom Nutzer bestimmter Server. Der App-Client überträgt Authentifizierungsdaten und die jeweils angeforderten bzw. bearbeiteten Shlink-Daten dorthin. Das ist nicht mit einer Übertragung an einen LinkPilot-Analytics- oder Werbedienst gleichzusetzen.
 
+### Website-Preview – zusätzlicher externer Datenfluss
+
+Die optionale Website-Vorschau rendert die Ziel-URL direkt in einer Android-WebView auf dem Gerät. Hierfür werden die Zielseite und von ihr referenzierte Ressourcen über die Netzwerkverbindung des Geräts geladen. Der Zielserver und eingebundene Drittanbieter können dadurch IP-Adresse, User-Agent und weitere übliche Verbindungsmetadaten erhalten sowie eigene Cookies/Storage verwenden. Dieser Datenfluss ist unabhängig von der Shlink-API-Authentifizierung; der LinkPilot-API-Key wird nicht an die Zielseite als Shlink-Header übergeben.
+
+Die Vorschau speichert ein gerendertes Bild lokal im privaten App-Cache (`cacheDir/url-previews`) für bis zu sieben Tage, mit einem Cache-Limit von 40 MiB. Der Dateiname basiert auf einem SHA-256-Hash der URL. Die Cache-Dateien sind nicht separat verschlüsselt; ihr Schutz beruht auf der Android-App-Sandbox. Profilbezogene Löschung des Preview-Caches ist aktuell nicht implementiert.
+
 Da LinkPilot nicht über Google Play veröffentlicht werden soll, ist keine Play-Console-Data-Safety-Erklärung als Teil dieses Release-Prozesses vorgesehen. Die hier dokumentierten Datenflüsse bleiben dennoch relevant für Nutzertransparenz, die technische Sicherheitsprüfung und gegebenenfalls anwendbare Datenschutzpflichten des jeweiligen Anbieters.
 
 ## 3. Datenlöschung und Konten
@@ -57,7 +63,7 @@ Diese Abgrenzung hebt keine unabhängig davon bestehenden gesetzlichen oder vert
 
 ## 5. Betreiber- und Nutzertransparenz
 
-1. Eine app-spezifische Datenschutzrichtlinie veröffentlichen und sowohl in Play Console als auch innerhalb der App zugänglich machen.
+1. Eine app-spezifische Datenschutzrichtlinie veröffentlichen und innerhalb der App bzw. über den gewählten Distributionsweg zugänglich machen.
 2. Die Richtlinie muss Entwickler-/Anbieteridentität und Datenschutzkontakt, Datenarten, Zugriffe, Zwecke, Empfänger, Sicherheitsmaßnahmen sowie Speicher- und Löschfristen enthalten.
 3. Die URL muss öffentlich, weltweit erreichbar, nicht loginpflichtig und als normale nicht editierbare Webseite verfügbar sein; eine PDF-Datei genügt nicht.
 4. Vollständige transitive Abhängigkeiten und deren SDK-Datenpraktiken prüfen.
