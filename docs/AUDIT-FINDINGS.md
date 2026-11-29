@@ -504,3 +504,23 @@ Vollbericht: [CODE-QUALITY-STRUCTURE-AUDIT.md](CODE-QUALITY-STRUCTURE-AUDIT.md).
 **Status:** Statische Analyse und Dokumentation abgeschlossen. Keine Produktivcodeänderungen. Keine Emulator- oder Instrumentationstests. Aktuelle CI-Runs waren zum Prüfzeitpunkt noch pending/in progress; kein grüner Abschluss wird behauptet.
 
 **Refactoring-Freigabe:** Nicht enthalten. Jedes Umsetzungspaket benötigt eine separate Freigabe. REL-701 bleibt ausdrücklich unverändert.
+
+
+## Phase 7.4 – CI/CD und Release-Infrastruktur (2026-11-29)
+
+Vollbericht: [CI-CD-RELEASE-AUDIT.md](CI-CD-RELEASE-AUDIT.md).
+
+| ID | Priorität | Befund | Status |
+| --- | --- | --- | --- |
+| CI-701 | Mittel | GitHub Actions verwenden bewegliche Versions-Tags statt Commit-SHAs | Offen – SHA-Pinning |
+| CI-702 | Mittel | Testreport-Upload erfasst nur `app/build`, nicht die Core-Modul-Reports | Offen – Upload-Pfade erweitern |
+| CI-703 | Mittel | Keine Gradle Dependency-Lockfiles und keine Verification-Metadata | Offen – Locking/Verification |
+| CI-704 | Mittel | `main` meldet `protected: false`; erforderliche CI-Gates sind nicht nachgewiesen | Offen – Release-Gate für exakten Commit definieren, keine PR-Pflicht |
+| REL-702 | Mittel | Release-Signatur wird nicht gegen erwarteten Zertifikats-Fingerprint geprüft | Offen – Fingerprint-Verifikation |
+| REL-703 | Niedrig | `build_note`-Inputs in DEBUG-/Release-Workflows werden nicht verwendet | Offen – Metadaten dokumentieren oder Input entfernen |
+
+**CI-Nachweis:** Android CI #504 auf `a96dba7` erfolgreich (JVM-Tests, Lint, DEBUG-/Release-Assembly und Report-Upload). Manual Debug APK #18 auf `b83211b` erfolgreich; älterer Commit. Kein erfolgreicher Manual-Release-APK-Lauf im geprüften Actions-Verlauf nachgewiesen.
+
+**Positive Kontrollen:** Minimalberechtigungen `contents: read`, manuelle getrennte DEBUG-/Release-Workflows, temporäre Keystore-Dateien werden bereinigt, APK-Signatur und Paket-ID werden geprüft, Release-SHA-256 wird erzeugt, Gradle-Wrapper-Distribution ist per SHA-256 abgesichert.
+
+**REL-701 bleibt unverändert:** gemeinsamer DEBUG-/Release-Keystore ist eine bewusste Nutzerentscheidung. Keine Änderung oder Trennung. Keine Workflow-/Gradle-/Secret-Änderungen in Phase 7.4.
