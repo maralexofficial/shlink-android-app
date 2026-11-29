@@ -23,5 +23,18 @@
     "linkpilot": "Über LinkPilot",
     "tagline": "Deine Shlink-Verwaltung.",
     "version": "Version 0.1.0"
+  },
+  "general": {
+    "title": "Allgemein",
+    "description": "Lege fest, wie deine Short URLs angezeigt und auf mehrere Seiten verteilt werden.",
+    "urlLayout": "Darstellung der Short URLs",
+    "cards": "Kartenansicht",
+    "list": "Listenansicht",
+    "previews": "Website-Vorschauen",
+    "previewsDescription": "Zeigt Vorschaubilder der Zielseiten in der Kartenansicht.",
+    "previewsHint": "Vorschauen werden nur in der Kartenansicht geladen.",
+    "previewsListHint": "In der Listenansicht sind Website-Vorschauen automatisch deaktiviert.",
+    "itemsPerPage": "Einträge pro Seite",
+    "itemsPerPageDescription": "Wie viele Short URLs pro Seite von Shlink geladen werden."
   }
 }
