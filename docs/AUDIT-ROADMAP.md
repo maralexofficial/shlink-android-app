@@ -312,3 +312,16 @@ Keine Emulator- oder Instrumentationstests. Dynamische Geräte-/Netzwerkprüfung
 ### Nächste empfohlene Phase
 
 **Phase 7.6 – P0 Security, Credential- und API-Datenintegrität.** Die Umsetzung ist nicht durch Phase 7.5 freigegeben. Jedes Arbeitspaket benötigt eine eigene konkrete Freigabe. Vorgeschlagene Reihenfolge: WP-02, WP-01, WP-03, WP-04. WP-07 und WP-08 bleiben notwendige Release-Gates.
+
+
+## Phase 7.6 – P0 Security, Credential- und API-Datenintegrität
+
+**Status:** Teilweise umgesetzt; keine vollständige Abnahme.
+
+- First-Run-API-Key-State wird nach erfolgreichem Setup und beim Dispose explizit geleert.
+- Preview-WebView: JavaScript, DOM Storage, Database Storage und Cookies deaktiviert; Cookie-/WebView-Cache-Bereinigung beim Teardown ergänzt.
+- Shlink-v3-Tag-Pagination implementiert; JVM-MockWebServer-Test für mehrere Seiten ergänzt.
+- Bereits vorhandene Profilmutationssperren sowie Request-Generation-/Job-Guards bleiben aktiv.
+- Offen: SEC-703 (Preview-Cache-Löschung/Sensitivität), SEC-704 (Interceptor-Credential-Invalidierung), SEC-706 (Git-History-Secret-Scan), deterministische Race-/Cache-Invalidierungstests und manuelle Hardwaretests.
+
+Verbindliche Detailübersicht: [PHASE-7.6-P0-REMEDIATION.md](PHASE-7.6-P0-REMEDIATION.md). Keine Emulator-/Instrumentationstests; kein Release 1.0.0 bei offenen P0-Gates.
