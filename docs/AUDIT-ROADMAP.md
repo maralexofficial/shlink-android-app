@@ -267,3 +267,15 @@ Die vollständige Bewertung, Gruppenübersicht, Nachweise und Abnahmekriterien s
 **REL-701 – akzeptiert:** Nutzerentscheidung vom 2026-11-29: derselbe geschützte Keystore bleibt für DEBUG und Release. Keine Änderung oder Trennung ohne neue Freigabe. Das verbleibende Risiko wird dokumentiert, aber nicht als offener Behebungsauftrag geführt.
 
 Keine Emulator- oder Instrumentationstests. Dynamische Geräte-/Netzwerkprüfung ist nicht erfolgt.
+
+## Phase 7.3 – Codequalität und Struktur
+
+**Status:** Statische Analyse und Dokumentation abgeschlossen; keine Produktivcodeänderungen.
+
+- Vollbericht: [CODE-QUALITY-STRUCTURE-AUDIT.md](CODE-QUALITY-STRUCTURE-AUDIT.md).
+- Baseline: `45811dbaf35836b8cfbbf37019c7238de73a63e3`; 134 Dateien, 52 Kotlin-Dateien, vier Module.
+- Findings: ARCH-701/702, DATA-701, ARCH-704/705 und CODE-701; ARCH-703 bleibt Beobachtung.
+- Refactoring-Reihenfolge: Domain-Fehlervertrag, ShortUrlsScreen/Preview-Aufteilung, Repository-Aufteilung, Navigation-Aufteilung, Designsystem-Konsolidierung.
+- Keine Umsetzung ohne separate Freigabe; keine Emulator-/Instrumentationstests.
+- **REL-701 bleibt unverändert.**
+
