@@ -187,6 +187,13 @@ Die vollständige Bewertung, Gruppenübersicht, Nachweise und Abnahmekriterien s
 
 **Korrekturgrund:** Die vorherige Umsetzung verwendete eine petrolfarbene Dark-Surface und positive Tonal Elevation. Die CI prüfte Kompilierung und vorhandene Tests, aber keine visuellen Farbkontraste. Die Nutzerprüfung zeigte deshalb trotz grüner CI sichtbare Designfehler.
 
+### Ergänzung: VAL-001 – Domain-Endung der Server-URL
+
+- HTTPS allein reicht nicht aus: Der Hostname muss eine gültige Domain-Endung besitzen.
+- Die Regel wird zentral in `ConnectionProfileValidator` angewendet und sowohl im First-Run als auch im Instanz-Manager sichtbar validiert.
+- Ungültige Eingaben werden bereits vor dem Verbindungstest blockiert.
+- JVM-Regressionstests decken Hostnamen ohne Endung und gültige Domainnamen ab.
+
 ## Phase 6.3 – First-Run-Neugestaltung
 
 | Bereich | Umsetzung | Abnahmekriterium | Status |
