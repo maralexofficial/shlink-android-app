@@ -424,3 +424,17 @@ Neue Findings: SEC-701 bis SEC-706 (WebView-JavaScript/Storage, Cookies, Preview
 **REL-701 – bewusste Nutzerentscheidung:** Der gemeinsame DEBUG-/Release-Keystore bleibt unverändert. Keine Trennung und keine Änderung der Signing-Konfiguration ohne neue ausdrückliche Freigabe. Der verbleibende Signatur-Risikokontext ist dokumentiert.
 
 Prüfgrenzen: keine dynamische Netzwerk-/Speicheranalyse, kein vollständiger transitive Dependency-CVE-Scan und kein vollständiger Git-History-Secret-Scan. Keine Emulator- oder Instrumentationstests. Produktivcode wurde in Phase 7.2 nicht verändert.
+
+## Phase 7.3 – Codequalität und Struktur (2026-11-29)
+
+Die statische Codequalitäts- und Strukturprüfung wurde auf Baseline `45811dbaf35836b8cfbbf37019c7238de73a63e3` abgeschlossen. Der Git-Tree enthält 134 Dateien, darunter 52 Kotlin-Dateien (39 Produktions- und 13 Testdateien) in vier Gradle-Modulen.
+
+Bestätigt wurden die bereits bekannten Verantwortlichkeitscluster ARCH-701/702 und DATA-701. Zusätzlich wurden ARCH-704 (Data-Layer-Exception direkt im ShortUrlsViewModel), ARCH-705 (generische Komponenten außerhalb des Designsystem-Moduls) und CODE-701 (Import-/Header-Duplikate) dokumentiert. ARCH-703 bleibt eine Beobachtung: Das manuelle Dependency-Wiring in MainActivity ist derzeit noch vertretbar; ein kleiner AppContainer ist erst bei weiterem Wachstum sinnvoll.
+
+Die Domain-Schicht ist im Grundsatz plattformunabhängig und Data hängt korrekt von Domain ab. Die konkrete Ausnahme in der Präsentationsschicht ist der Import von `ShlinkApiException` im ShortUrlsViewModel. Die Teststruktur umfasst 13 Kotlin-Testdateien: sieben in App, zwei in Data und vier in Domain. WebView-Rendering bleibt wegen der engen Kopplung an die Screen-Datei nur begrenzt isoliert testbar.
+
+**Ergebnis:** Audit und Maßnahmenplanung abgeschlossen; kein Produktivcode geändert. Refactorings benötigen jeweils eine separate Freigabe. Keine Emulator-/Instrumentationstests. Zum Prüfzeitpunkt waren CI-Runs für die Baseline noch pending/in progress; ein grüner Abschluss wird nicht behauptet.
+
+Vollbericht und konkrete Abnahmekriterien: [CODE-QUALITY-STRUCTURE-AUDIT.md](CODE-QUALITY-STRUCTURE-AUDIT.md).
+
+**REL-701:** Der gemeinsame DEBUG-/Release-Keystore bleibt unverändert. Diese Nutzerentscheidung ist keine Refactoring-Maßnahme.
