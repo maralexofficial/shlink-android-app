@@ -453,3 +453,35 @@ Die CI/CD- und Release-Infrastruktur wurde read-only geprüft. Vollbericht: [CI-
 **Status:** Audit und Dokumentation abgeschlossen; keine Workflow-, Gradle-, Signing- oder Secret-Änderungen vorgenommen. Kein Emulator und keine Android-Instrumentationstests.
 
 **REL-701:** Gemeinsamer DEBUG-/Release-Keystore bleibt unverändert. Kein Release 1.0.0 und kein Store-Upload in dieser Phase.
+
+
+## Phase 7.5 – Zentraler Audit- und Maßnahmenplan (2026-11-29)
+
+**Status:** Konsolidierung abgeschlossen; keine technische Behebung und keine Release-Freigabe.
+
+Der zentrale [RELEASE-1.0.0-REMEDIATION-PLAN.md](RELEASE-1.0.0-REMEDIATION-PLAN.md) führt die Befunde aus Phase 7.1 bis 7.4 sowie die historischen Findings aus Phase 1–6 zusammen. Er enthält:
+- verbindliche Scope-Matrix für implementierte, nicht bestätigte und zukünftige 1.0.0-Funktionen,
+- Privacy-/Datenfluss-Baseline für API-Key, Shlink-Kommunikation, Website-Previews und lokale Cache-Daten,
+- Finding-ID-Crosswalk mit Root-Cause-Konsolidierung,
+- zehn priorisierte Work Packages WP-01 bis WP-10,
+- Abhängigkeiten, Reihenfolge und konkrete Abnahmekriterien,
+- vollständige Release-1.0.0-Gates und Pflichtfelder für das Release-Protokoll.
+
+**P0:** Preview-Sicherheit, Credential-Lifecycle/History-Scan, API-Datenintegrität, Profil-/Request-Races und finale signierte Release-Artefaktkette.  
+**P1:** Fehlergrenzen, größere Architektur-/Datei-Refactorings, CI-Supply-Chain, Dokumentations-/Scope-Konsistenz, Lokalisierung und Assets.  
+**P2:** optionale Wartbarkeit und Qualitätsmetriken.
+
+Explizite Grenzen:
+- **REL-701 bleibt akzeptiert und unverändert:** gemeinsamer DEBUG-/Release-Keystore.
+- Keine Pull Requests; Änderungen ausschließlich direkt auf `main`.
+- Keine Android-Instrumentationstests und keine Emulatorläufe; JVM-Tests plus manuelle echte Geräteprüfung.
+- Kein automatischer Store-Publish und keine AAB-Erstellung im aktuellen Distributionsweg.
+- Keine technische Umsetzung, Versionserhöhung oder Veröffentlichung in Phase 7.5.
+
+### CI-Nachweis der Phase-7.4-Baseline
+
+Android CI #508 ist erfolgreich für Commit `ac2d9523f26d30ace934d3d658112cf3464c7c95`. Der Lauf umfasst JVM-Tests, Lint sowie DEBUG-/Release-Assembly. Ein signierter manueller Release-APK-Build ist damit nicht nachgewiesen.
+
+Run: https://github.com/maralexofficial/shlink-android-app/actions/runs/46258548565
+
+**Nächster Schritt:** Separate Freigabe für Phase 7.6 und einzelne P0-Umsetzungspakete. Die Konsolidierung selbst erteilt keine Umsetzungsfreigabe.
