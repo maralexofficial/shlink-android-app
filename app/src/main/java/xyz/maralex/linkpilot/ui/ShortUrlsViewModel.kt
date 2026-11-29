@@ -81,6 +81,7 @@ class ShortUrlsViewModel(
                         searchTerm = previous.searchTerm,
                         domain = previous.domain,
                         tags = previous.tags,
+                        itemsPerPage = configuredItemsPerPage,
                         loading = true,
                     )
                 }
