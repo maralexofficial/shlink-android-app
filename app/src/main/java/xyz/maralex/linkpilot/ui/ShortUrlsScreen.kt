@@ -59,18 +59,21 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import xyz.maralex.linkpilot.R
 import xyz.maralex.linkpilot.domain.shorturl.*
+import xyz.maralex.linkpilot.ShortUrlDisplaySettings
+import xyz.maralex.linkpilot.ShortUrlLayout
 
 @Composable
-fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
+fun ShortUrlsScreen(viewModel: ShortUrlsViewModel, displaySettings: ShortUrlDisplaySettings) {
     val strings = LocalLocaleStrings.current
     val state by viewModel.state.collectAsState()
     var showCreate by remember { mutableStateOf(false) }
     var editTarget by remember { mutableStateOf<ShortUrl?>(null) }
     var deleteTarget by remember { mutableStateOf<ShortUrl?>(null) }
     LaunchedEffect(Unit) { viewModel.load() }
+    LaunchedEffect(displaySettings.itemsPerPage) { viewModel.setItemsPerPage(displaySettings.itemsPerPage) }
 
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 320.dp),
+        columns = if (displaySettings.layout == ShortUrlLayout.LIST) GridCells.Fixed(1) else GridCells.Adaptive(minSize = 320.dp),
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -213,10 +216,14 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
         }
 
         items(state.items, key = { it.shortCode + (it.domain ?: "") }) { item ->
-            ShortUrlCard(item) { viewModel.open(item) }
+            if (displaySettings.layout == ShortUrlLayout.LIST) {
+                ShortUrlListItem(item) { viewModel.open(item) }
+            } else {
+                ShortUrlCard(item, showPreview = displaySettings.previewsEnabled) { viewModel.open(item) }
+            }
         }
 
-        if (state.items.isNotEmpty()) {
+        if (state.items.isNotEmpty() && state.pagesCount > 1) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Row(
                     Modifier.fillMaxWidth(),
@@ -383,7 +390,25 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel) {
 }
 
 @Composable
-private fun ShortUrlCard(item: ShortUrl, onClick: () -> Unit) {
+private fun ShortUrlListItem(item: ShortUrl, onClick: () -> Unit) {
+    val strings = LocalLocaleStrings.current
+    LinkPilotCard(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        contentPadding = 16.dp,
+        verticalArrangement = Arrangement.spacedBy(7.dp),
+    ) {
+        Text(item.title ?: item.shortCode, style = MaterialTheme.typography.titleMedium)
+        Text(item.shortUrl, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+        Text(item.longUrl, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text(strings["short_urls.visits"].replace("{count}", item.totalVisits.toString()), style = MaterialTheme.typography.labelMedium)
+            TextButton(onClick = onClick) { Text(strings["short_urls.showDetails"]) }
+        }
+    }
+}
+
+@Composable
+private fun ShortUrlCard(item: ShortUrl, showPreview: Boolean, onClick: () -> Unit) {
     val strings = LocalLocaleStrings.current
     LinkPilotCard(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
@@ -399,7 +424,7 @@ private fun ShortUrlCard(item: ShortUrl, onClick: () -> Unit) {
                     Text(item.title ?: item.shortCode, style = MaterialTheme.typography.titleLarge)
                     Text(item.shortUrl, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
                 }
-                UrlPreview(item.longUrl)
+                if (showPreview) UrlPreview(item.longUrl)
             }
             Text(item.longUrl, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
