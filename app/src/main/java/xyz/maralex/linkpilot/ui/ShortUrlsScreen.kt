@@ -14,6 +14,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.webkit.CookieManager
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -488,7 +489,7 @@ private data class UrlPreviewState(
 )
 
 /**
- * Generates small, JavaScript-disabled WebView snapshots on demand.
+ * Generates small, JavaScript-disabled, cookie-free WebView snapshots on demand.
  * Work is lazy (only composed cards request it), serialized, time-limited and disk-cached.
  * Preview failures never affect the Short URL list or its loading state.
  */
@@ -547,8 +548,13 @@ private object UrlPreviewCache {
                 fun dispose() {
                     if (destroyed.compareAndSet(false, true)) {
                         runCatching { webView.stopLoading() }
+                        runCatching { webView.clearCache(true) }
+                        runCatching { webView.clearHistory() }
                         runCatching { (webView.parent as? ViewGroup)?.removeView(webView) }
                         runCatching { webView.destroy() }
+                        // LinkPilot currently uses WebView only for previews. CookieManager is
+                        // process-wide, so cookies are disabled globally and cleared on teardown.
+                        runCatching { CookieManager.getInstance().removeAllCookies(null) }
                     }
                 }
                 fun finish(bitmap: Bitmap?) {
@@ -562,9 +568,14 @@ private object UrlPreviewCache {
                 webView.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
                 webView.isVerticalScrollBarEnabled = false
                 webView.isHorizontalScrollBarEnabled = false
+                CookieManager.getInstance().apply {
+                    setAcceptCookie(false)
+                    setAcceptThirdPartyCookies(webView, false)
+                }
                 webView.settings.apply {
-                    javaScriptEnabled = true
-                    domStorageEnabled = true
+                    javaScriptEnabled = false
+                    domStorageEnabled = false
+                    databaseEnabled = false
                     loadsImagesAutomatically = true
                     blockNetworkImage = false
                     safeBrowsingEnabled = true
