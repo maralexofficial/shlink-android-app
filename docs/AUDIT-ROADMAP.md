@@ -326,3 +326,16 @@ Keine Emulator- oder Instrumentationstests. Dynamische Geräte-/Netzwerkprüfung
 - Offen: SEC-703 (Restrisiko pfadbasierter Tokens und manuelle Geräteverifikation), SEC-706 (Git-History-Secret-Scan), deterministische Race-Tests für verspätete Antworten und manuelle Hardwaretests.
 
 Verbindliche Detailübersicht: [PHASE-7.6-P0-REMEDIATION.md](PHASE-7.6-P0-REMEDIATION.md). Keine Emulator-/Instrumentationstests; kein Release 1.0.0 bei offenen P0-Gates.
+
+
+## Phase 7.8 – WP-05 Fehlergrenzen und Schichtenarchitektur
+
+**Status:** Teilweise umgesetzt; finale CI-Abnahme ausstehend.
+
+- ARC-001 / ARCH-704: transportneutralen Fehlervertrag in Domain ergänzt; Data übersetzt HTTP-Status in Fehlerkategorien; ViewModel mappt Domain-Kategorien auf UI-Fehler-Keys.
+- ARC-005 / API-004: Create-/Update-Validierung in Domain beibehalten und um Portgrenzen sowie Update-URL-Normalisierung ergänzt.
+- Regressionstests in Domain, Data (MockWebServer) und App/ViewModel ergänzt.
+- ARC-004 bleibt offen; keine pauschale ViewModel-Zerlegung.
+- CI #554 muss auf dem letzten Codecommit erfolgreich sein.
+
+Details: [Phase 7.8 WP-05](PHASE-7.8-WP05-IMPLEMENTATION.md).
