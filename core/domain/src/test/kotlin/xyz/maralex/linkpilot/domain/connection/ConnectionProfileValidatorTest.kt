@@ -15,6 +15,28 @@ class ConnectionProfileValidatorTest {
     }
 
     @Test
+    fun rejectsServerHostWithoutDomainSuffix() {
+        assertThrows(IllegalArgumentException::class.java) {
+            ConnectionProfileValidator.normalizeServerUrl("https://shlink")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            ConnectionProfileValidator.normalizeServerUrl("https://bbbh")
+        }
+    }
+
+    @Test
+    fun acceptsServerHostWithDomainSuffix() {
+        assertEquals(
+            "https://shlink.example.com",
+            ConnectionProfileValidator.normalizeServerUrl("https://shlink.example.com"),
+        )
+        assertEquals(
+            "https://shlink.example",
+            ConnectionProfileValidator.normalizeServerUrl("https://shlink.example"),
+        )
+    }
+
+    @Test
     fun rejectsHttpServerUrl() {
         assertThrows(IllegalArgumentException::class.java) {
             ConnectionProfileValidator.normalizeServerUrl("http://shlink.example.com")
