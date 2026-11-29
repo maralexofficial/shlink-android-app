@@ -286,10 +286,10 @@
 
 ### STAB-006 – URL-Vorschau-Lifecycle und Cacheverhalten sind nicht automatisiert abgesichert
 
-- **Status:** Teilweise umgesetzt – WebView-Lifecycle-Verifikation bleibt offen
+- **Status:** Renderer nachgebessert; physische Geräteverifikation bleibt offen
 - **Priorität:** Niedrig
 - **Datei:** app/src/main/java/xyz/maralex/linkpilot/ui/ShortUrlsScreen.kt; app/src/main/java/xyz/maralex/linkpilot/ui/UrlPreviewCachePolicy.kt
-- **Befund:** Preview-Renderer nutzt weiterhin Semaphore(1), 12-Sekunden-Timeout, Cancellation-Dispose, WebView.destroy(), 7-Tage-TTL und 40-MiB-Pruning. TTL- und Pruning-Entscheidungen wurden in eine reine Policy extrahiert und erhalten JVM-Regressionstests.
+- **Befund:** Preview-Renderer nutzt Semaphore(1), ein 12-Sekunden-Gesamtzeitlimit inklusive Warteschlange, Visual-State-Callback, Software-Layer, Cancellation-Dispose, WebView.destroy(), 7-Tage-TTL und 40-MiB-Pruning. TTL- und Pruning-Entscheidungen wurden in eine reine Policy extrahiert und erhalten JVM-Regressionstests.
 - **Risiko:** WebView-spezifische Regressionen bei Timeout, Cancellation und Dispose können ohne Geräteprüfung nicht vollständig durch JVM-Tests ausgeschlossen werden.
 - **Behebungsplan:** Cache-Policy-Tests für TTL und Pruning ausführen; Lifecycle-Pfade weiterhin auf echtem Gerät manuell prüfen. Keine Android-Instrumentation-/Emulator-Tests gemäß Projektvorgabe.
 - **Verifikation:** UrlPreviewCachePolicyTest deckt Ablaufzeit, zukünftige Zeitstempel, älteste zuerst zu löschende Dateien und Größenlimit ab. WebView-Timeout/Cancellation/Dispose bleiben manuelle Abnahmepunkte.
