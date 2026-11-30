@@ -5,11 +5,15 @@
 **Repository:** `maralexofficial/shlink-android-app`  
 **Branch:** `main`  
 **Audit-Baseline:** `ac2d9523f26d30ace934d3d658112cf3464c7c95`  
-**Status:** Phase 7.5 abgeschlossen; Phase 7.6 teilweise umgesetzt; Phase 7.7 P1-Audit dokumentiert; Phase 7.8 WP-05 teilweise umgesetzt, finale CI-Abnahme ausstehend. Umsetzungsdetails siehe [Phase 7.8 WP-05](PHASE-7.8-WP05-IMPLEMENTATION.md), P1-Befunde siehe [Phase 7.7 P1-Audit](PHASE-7.7-P1-AUDIT.md), P0-Restbefunde siehe [Phase 7.6 P0-Remediation](PHASE-7.6-P0-REMEDIATION.md).
+**Status:** Phase 7.5 abgeschlossen; Phase 7.6 teilweise umgesetzt; Phase 7.7 P1-Audit dokumentiert; Phase 7.8 WP-05 CI-verifiziert; Phase 7.9 ARC-004 implementiert, finale CI-Abnahme ausstehend. WP-06 bleibt offen. Umsetzungsdetails siehe [Phase 7.8 WP-05](PHASE-7.8-WP05-IMPLEMENTATION.md), P1-Befunde siehe [Phase 7.7 P1-Audit](PHASE-7.7-P1-AUDIT.md), P0-Restbefunde siehe [Phase 7.6 P0-Remediation](PHASE-7.6-P0-REMEDIATION.md).
 
-## Aktueller Umsetzungsstand Phase 7.8
+## Aktueller Umsetzungsstand Phase 7.8 und 7.9
 
-WP-05 ist teilweise umgesetzt: Domain-Fehlervertrag eingeführt, Shlink-HTTP-Fehler im Data-Layer klassifiziert, ViewModel von `ShlinkApiException` entkoppelt und Update-URL-Normalisierung/Portvalidierung ergänzt. Regressionstests wurden erweitert. CI #554 auf dem letzten Codecommit muss noch erfolgreich abgeschlossen werden; ARC-004 bleibt als separate Verantwortlichkeitsbeobachtung offen. Details: [Phase 7.8 WP-05](PHASE-7.8-WP05-IMPLEMENTATION.md).
+WP-05 wurde mit Domain-Fehlervertrag, Data-seitigem HTTP-Mapping, ViewModel-Entkopplung und Domain-Validierung umgesetzt. Android CI #562 auf Commit `7781c968c8daba2d894b62aec0923bac3a4625bd` war erfolgreich.
+
+ARC-004 wurde in Phase 7.9 inkrementell umgesetzt: Request-Generationen, Operationsynchronisierung und Short-URL-Presentation-Fehlermapping sind aus den ViewModels ausgelagert. Finale CI-Verifikation auf dem aktuellen Phase-7.9-Commit läuft; manuelle Geräteverifikation steht aus. Details: [Phase 7.9 ARC-004](PHASE-7.9-ARC004-IMPLEMENTATION.md).
+
+**WP-06 bleibt offen und ist nicht Bestandteil der Phase 7.9-Freigabe.**
 
 ## 1. Zweck und verbindliche Grenzen
 
