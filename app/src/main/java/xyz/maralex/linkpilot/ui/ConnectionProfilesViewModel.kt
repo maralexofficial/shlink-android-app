@@ -44,8 +44,8 @@ class ConnectionProfilesViewModel(
     private val mutableState = MutableStateFlow(ConnectionProfilesUiState())
     val state: StateFlow<ConnectionProfilesUiState> = mutableState.asStateFlow()
     private var refreshJob: Job? = null
-    private var refreshGeneration = 0L
-    private var profileMutationInProgress = false
+    private val refreshRequests = RequestGeneration()
+    private val profileMutationGate = ViewModelOperationGate()
 
     init {
         refresh(initialLoad = true)
@@ -53,11 +53,11 @@ class ConnectionProfilesViewModel(
 
     fun refresh(initialLoad: Boolean = false) {
         refreshJob?.cancel()
-        val generation = ++refreshGeneration
+        val generation = refreshRequests.next()
         refreshJob = viewModelScope.launch {
             try {
                 val snapshot = getProfilesUseCase()
-                if (generation != refreshGeneration) return@launch
+                if (!refreshRequests.isCurrent(generation)) return@launch
                 mutableState.value = mutableState.value.copy(
                     profiles = snapshot.profiles,
                     activeProfileId = snapshot.activeProfileId,
@@ -69,7 +69,7 @@ class ConnectionProfilesViewModel(
             } catch (exception: CancellationException) {
                 throw exception
             } catch (_: Exception) {
-                if (generation == refreshGeneration) {
+                if (refreshRequests.isCurrent(generation)) {
                     mutableState.value = mutableState.value.copy(isLoading = false, error = true)
                 }
             }
@@ -82,8 +82,7 @@ class ConnectionProfilesViewModel(
 
     fun saveProfile(name: String, serverUrl: String, apiKey: String) {
         val editingId = synchronized(this) {
-            if (profileMutationInProgress) return
-            profileMutationInProgress = true
+            if (!profileMutationGate.tryAcquire()) return
             mutableState.value = mutableState.value.copy(
                 saving = true,
                 error = false,
@@ -113,7 +112,7 @@ class ConnectionProfilesViewModel(
                 mutableState.value = mutableState.value.copy(saving = false, error = true)
             } finally {
                 synchronized(this@ConnectionProfilesViewModel) {
-                    profileMutationInProgress = false
+                    profileMutationGate.release()
                     if (mutableState.value.saving) {
                         mutableState.value = mutableState.value.copy(saving = false)
                     }
@@ -164,14 +163,10 @@ class ConnectionProfilesViewModel(
         }
     }
 
-    private fun reserveProfileMutation(): Boolean = synchronized(this) {
-        if (profileMutationInProgress) return@synchronized false
-        profileMutationInProgress = true
-        true
-    }
+    private fun reserveProfileMutation(): Boolean = profileMutationGate.tryAcquire()
 
     private fun releaseProfileMutation() {
-        synchronized(this) { profileMutationInProgress = false }
+        profileMutationGate.release()
     }
 
     fun testProfile(profileId: String) {
