@@ -22,6 +22,18 @@ import xyz.maralex.linkpilot.domain.connection.ConnectionProfileRepository
 import xyz.maralex.linkpilot.domain.connection.GetConnectionProfilesUseCase
 import xyz.maralex.linkpilot.domain.shorturl.*
 
+private suspend fun awaitIgnoringCancellation(
+    deferred: CompletableDeferred<ShortUrlPage>,
+): ShortUrlPage = suspendCoroutine { continuation ->
+    deferred.invokeOnCompletion { cause ->
+        if (cause == null) {
+            continuation.resume(deferred.getCompleted())
+        } else {
+            continuation.resumeWithException(cause)
+        }
+    }
+}
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class ShortUrlsViewModelTest {
     private val dispatcher = StandardTestDispatcher()
@@ -304,18 +316,6 @@ class ShortUrlsViewModelTest {
         assertEquals("current", viewModel.state.value.items.single().shortCode)
         assertEquals(false, viewModel.state.value.loading)
         assertEquals(null, viewModel.state.value.error)
-    }
-
-    private suspend fun awaitIgnoringCancellation(
-        deferred: CompletableDeferred<ShortUrlPage>,
-    ): ShortUrlPage = suspendCoroutine { continuation ->
-        deferred.invokeOnCompletion { cause ->
-            if (cause == null) {
-                continuation.resume(deferred.getCompleted())
-            } else {
-                continuation.resumeWithException(cause)
-            }
-        }
     }
 
     private class FakeProfiles : ConnectionProfileRepository {
