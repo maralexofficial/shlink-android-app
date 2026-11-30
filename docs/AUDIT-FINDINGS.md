@@ -479,7 +479,7 @@ Vollständiger Bericht: [SECURITY-PRIVACY-AUDIT.md](SECURITY-PRIVACY-AUDIT.md).
 | --- | --- | --- | --- |
 | SEC-701 | Hoch | Preview-WebView führt JavaScript und DOM Storage aus; externe Zielseiten und Subressourcen werden geladen | Offen – Preview-Bedrohungsmodell |
 | SEC-702 | Mittel/Hoch | Cookies und Web Storage werden nicht explizit isoliert oder gelöscht | Offen – zustandslose Preview prüfen |
-| SEC-703 | Mittel | Preview-Snapshots liegen bis zu 7 Tage im privaten App-Cache; keine profilbezogene Cache-Löschung | Offen – Cache-Datenlebenszyklus |
+| SEC-703 | Mittel | Preview-Snapshots werden konservativ nur für Origin-Root-URLs ohne sensible URL-Bestandteile persistiert; Redirect-Ziel und Cache-Migration werden geprüft | Teilweise behoben – CI und manuelle Geräteabnahme aus Phase 7.14 offen |
 | SEC-704 | Mittel | Retrofit-Interceptor hält API-Key im In-Memory-Service-Cache; Profil-Löschung invalidiert diesen Cache nicht unmittelbar | Offen – Credential-Cache invalidieren |
 | SEC-705 | Niedrig | First-Run-API-Key wird nicht explizit aus Compose-State geleert | Offen – Eingabewert beim Verlassen leeren |
 | SEC-706 | Mittel | Vollständiger Git-History-Secret-Scan mit Gitleaks 8.24.2: 0 Treffer auf vollständiger Historie/all refs | Verifiziert – Phase 7.13; keine Rotation erforderlich |
@@ -586,7 +586,7 @@ Vollständige Prioritäten, Scope-Matrix, Abhängigkeiten und Release-1.0.0-Abna
 
 - **SEC-701:** JavaScript, DOM Storage und Database Storage deaktiviert; Cookie-Annahme deaktiviert, Cookies/WebView-Cache/Verlauf beim Teardown bereinigt. Manuelle Preview-/Redirect-/Netzwerkprüfung offen.
 - **SEC-702:** Cookie- und DOM-Storage-Risiko technisch reduziert; Geräteprüfung offen.
-- **SEC-703:** Teilweise behoben – Profil-Löschung entfernt das gesamte Preview-Cache-Verzeichnis; URLs mit Userinfo, Query oder Fragment werden nicht auf Disk persistiert. Restrisiko pfadbasierter Tokens und Geräteverifikation offen.
+- **SEC-703:** Phase 7.14 verschärft die Persistenzregel: Nur HTTP(S)-Origin-Root-URLs ohne Userinfo, Query, Fragment oder Pfad dürfen gecacht werden; auch die finale Redirect-URL wird geprüft. Ein Policy-Versionmarker entfernt alte Cache-Dateien beim Update. JVM-Regeltest ergänzt; finaler CI-Nachweis und manuelle Geräteabnahme stehen offen.
 - **SEC-704:** Technische Korrektur implementiert – Profil-Save/Delete invalidiert den Retrofit-Service, bricht laufende Calls ab und leert den Connection-Pool; Generation-Guard schützt vor Cache-Neubefüllung aus veraltetem Setup. JVM-Tests ergänzt, CI-Verifikation offen.
 - **SEC-705:** First-Run-API-Key-State wird bei Erfolg und Dispose explizit geleert.
 - **SEC-706:** Verifiziert in Phase 7.13 – Gitleaks 8.24.2, vollständige Historie/all refs, 0 Treffer; keine Rotation erforderlich. Nachweis: [Phase 7.13 – Secret Scan](PHASE-7.13-SECRET-SCAN.md).

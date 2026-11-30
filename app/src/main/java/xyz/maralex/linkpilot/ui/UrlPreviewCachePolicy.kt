@@ -3,8 +3,12 @@ package xyz.maralex.linkpilot.ui
 import java.io.File
 
 internal object UrlPreviewCachePolicy {
-    fun isPersistableUrl(hasUserInfo: Boolean, hasQuery: Boolean, hasFragment: Boolean): Boolean =
-        !hasUserInfo && !hasQuery && !hasFragment
+    fun isPersistableUrl(
+        hasUserInfo: Boolean,
+        hasQuery: Boolean,
+        hasFragment: Boolean,
+        hasNonRootPath: Boolean,
+    ): Boolean = !hasUserInfo && !hasQuery && !hasFragment && !hasNonRootPath
 
     fun clearCache(directory: File?) {
         directory?.deleteRecursively()

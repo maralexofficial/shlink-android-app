@@ -2,7 +2,7 @@
 
 **Stand:** 2026-11-30  
 **Basis:** Audit-Findings, Phase 7.1–7.13, P0-Remediation und Release-Readiness-Unterlagen.  
-**Status:** Phase 7.12 und 7.13 abgeschlossen; Phasen 7.14–7.24 geplant und nicht freigegeben.
+**Status:** Phase 7.12 und 7.13 abgeschlossen; Phase 7.14 technisch umgesetzt, CI-/Geräteabnahme ausstehend; Phasen 7.15–7.24 geplant und nicht freigegeben.
 
 ## 1. Verbindliche Projektregeln
 
@@ -60,19 +60,22 @@
 - Details: [Phase 7.13 – Secret Scan](PHASE-7.13-SECRET-SCAN.md).
 
 ### Phase 7.14 – P0: Preview-Privacy und Cache-Verhalten
-**Zugeordnete Findings:** SEC-703, STAB-006.
+**Zugeordnete Findings:** SEC-703, STAB-006.  
+**Status:** Technische Härtung implementiert; CI und manuelle Geräteabnahme ausstehend.
 
-**Umfang**
-- Strategie für sensible URL-Pfadbestandteile festlegen; Userinfo, Query und Fragment werden bereits nicht persistiert.
-- Konservative Nicht-Caching-Regel für potenziell sensible URLs prüfen und, falls erforderlich, implementieren.
-- Cache-TTL, Größenlimit, Teardown, Profilwechsel und Profil-Löschung auf korrekte Bereinigung prüfen.
-- Preview-Netzwerkverhalten und Datenschutzbeschreibung gegen tatsächliche Implementierung abgleichen.
+**Umsetzung**
+- Cache-Persistenz ist auf HTTP(S)-Origin-Root-URLs ohne Userinfo, Query, Fragment oder Pfad begrenzt. Pfadsegmente werden grundsätzlich als potenziell tokenhaltig behandelt.
+- Persistenz wird zusätzlich anhand der finalen WebView-URL nach Redirects geprüft.
+- Cache-Policy-Versionmarker löscht vorhandene Preview-Snapshots aus der vorherigen Policy beim ersten Zugriff nach dem Update.
+- TTL (7 Tage), Größenlimit (40 MiB) und Profil-Löschung bleiben erhalten.
+- JVM-Regressionstest für nicht-leere URL-Pfade ergänzt.
 
 **Abnahmekriterien**
-- JVM-testbare Cache-/URL-Regeln mit Regressionstests.
-- Keine unerwartete Persistierung sensibler URL-Bestandteile.
-- Manuelle Geräteprüfung dokumentiert: statische Seite, JS-abhängige Seite, Redirect, Netzwerkfehler und Render-Timeout.
+- JVM-Tests und Android CI auf dem finalen Commit erfolgreich.
+- Manuelle Geräteprüfung dokumentiert: statische Seite, JS-abhängige Seite, Redirect, Netzwerkfehler, Render-Timeout, Profil-Löschung und Cache-Migration.
 - Preview-Fehler beeinträchtigen nicht die Short-URL-Liste.
+
+**Detailbericht:** [Phase 7.14 – Preview-Privacy und Cache](PHASE-7.14-PREVIEW-PRIVACY.md).
 
 ### Phase 7.15 – P0: Credential- und Keystore-Geräteabnahme
 **Zugeordnete Findings:** SEC-001, SEC-002, SEC-003.
@@ -248,6 +251,6 @@
 
 ## 5. Freigabestatus
 
-Phase 7.12 (Request-/Profil-Race-Tests) und Phase 7.13 (Git-History-Secret-Scan) sind abgeschlossen und verifiziert. Die Phasen 7.14 bis 7.24 sind **nur geplant und nicht freigegeben**. Vor jeder Phase werden Scope, betroffene Dateien, Risiken, Testplan und Abnahmekriterien nochmals konkretisiert. Es wird keine Phase automatisch durch eine vorherige Freigabe aktiviert.
+Phase 7.12 (Request-/Profil-Race-Tests) und Phase 7.13 (Git-History-Secret-Scan) sind abgeschlossen und verifiziert. Phase 7.14 ist nach ausdrücklicher Freigabe technisch umgesetzt; CI- und manuelle Geräteabnahme stehen noch aus. Die Phasen 7.15 bis 7.24 sind **nur geplant und nicht freigegeben**. Vor jeder Phase werden Scope, betroffene Dateien, Risiken, Testplan und Abnahmekriterien nochmals konkretisiert. Es wird keine Phase automatisch durch eine vorherige Freigabe aktiviert.
 
 **Nächster Schritt:** Maintainer-Freigabe für eine konkrete Phase abwarten.

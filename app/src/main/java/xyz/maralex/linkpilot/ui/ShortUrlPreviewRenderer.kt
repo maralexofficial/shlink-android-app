@@ -37,22 +37,19 @@ internal object UrlPreviewCache {
     private const val CACHE_TTL_MS = 7L * 24 * 60 * 60 * 1000
     private const val MAX_CACHE_BYTES = 40L * 1024 * 1024
     private val renderSemaphore = Semaphore(1)
+    private val cachePolicyLock = Any()
+    private const val CACHE_POLICY_VERSION = "2"
 
     suspend fun load(context: android.content.Context, url: String): Bitmap? {
         val parsed = runCatching { Uri.parse(url) }.getOrNull() ?: return null
         if (parsed.scheme !in setOf("http", "https") || parsed.host.isNullOrBlank()) return null
-        val cacheable = UrlPreviewCachePolicy.isPersistableUrl(
-            hasUserInfo = !parsed.encodedUserInfo.isNullOrBlank(),
-            hasQuery = !parsed.encodedQuery.isNullOrBlank(),
-            hasFragment = !parsed.encodedFragment.isNullOrBlank(),
-        )
-        // URLs carrying common credential/token components are rendered without
-        // persisting their snapshots to disk.
-        val file = if (cacheable) {
-            File(File(context.cacheDir, "url-previews"), sha256(url) + ".webp")
-        } else {
-            null
-        }
+
+        val cacheDirectory = File(context.cacheDir, "url-previews")
+        withContext(Dispatchers.IO) { ensureCachePolicy(cacheDirectory) }
+        val cacheable = isCacheableUrl(url)
+        // Only origin-root URLs without userinfo, query or fragment are persisted.
+        // Path segments can be opaque access tokens and cannot be classified safely.
+        val file = if (cacheable) File(cacheDirectory, sha256(url) + ".webp") else null
         val cached = file?.let { cacheFile ->
             withContext(Dispatchers.IO) {
                 if (cacheFile.isFile && UrlPreviewCachePolicy.isFresh(cacheFile.lastModified(), System.currentTimeMillis(), CACHE_TTL_MS)) {
@@ -77,13 +74,16 @@ internal object UrlPreviewCache {
                 }
                 if (secondCheck != null) return@withPermit secondCheck
 
-                val bitmap = render(context, url) ?: return@withPermit null
-                file?.let { cacheFile ->
-                    withContext(Dispatchers.IO) {
-                        cacheFile.parentFile?.mkdirs()
-                        runCatching {
-                            cacheFile.outputStream().use { bitmap.compress(Bitmap.CompressFormat.WEBP, 76, it) }
-                            pruneCache(cacheFile.parentFile)
+                val rendered = render(context, url) ?: return@withPermit null
+                val bitmap = rendered.bitmap ?: return@withPermit null
+                if (cacheable && rendered.finalUrlIsCacheable) {
+                    file?.let { cacheFile ->
+                        withContext(Dispatchers.IO) {
+                            cacheFile.parentFile?.mkdirs()
+                            runCatching {
+                                cacheFile.outputStream().use { bitmap.compress(Bitmap.CompressFormat.WEBP, 76, it) }
+                                pruneCache(cacheFile.parentFile)
+                            }
                         }
                     }
                 }
@@ -92,11 +92,39 @@ internal object UrlPreviewCache {
         }
     }
 
-    private suspend fun render(context: android.content.Context, url: String): Bitmap? =
+    private data class PreviewRenderResult(val bitmap: Bitmap?, val finalUrlIsCacheable: Boolean)
+
+    private fun isCacheableUrl(value: String): Boolean {
+        val uri = runCatching { Uri.parse(value) }.getOrNull() ?: return false
+        if (uri.scheme !in setOf("http", "https") || uri.host.isNullOrBlank()) return false
+        val hasNonRootPath = uri.encodedPath.orEmpty().trim('/').isNotEmpty()
+        return UrlPreviewCachePolicy.isPersistableUrl(
+            hasUserInfo = !uri.encodedUserInfo.isNullOrBlank(),
+            hasQuery = !uri.encodedQuery.isNullOrBlank(),
+            hasFragment = !uri.encodedFragment.isNullOrBlank(),
+            hasNonRootPath = hasNonRootPath,
+        )
+    }
+
+    private fun ensureCachePolicy(directory: File) {
+        synchronized(cachePolicyLock) {
+            val marker = File(directory, ".policy-version")
+            val currentVersion = runCatching { marker.readText() }.getOrNull()
+            if (currentVersion != CACHE_POLICY_VERSION) {
+                UrlPreviewCachePolicy.clearCache(directory)
+                directory.mkdirs()
+                marker.writeText(CACHE_POLICY_VERSION)
+            } else {
+                directory.mkdirs()
+            }
+        }
+    }
+
+    private suspend fun render(context: android.content.Context, url: String): PreviewRenderResult? =
         withContext(Dispatchers.Main.immediate) {
             val activity = context.findActivity() ?: return@withContext null
             val host = activity.window.decorView as? ViewGroup ?: return@withContext null
-            suspendCancellableCoroutine { continuation ->
+            suspendCancellableCoroutine<PreviewRenderResult?> { continuation ->
                 val webView = WebView(activity)
                 val destroyed = AtomicBoolean(false)
                 val completed = AtomicBoolean(false)
@@ -112,9 +140,12 @@ internal object UrlPreviewCache {
                         runCatching { CookieManager.getInstance().removeAllCookies(null) }
                     }
                 }
-                fun finish(bitmap: Bitmap?) {
+                fun finish(bitmap: Bitmap?, finalUrl: String? = null) {
                     if (continuation.isActive && completed.compareAndSet(false, true)) {
-                        continuation.resume(bitmap)
+                        continuation.resume(
+                            if (bitmap == null) null
+                            else PreviewRenderResult(bitmap, finalUrl?.let(::isCacheableUrl) == true),
+                        )
                     }
                     dispose()
                 }
@@ -164,7 +195,7 @@ internal object UrlPreviewCache {
                                                 view.draw(Canvas(it))
                                             }
                                         }.getOrNull()
-                                        finish(bitmap)
+                                        finish(bitmap, view.url ?: loadedUrl)
                                     }, 500L)
                                 }
                             },
@@ -212,7 +243,7 @@ internal object UrlPreviewCache {
             .joinToString("") { "%02x".format(it) }
 
     private fun pruneCache(directory: File?) {
-        val files = directory?.listFiles()?.filter { it.isFile } ?: return
+        val files = directory?.listFiles()?.filter { it.isFile && it.extension == "webp" } ?: return
         UrlPreviewCachePolicy.filesToPrune(files, MAX_CACHE_BYTES).forEach(File::delete)
     }
 }

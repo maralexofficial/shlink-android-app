@@ -19,10 +19,11 @@ class UrlPreviewCachePolicyTest {
 
     @Test
     fun URLsWithCredentialQueryOrFragmentAreNotPersisted() {
-        assertTrue(UrlPreviewCachePolicy.isPersistableUrl(false, false, false))
-        assertFalse(UrlPreviewCachePolicy.isPersistableUrl(true, false, false))
-        assertFalse(UrlPreviewCachePolicy.isPersistableUrl(false, true, false))
-        assertFalse(UrlPreviewCachePolicy.isPersistableUrl(false, false, true))
+        assertTrue(UrlPreviewCachePolicy.isPersistableUrl(false, false, false, false))
+        assertFalse(UrlPreviewCachePolicy.isPersistableUrl(true, false, false, false))
+        assertFalse(UrlPreviewCachePolicy.isPersistableUrl(false, true, false, false))
+        assertFalse(UrlPreviewCachePolicy.isPersistableUrl(false, false, true, false))
+        assertFalse(UrlPreviewCachePolicy.isPersistableUrl(false, false, false, true))
     }
 
     @Test

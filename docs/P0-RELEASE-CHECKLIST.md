@@ -71,3 +71,13 @@ Zentrale Planungsquelle: [RELEASE-1.0.0-REMEDIATION-PLAN.md](RELEASE-1.0.0-REMED
 **Unverändert:** gemeinsamer DEBUG-/Release-Keystore gemäß REL-701. Keine PR-Pflicht, keine Emulator-/Instrumentationstests, kein AAB-/Store-Upload im aktuellen Distributionsweg.
 
 Die Release-Freigabe bleibt ausdrücklich **nicht erteilt**.
+
+
+## Phase 7.14 – Preview-Privacy / SEC-703
+
+- Nur HTTP(S)-Origin-Root-URLs ohne Userinfo, Query, Fragment oder Pfad dürfen Preview-Snapshots dauerhaft speichern.
+- Redirect-Ziel wird vor Persistierung erneut geprüft; nicht-cachefähige finale URLs erzeugen keinen Snapshot.
+- Policy-Versionmarker löscht alte Preview-Snapshots beim ersten Zugriff nach dem Update.
+- Bestehende 7-Tage-TTL, 40-MiB-Grenze und Profil-Löschung bleiben erhalten.
+- JVM-Regeltest für Pfad-Tokens ergänzt; finaler CI-Nachweis und manuelle Geräteabnahme stehen aus.
+- Protokoll: [Phase 7.14 – Preview-Privacy](PHASE-7.14-PREVIEW-PRIVACY.md).
