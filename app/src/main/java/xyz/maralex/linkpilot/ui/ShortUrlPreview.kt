@@ -67,8 +67,3 @@ private data class UrlPreviewState(
     val loading: Boolean,
 )
 
-/**
- * Generates small, JavaScript-disabled, cookie-free WebView snapshots on demand.
- * Work is lazy (only composed cards request it), serialized, time-limited and disk-cached.
- * Preview failures never affect the Short URL list or its loading state.
- */
