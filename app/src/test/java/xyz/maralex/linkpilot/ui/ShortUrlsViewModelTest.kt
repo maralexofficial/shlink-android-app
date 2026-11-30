@@ -1,6 +1,8 @@
 package xyz.maralex.linkpilot.ui
 
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -255,19 +257,52 @@ class ShortUrlsViewModelTest {
     }
 
     @Test
-    fun lateResponseFromPreviousProfileIsNotPublished() = runTest(dispatcher) {
-        val gate = CompletableDeferred<ShortUrlPage>()
-        repository.nextPage = gate
+    fun olderProfileRequestCompletingAfterNewerRequestCannotReplaceActiveState() = runTest(dispatcher) {
+        val staleProfileResponse = CompletableDeferred<ShortUrlPage>()
+        repository.pendingPagesByProfile["profile-a"] = staleProfileResponse
+
         viewModel.load()
         runCurrent()
 
         profiles.activeId = "profile-b"
-        gate.complete(page("stale"))
+        viewModel.load()
         advanceUntilIdle()
 
-        assertEquals("current", viewModel.state.value.items.single().shortCode)
-        assertEquals("profile-b", repository.lastProfileId)
         assertEquals("profile-b", viewModel.state.value.profileId)
+        assertEquals("current", viewModel.state.value.items.single().shortCode)
+        assertEquals(false, viewModel.state.value.loading)
+
+        staleProfileResponse.complete(page("stale-profile-a"))
+        advanceUntilIdle()
+
+        assertEquals("profile-b", viewModel.state.value.profileId)
+        assertEquals("current", viewModel.state.value.items.single().shortCode)
+        assertEquals(false, viewModel.state.value.loading)
+        assertEquals(null, viewModel.state.value.error)
+    }
+
+    @Test
+    fun staleFailureAfterProfileSwitchCannotOverwriteNewerProfileState() = runTest(dispatcher) {
+        val staleProfileResponse = CompletableDeferred<ShortUrlPage>()
+        repository.pendingPagesByProfile["profile-a"] = staleProfileResponse
+
+        viewModel.load()
+        runCurrent()
+
+        profiles.activeId = "profile-b"
+        viewModel.load()
+        advanceUntilIdle()
+
+        assertEquals("profile-b", viewModel.state.value.profileId)
+        assertEquals(null, viewModel.state.value.error)
+
+        staleProfileResponse.completeExceptionally(IllegalStateException("stale profile failure"))
+        advanceUntilIdle()
+
+        assertEquals("profile-b", viewModel.state.value.profileId)
+        assertEquals("current", viewModel.state.value.items.single().shortCode)
+        assertEquals(false, viewModel.state.value.loading)
+        assertEquals(null, viewModel.state.value.error)
     }
 
     private class FakeProfiles : ConnectionProfileRepository {
@@ -291,6 +326,7 @@ class ShortUrlsViewModelTest {
         var nextListFailure: Exception? = null
         var lastQuery: ShortUrlQuery? = null
         var nextPage: CompletableDeferred<ShortUrlPage>? = null
+        val pendingPagesByProfile = mutableMapOf<String, CompletableDeferred<ShortUrlPage>>()
         var nextDomains: CompletableDeferred<List<ShlinkDomain>>? = null
         var domains: List<ShlinkDomain> = emptyList()
         var allItems: List<ShortUrl> = emptyList()
@@ -326,6 +362,10 @@ class ShortUrlsViewModelTest {
             }
             lastProfileId = profileId
             lastQuery = query
+            val profilePending = pendingPagesByProfile.remove(profileId)
+            if (profilePending != null) {
+                return withContext(NonCancellable) { profilePending.await() }
+            }
             val pending = nextPage
             nextPage = null
             if (pending != null) return pending.await()
