@@ -13,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import xyz.maralex.linkpilot.domain.shorturl.*
 
+@Composable
 internal fun ShortUrlListItem(item: ShortUrl, onClick: () -> Unit) {
     val strings = LocalLocaleStrings.current
     LinkPilotCard(
@@ -66,6 +67,7 @@ internal fun ShortUrlCard(item: ShortUrl, showPreview: Boolean, onClick: () -> U
     }
 }
 
+@Composable
 internal fun ShortUrlEditorDialog(
     title: String, domains: List<String>, tags: List<String>, saving: Boolean,
     initial: ShortUrl? = null, onDismiss: () -> Unit, onSave: (ShortUrlDraft) -> Unit,
