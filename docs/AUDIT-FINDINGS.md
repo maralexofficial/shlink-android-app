@@ -460,7 +460,7 @@ Die vollständige Baseline, Codeinventur, Risiken, positive Kontrollen und Maßn
 
 | ID | Priorität | Befund | Status |
 | --- | --- | --- | --- |
-| ARCH-701 | Hoch | `ShortUrlsScreen.kt` bündelte UI, Dialoge und WebView-Preview-/Cache-Infrastruktur | Phase 7.10 strukturell umgesetzt; CI-/Geräteabnahme ausstehend |
+| ARCH-701 | Hoch | `ShortUrlsScreen.kt` bündelte UI, Dialoge und WebView-Preview-/Cache-Infrastruktur | Phase 7.10/7.11 umgesetzt; CI #584/#585 erfolgreich; manuelle Preview-Geräteabnahme ausstehend |
 | ARCH-702 | Mittel | `LinkPilotApp.kt` (422 Zeilen) bündelt Navigation, Drawer und Routing | Offen – Refactoring-Plan |
 | DATA-701 | Hoch | `RetrofitShortUrlRepository.kt` (347 Zeilen) bündelt Transport, Auth, Fehler- und JSON-Mapping | Offen – Refactoring-Plan |
 | ARCH-703 | Niedrig/Mittel | Manuelles Dependency-Wiring in `MainActivity.kt` | Beobachten / AppContainer prüfen |
@@ -469,7 +469,7 @@ Die vollständige Baseline, Codeinventur, Risiken, positive Kontrollen und Maßn
 | CI-701 | Mittel | GitHub Actions verwenden bewegliche Versions-Tags statt Commit-SHAs | Phase 7.4 |
 | DOC-701 | Mittel | Technische Spezifikation und aktueller Produktumfang weichen voneinander ab | Phase 7.5 |
 
-Phase 7.1 war read-only für Produktivcode. ARCH-701 wurde in Phase 7.10 strukturell umgesetzt; die abschließende Verifikation ist separat dokumentiert: [Phase 7.10 – ARCH-701](PHASE-7.10-WP06-ARCH701.md). ARCH-702 und DATA-701 bleiben offen.
+Phase 7.1 war read-only für Produktivcode. ARCH-701 wurde in Phase 7.10 strukturell umgesetzt und in Phase 7.11 in einzelne Composable-Dateien aufgeteilt. CI #584 und #585 sind erfolgreich; die manuelle Preview-Geräteabnahme bleibt offen. Details: [Phase 7.10 – ARCH-701](PHASE-7.10-WP06-ARCH701.md), [Phase 7.11 – Einzeldateien für UI-Komponenten](PHASE-7.11-WP06-ARCH701-COMPONENT-FILES.md). ARCH-702 und DATA-701 bleiben offen.
 
 ## Phase 7.2 – Security-/Privacy-Findings (2026-11-29)
 

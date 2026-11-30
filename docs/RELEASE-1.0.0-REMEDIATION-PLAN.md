@@ -5,15 +5,15 @@
 **Repository:** `maralexofficial/shlink-android-app`  
 **Branch:** `main`  
 **Audit-Baseline:** `ac2d9523f26d30ace934d3d658112cf3464c7c95`  
-**Status:** Phase 7.5 abgeschlossen; Phase 7.6 teilweise umgesetzt; Phase 7.7 P1-Audit dokumentiert; Phase 7.8 WP-05 CI-verifiziert; Phase 7.9 ARC-004 implementiert, finale CI-Abnahme ausstehend. WP-06 wird schrittweise umgesetzt: ARCH-701 ist in Phase 7.10 strukturell refaktoriert; CI-/Geräteabnahme ausstehend. ARCH-702, DATA-701 und ARCH-705 bleiben offen. Umsetzungsdetails siehe [Phase 7.8 WP-05](PHASE-7.8-WP05-IMPLEMENTATION.md), P1-Befunde siehe [Phase 7.7 P1-Audit](PHASE-7.7-P1-AUDIT.md), P0-Restbefunde siehe [Phase 7.6 P0-Remediation](PHASE-7.6-P0-REMEDIATION.md).
+**Status:** Phase 7.5 abgeschlossen; Phase 7.6 teilweise umgesetzt; Phase 7.7 P1-Audit dokumentiert; Phase 7.8 WP-05 CI-verifiziert; Phase 7.9 ARC-004 implementiert und CI-verifiziert. WP-06 wird schrittweise umgesetzt: ARCH-701 ist in Phase 7.10 strukturell refaktoriert und in Phase 7.11 in einzelne UI-Komponenten-Dateien aufgeteilt; CI erfolgreich, manuelle Preview-Geräteabnahme ausstehend. ARCH-702, DATA-701 und ARCH-705 bleiben offen. Umsetzungsdetails siehe [Phase 7.8 WP-05](PHASE-7.8-WP05-IMPLEMENTATION.md), P1-Befunde siehe [Phase 7.7 P1-Audit](PHASE-7.7-P1-AUDIT.md), P0-Restbefunde siehe [Phase 7.6 P0-Remediation](PHASE-7.6-P0-REMEDIATION.md).
 
-## Aktueller Umsetzungsstand Phase 7.8 und 7.9
+## Aktueller Umsetzungsstand Phase 7.8 bis 7.11
 
 WP-05 wurde mit Domain-Fehlervertrag, Data-seitigem HTTP-Mapping, ViewModel-Entkopplung und Domain-Validierung umgesetzt. Android CI #562 auf Commit `7781c968c8daba2d894b62aec0923bac3a4625bd` war erfolgreich.
 
-ARC-004 wurde in Phase 7.9 inkrementell umgesetzt: Request-Generationen, Operationsynchronisierung und Short-URL-Presentation-Fehlermapping sind aus den ViewModels ausgelagert. Finale CI-Verifikation auf dem aktuellen Phase-7.9-Commit läuft; manuelle Geräteverifikation steht aus. Details: [Phase 7.9 ARC-004](PHASE-7.9-ARC004-IMPLEMENTATION.md).
+ARC-004 wurde in Phase 7.9 inkrementell umgesetzt: Request-Generationen, Operationsynchronisierung und Short-URL-Presentation-Fehlermapping sind aus den ViewModels ausgelagert. CI-Verifikation für Phase 7.9 ist erfolgreich; manuelle Geräteverifikation wurde laut Maintainer bestätigt. Details: [Phase 7.9 ARC-004](PHASE-7.9-ARC004-IMPLEMENTATION.md).
 
-**WP-06 wird inkrementell bearbeitet.** Phase 7.10 behandelt ausschließlich ARCH-701 (Short-URL-Screen) und CODE-701-Importbereinigung; ARCH-702, DATA-701 und ARCH-705 bleiben offen. Details: [Phase 7.10 – ARCH-701](PHASE-7.10-WP06-ARCH701.md).
+**WP-06 wird inkrementell bearbeitet.** Phase 7.10 hat ARCH-701 strukturell zerlegt; Phase 7.11 hat `ShortUrlListItem`, `ShortUrlCard` und `ShortUrlEditorDialog` jeweils in eigene Dateien ausgelagert. CI #584/#585 erfolgreich. Die manuelle Preview-Geräteabnahme aus Phase 7.10 bleibt offen. ARCH-702, DATA-701 und ARCH-705 bleiben offen. Details: [Phase 7.10 – ARCH-701](PHASE-7.10-WP06-ARCH701.md), [Phase 7.11 – Komponenten-Dateien](PHASE-7.11-WP06-ARCH701-COMPONENT-FILES.md).
 
 ## 1. Zweck und verbindliche Grenzen
 

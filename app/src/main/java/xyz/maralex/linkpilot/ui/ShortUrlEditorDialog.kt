@@ -1,71 +1,33 @@
 package xyz.maralex.linkpilot.ui
 
-import xyz.maralex.linkpilot.LocalLocaleStrings
 import android.net.Uri
-import androidx.compose.foundation.clickable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import xyz.maralex.linkpilot.domain.shorturl.*
-
-@Composable
-internal fun ShortUrlListItem(item: ShortUrl, onClick: () -> Unit) {
-    val strings = LocalLocaleStrings.current
-    LinkPilotCard(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        contentPadding = 16.dp,
-        verticalArrangement = Arrangement.spacedBy(7.dp),
-    ) {
-        Text(item.title ?: item.shortCode, style = MaterialTheme.typography.titleMedium)
-        Text(item.shortUrl, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
-        Text(item.longUrl, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(strings["short_urls.visits"].replace("{count}", item.totalVisits.toString()), style = MaterialTheme.typography.labelMedium)
-            TextButton(onClick = onClick) { Text(strings["short_urls.showDetails"]) }
-        }
-    }
-}
-
-@Composable
-internal fun ShortUrlCard(item: ShortUrl, showPreview: Boolean, onClick: () -> Unit) {
-    val strings = LocalLocaleStrings.current
-    LinkPilotCard(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        contentPadding = 18.dp,
-    ) {
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Text(item.title ?: item.shortCode, style = MaterialTheme.typography.titleLarge)
-                    Text(item.shortUrl, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
-                }
-                if (showPreview) UrlPreview(item.longUrl)
-            }
-            Text(item.longUrl, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(strings["short_urls.visits"].replace("{count}", item.totalVisits.toString()), style = MaterialTheme.typography.labelMedium)
-                SecondaryActionButton(onClick = onClick) { Text(strings["short_urls.showDetails"]) }
-            }
-            if (item.tags.isNotEmpty()) {
-                Text(item.tags.joinToString("  ·  "), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-            }
-        }
-    }
-}
+import androidx.compose.ui.unit.dp
+import xyz.maralex.linkpilot.LocalLocaleStrings
+import xyz.maralex.linkpilot.domain.shorturl.ShortUrl
+import xyz.maralex.linkpilot.domain.shorturl.ShortUrlDraft
 
 @Composable
 internal fun ShortUrlEditorDialog(
