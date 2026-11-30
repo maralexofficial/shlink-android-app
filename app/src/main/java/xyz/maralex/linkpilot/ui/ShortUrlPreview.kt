@@ -2,7 +2,6 @@ package xyz.maralex.linkpilot.ui
 
 import xyz.maralex.linkpilot.LocalLocaleStrings
 import android.graphics.Bitmap
-import android.webkit.WebView
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -24,6 +23,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import xyz.maralex.linkpilot.domain.shorturl.*
 
+@Composable
 internal fun UrlPreview(url: String) {
     val strings = LocalLocaleStrings.current
     val context = LocalContext.current
