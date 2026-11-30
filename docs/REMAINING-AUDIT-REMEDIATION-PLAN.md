@@ -1,8 +1,8 @@
 # LinkPilot – Phasenplan zur Behebung aller verbleibenden Audit-Findings
 
 **Stand:** 2026-11-30  
-**Basis:** Audit-Findings, Phase 7.1–7.11, P0-Remediation und Release-Readiness-Unterlagen.  
-**Status:** Planung abgeschlossen; keine der nachfolgenden Phasen ist durch dieses Dokument freigegeben.
+**Basis:** Audit-Findings, Phase 7.1–7.13, P0-Remediation und Release-Readiness-Unterlagen.  
+**Status:** Phase 7.12 und 7.13 abgeschlossen; Phasen 7.14–7.24 geplant und nicht freigegeben.
 
 ## 1. Verbindliche Projektregeln
 
@@ -42,18 +42,22 @@
 - Keine Änderung am Verhalten außerhalb der Request-/Profil-Koordination.
 
 ### Phase 7.13 – P0: Git-History-Secret-Scan
-**Zugeordnetes Finding:** SEC-706.
+**Zugeordnetes Finding:** SEC-706.  
+**Status:** <badge>Abgeschlossen / verifiziert</badge> – 2026-11-30.
 
-**Umfang**
-- Vollständige Git-Historie scannen, nicht nur den aktuellen Arbeitsbaum.
-- Scan-Ergebnisse klassifizieren und mögliche aktive Secrets identifizieren.
-- Bestätigte Secrets widerrufen/rotieren und betroffene Risiken bewerten.
-- Scan-Methode, Umfang, Ergebnis und gegebenenfalls Rotation dokumentieren; keine Secret-Werte in Logs oder Reports übernehmen.
+**Umfang und Ergebnis**
+- Vollständige Git-Historie mit Gitleaks 8.24.2 geprüft; Checkout mit `fetch-depth: 0`.
+- Gitleaks wurde explizit mit `--log-opts="--full-history --all"` ausgeführt, damit alle erreichbaren Commit-Historien über alle geladenen Refs gescannt werden.
+- Ergebnis: **0 Fundstellen**. Keine Treffer zur Klassifizierung, keine bestätigten aktiven Secrets und keine Rotation erforderlich.
+- Ausgabe und JSON-Artefakt sind redigiert; Secret-Werte wurden nicht ausgegeben.
+- Zum Scanzeitpunkt war `main` der einzige Branch.
+- Der Nachweis wird mit dem finalen Phase-7.13-Commit und dem dazugehörigen Workflow-Lauf verknüpft.
 
-**Abnahmekriterien**
+**Abnahmekriterien – erfüllt**
 - Vollständiger Scan der Repository-Historie.
-- Keine unbereinigten aktiven Secrets oder dokumentierte, abgeschlossene Rotation.
-- Nachweis und Restrisiken dokumentiert.
+- Keine unbereinigten aktiven Secrets; keine Rotation erforderlich.
+- Methode, Umfang, Ergebnis und Restrisiko dokumentiert.
+- Details: [Phase 7.13 – Secret Scan](PHASE-7.13-SECRET-SCAN.md).
 
 ### Phase 7.14 – P0: Preview-Privacy und Cache-Verhalten
 **Zugeordnete Findings:** SEC-703, STAB-006.
@@ -244,6 +248,6 @@
 
 ## 5. Freigabestatus
 
-Alle Phasen 7.12 bis 7.24 sind **nur geplant und nicht freigegeben**. Vor jeder Phase werden Scope, betroffene Dateien, Risiken, Testplan und Abnahmekriterien nochmals konkretisiert. Es wird keine Phase automatisch durch eine vorherige Freigabe aktiviert.
+Phase 7.12 (Request-/Profil-Race-Tests) und Phase 7.13 (Git-History-Secret-Scan) sind abgeschlossen und verifiziert. Die Phasen 7.14 bis 7.24 sind **nur geplant und nicht freigegeben**. Vor jeder Phase werden Scope, betroffene Dateien, Risiken, Testplan und Abnahmekriterien nochmals konkretisiert. Es wird keine Phase automatisch durch eine vorherige Freigabe aktiviert.
 
 **Nächster Schritt:** Maintainer-Freigabe für eine konkrete Phase abwarten.

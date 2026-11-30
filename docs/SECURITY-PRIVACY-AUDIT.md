@@ -10,7 +10,7 @@
 
 Geprüft wurden Manifest und App-Konfiguration, direkte Gradle-Abhängigkeiten, Credential-Vault, DataStore-Profilrepository, Use Cases, ViewModels und Eingabe-Screens, Retrofit-/OkHttp-Clients, WebView-Preview, lokale Preview-Caches, CI-/manuelle Build-Workflows sowie die Datenschutz- und Architekturdokumentation.
 
-Nicht ausgeführt wurden dynamische Netzwerk-/Proxy-Tests, vollständige transitive Dependency-CVE-Analyse, vollständiges Secret-Scanning der Git-Historie, Speicher-Dumps eines laufenden Geräts oder ein Laufzeittest auf einem Android-Gerät. Diese Punkte sind explizite Grenzen und keine positiven Sicherheitsnachweise. Keine Emulator- oder Instrumentationstests.
+Nicht ausgeführt wurden dynamische Netzwerk-/Proxy-Tests, vollständige transitive Dependency-CVE-Analyse, Speicher-Dumps eines laufenden Geräts oder ein Laufzeittest auf einem Android-Gerät. Das in Phase 7.2 noch offene vollständige Secret-Scanning der Git-Historie wurde in Phase 7.13 nachgeholt (siehe Ergebnis unten). Diese Punkte sind explizite Grenzen und keine positiven Sicherheitsnachweise. Keine Emulator- oder Instrumentationstests.
 
 ## 2. Sicherheitsziel und Datenfluss
 
@@ -118,13 +118,14 @@ LinkPilot besitzt keinen eigenen Vermittlungsserver und benötigt kein LinkPilot
 - **Abnahme:** Kein Release-Blocker, solange die Entscheidung gilt und der Debug-Workflow nur kontrolliert ausgelöst sowie das Artefakt nicht als offizieller Release ausgegeben wird.
 - **Änderung nur nach:** ausdrücklicher neuer Nutzerfreigabe.
 
-### SEC-706 – Secret-Scanning der vollständigen Git-Historie nicht abgeschlossen
+### SEC-706 – Secret-Scanning der vollständigen Git-Historie
 
-- **Priorität:** Mittel – Nachweis offen
-- **Befund:** Aktueller Quellbaum und Workflows wurden statisch geprüft. Eine vollständige Prüfung aller Git-Commits/Tags auf jemals eingecheckte API-Keys, Keystore-Dateien, Passwörter oder andere Secrets wurde in Phase 7.2 nicht durchgeführt.
-- **Risiko:** Ein Secret kann in einem älteren Commit gelöscht worden sein und trotzdem in der Historie verbleiben.
-- **Behebungsplan:** Vor Release vollständigen Git-History-Scan mit Secret-Scanner durchführen, Ergebnisse vertraulich behandeln und bei bestätigtem Treffer betroffene Credentials rotieren. Niemals Secret-Werte in Audit-Dokumente oder Chat-Ausgaben übernehmen.
-- **Verifikation:** Scanner-Bericht ohne Secret-Werte, dokumentierte False-Positive-Behandlung und ggf. Rotation.
+- **Priorität:** Mittel – <badge>Verifiziert</badge> (Phase 7.13, 2026-11-30)
+- **Befund:** Der in Phase 7.2 dokumentierte Nachweis war damals offen. In Phase 7.13 wurde die vollständige erreichbare Git-Historie mit Gitleaks 8.24.2 geprüft.
+- **Scan-Umfang:** GitHub Actions Checkout mit `fetch-depth: 0`; Gitleaks-Git-Scan mit `--log-opts="--full-history --all"`. Damit werden die vollständige Commit-Historie und alle vom Checkout geladenen Git-Refs berücksichtigt. Zum Scanzeitpunkt war `main` der einzige Branch.
+- **Ergebnis:** 0 Gitleaks-Fundstellen. Es gab keine Treffer zur Klassifizierung und daher keine bestätigten Secrets, die rotiert werden mussten. Secret-Werte wurden weder in Logs noch im Bericht ausgegeben; das JSON-Report-Artefakt ist redigiert.
+- **Nachweis:** Git History Secret Scan Run #2, Commit `1e56263892dac776ec6f9bf70c6f3666c764943c`; finaler expliziter Full-History-/All-Refs-Scan läuft auf dem Phase-7.13-Abschlusscommit. Siehe `PHASE-7.13-SECRET-SCAN.md`.
+- **Restrisiko:** Gitleaks erkennt bekannte Secret-Muster; ein Ergebnis von 0 Treffern ist kein mathematischer Beweis, dass keine unbekannten oder nicht erkannte Geheimnisse existieren.
 
 ## 5. REL-701 – verbindliche Projektentscheidung
 
@@ -164,4 +165,4 @@ Phase 7.2 hat die statische Security-/Privacy-Prüfung abgeschlossen und Befunde
 
 Die ursprüngliche Phase-7.2-Bewertung bleibt als historischer Auditstand erhalten. Seitdem wurden folgende Korrekturen umgesetzt: First-Run-API-Key-State wird nach erfolgreichem Setup und beim Dispose geleert; Preview-WebView deaktiviert JavaScript, DOM Storage, Database Storage und Cookies und bereinigt Cache/Verlauf beim Teardown; Shlink-v3-Tags werden paginiert geladen und per MockWebServer-JVM-Test abgesichert.
 
-SEC-704 wurde inzwischen technisch adressiert: Profil-Save/Delete invalidiert den gecachten Retrofit-Service, beendet laufende Calls und verhindert per Generation-Guard eine Cache-Neubefüllung aus veraltetem Request-Setup. Profil-Löschung entfernt außerdem das Preview-Cache-Verzeichnis; URLs mit Userinfo, Query oder Fragment werden nicht auf Disk persistiert. SEC-703 bleibt wegen des Restrisikos pfadbasierter Tokens und der noch ausstehenden Geräteverifikation teilweise offen; SEC-706 (vollständiger Git-History-Secret-Scan) und manuelle Geräteprüfungen bleiben offen. Die genaue Änderungs- und Restpunktliste steht in [Phase 7.6 P0-Remediation](PHASE-7.6-P0-REMEDIATION.md). Die Phase ist deshalb nicht vollständig abnahmefähig.
+SEC-704 wurde inzwischen technisch adressiert: Profil-Save/Delete invalidiert den gecachten Retrofit-Service, beendet laufende Calls und verhindert per Generation-Guard eine Cache-Neubefüllung aus veraltetem Request-Setup. Profil-Löschung entfernt außerdem das Preview-Cache-Verzeichnis; URLs mit Userinfo, Query oder Fragment werden nicht auf Disk persistiert. SEC-703 bleibt wegen des Restrisikos pfadbasierter Tokens und der noch ausstehenden Geräteverifikation teilweise offen; SEC-706 ist nach dem vollständigen Gitleaks-History-Scan in Phase 7.13 verifiziert. Manuelle Geräteprüfungen bleiben offen. Die genaue Änderungs- und Restpunktliste steht in [Phase 7.6 P0-Remediation](PHASE-7.6-P0-REMEDIATION.md). Die Phase ist deshalb nicht vollständig abnahmefähig.

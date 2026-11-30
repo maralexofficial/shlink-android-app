@@ -482,7 +482,7 @@ Vollständiger Bericht: [SECURITY-PRIVACY-AUDIT.md](SECURITY-PRIVACY-AUDIT.md).
 | SEC-703 | Mittel | Preview-Snapshots liegen bis zu 7 Tage im privaten App-Cache; keine profilbezogene Cache-Löschung | Offen – Cache-Datenlebenszyklus |
 | SEC-704 | Mittel | Retrofit-Interceptor hält API-Key im In-Memory-Service-Cache; Profil-Löschung invalidiert diesen Cache nicht unmittelbar | Offen – Credential-Cache invalidieren |
 | SEC-705 | Niedrig | First-Run-API-Key wird nicht explizit aus Compose-State geleert | Offen – Eingabewert beim Verlassen leeren |
-| SEC-706 | Mittel | Vollständiger Git-History-Secret-Scan ist noch nicht nachgewiesen | Offen – Vor Release scannen |
+| SEC-706 | Mittel | Vollständiger Git-History-Secret-Scan mit Gitleaks 8.24.2: 0 Treffer auf vollständiger Historie/all refs | Verifiziert – Phase 7.13; keine Rotation erforderlich |
 | REL-701 | Akzeptiert | Gemeinsamer DEBUG-/Release-Keystore | Bewusste Nutzerentscheidung; keine Änderung ohne neue Freigabe |
 
 **REL-701 ist ausdrücklich keine Umsetzungsaufgabe:** Der Nutzer hat am 2026-11-29 bestätigt, dass der gemeinsame Keystore unverändert bleiben soll.
@@ -542,7 +542,7 @@ Zentrale Planungsquelle: [RELEASE-1.0.0-REMEDIATION-PLAN.md](RELEASE-1.0.0-REMED
 | ARCH-703 (7.1/7.3) | Niedrig/Mittel | Manuelles Dependency-Wiring in MainActivity | WP-10 | Beobachten; keine DI-Framework-Einführung |
 | SEC-701 (7.1/7.2) | Hoch | WebView-JavaScript-Konfiguration, widersprüchliche Dokumentation und externe Preview-Angriffsfläche | WP-01 | Security-Entscheidung und Nachweise offen |
 | SEC-702/703 (7.2) | Mittel–Hoch/Mittel | Preview-Cookies/DOM-Storage und lokaler Preview-Cache | WP-01 | Offen |
-| SEC-704/705/706 (7.2) | Mittel/Niedrig/Mittel | In-Memory-Credential-Lebensdauer, First-Run-State, Git-History-Secret-Scan | WP-02 | Offen |
+| SEC-704/705/706 (7.2) | Mittel/Niedrig/Mittel | In-Memory-Credential-Lebensdauer, First-Run-State, Git-History-Secret-Scan | WP-02 | SEC-706 verifiziert; SEC-704/705 separat bewertet |
 | REL-701 (7.1/7.2) | Hoch, Risiko akzeptiert | Gemeinsamer DEBUG-/Release-Keystore | Akzeptiert | **Unverändert; kein Behebungsauftrag** |
 | CI-701 (7.1/7.4) | Mittel | Bewegliche GitHub-Actions-Tags statt Commit-SHAs | WP-07 | Offen |
 | DOC-701 (7.1) | Mittel | Technische Spezifikation beschreibt teilweise nicht implementierte Funktionen als MVP/Kernumfang | WP-09 | Offen |
@@ -589,7 +589,7 @@ Vollständige Prioritäten, Scope-Matrix, Abhängigkeiten und Release-1.0.0-Abna
 - **SEC-703:** Teilweise behoben – Profil-Löschung entfernt das gesamte Preview-Cache-Verzeichnis; URLs mit Userinfo, Query oder Fragment werden nicht auf Disk persistiert. Restrisiko pfadbasierter Tokens und Geräteverifikation offen.
 - **SEC-704:** Technische Korrektur implementiert – Profil-Save/Delete invalidiert den Retrofit-Service, bricht laufende Calls ab und leert den Connection-Pool; Generation-Guard schützt vor Cache-Neubefüllung aus veraltetem Setup. JVM-Tests ergänzt, CI-Verifikation offen.
 - **SEC-705:** First-Run-API-Key-State wird bei Erfolg und Dispose explizit geleert.
-- **SEC-706:** Offen – vollständiger Git-History-Secret-Scan nicht durchgeführt.
+- **SEC-706:** Verifiziert in Phase 7.13 – Gitleaks 8.24.2, vollständige Historie/all refs, 0 Treffer; keine Rotation erforderlich. Nachweis: [Phase 7.13 – Secret Scan](PHASE-7.13-SECRET-SCAN.md).
 - **API-001:** Server-seitiger `domain=DEFAULT`-Filter und Pagination sind vorhanden; Regressionstest prüft einen einzelnen paginierten Request.
 - **API-002:** Shlink-v3-Tags-Pagination implementiert (`page`, `itemsPerPage=100`); JVM-MockWebServer-Test für mehrere Seiten ergänzt.
 - **WP-04:** Profilbezogene Cache-Invalidierung und JVM-Regressionstest ergänzt; deterministische Tests für umgekehrte Refresh-Abschlussreihenfolge und verspätete Antworten über Profilwechsel bleiben offen.

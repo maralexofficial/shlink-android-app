@@ -65,7 +65,7 @@ Zentrale Planungsquelle: [RELEASE-1.0.0-REMEDIATION-PLAN.md](RELEASE-1.0.0-REMED
 - Zertifikats-Fingerprint-Prüfung gegen die erwartete öffentliche Zertifikatsidentität,
 - Download und SHA-256-Prüfung des finalen APK-Artefakts,
 - manuelle Installations-/Upgrade-Verifikation des finalen Release-Artefakts,
-- Nachweis der P0-Security-/Credential-/API-Maßnahmen und des vollständigen Git-History-Secret-Scans,
+- Nachweis der P0-Security-/Credential-/API-Maßnahmen; **Git-History-Secret-Scan abgeschlossen** (Gitleaks 8.24.2, vollständige Historie/all refs, 0 Treffer; [Phase-7.13-Nachweis](PHASE-7.13-SECRET-SCAN.md)),
 - finaler Abgleich der Nutzer-/Privacy-Dokumentation und 1.0.0-Scope-Matrix.
 
 **Unverändert:** gemeinsamer DEBUG-/Release-Keystore gemäß REL-701. Keine PR-Pflicht, keine Emulator-/Instrumentationstests, kein AAB-/Store-Upload im aktuellen Distributionsweg.
