@@ -123,7 +123,7 @@ class ShortUrlsViewModel(
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
-                if (generation == requestGeneration) {
+                if (loadRequests.isCurrent(generation)) {
                     mutableState.value = mutableState.value.copy(loading = false, error = exception.toUiError("LOAD_FAILED"))
                 }
             }
@@ -162,7 +162,7 @@ class ShortUrlsViewModel(
             } catch (exception: CancellationException) {
                 throw exception
             } catch (_: Exception) {
-                if (generation == metadataGeneration &&
+                if (metadataRequests.isCurrent(generation) &&
                     (requestedProfileId == null || mutableState.value.profileId == null ||
                         mutableState.value.profileId == requestedProfileId)
                 ) {
