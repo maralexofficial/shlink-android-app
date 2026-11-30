@@ -47,15 +47,15 @@ class ShortUrlsViewModel(
     private var detailJob: Job? = null
     private var metadataJob: Job? = null
     private var searchJob: Job? = null
-    private var metadataGeneration = 0L
-    private var mutationInProgress = false
-    private var requestGeneration = 0L
+    private val metadataRequests = RequestGeneration()
+    private val loadRequests = RequestGeneration()
+    private val mutationGate = ViewModelOperationGate()
     private var configuredItemsPerPage = 20
 
     fun load(page: Int = 1) {
         if (page < 1) return
         loadJob?.cancel()
-        val generation = ++requestGeneration
+        val generation = loadRequests.next()
         loadJob = viewModelScope.launch {
             mutableState.value = mutableState.value.copy(loading = true, error = null, itemsPerPage = configuredItemsPerPage)
             try {
@@ -63,7 +63,7 @@ class ShortUrlsViewModel(
                 val profileId = snapshot.activeProfileId
                 val profile = snapshot.profiles.firstOrNull { it.id == profileId }
                 if (profileId == null || profile == null) {
-                    if (generation == requestGeneration) {
+                    if (loadRequests.isCurrent(generation)) {
                         mutableState.value = ShortUrlsUiState(loading = false, error = "NO_ACTIVE_PROFILE")
                     }
                     return@launch
@@ -102,7 +102,7 @@ class ShortUrlsViewModel(
                 }
                 val domains = metadata.domains(profileId)
                 val tags = metadata.tags(profileId)
-                if (generation != requestGeneration) return@launch
+                if (!loadRequests.isCurrent(generation)) return@launch
                 if (getProfiles().activeProfileId != profileId) {
                     load(1)
                     return@launch
@@ -132,7 +132,7 @@ class ShortUrlsViewModel(
 
     fun loadMetadata() {
         metadataJob?.cancel()
-        val generation = ++metadataGeneration
+        val generation = metadataRequests.next()
         metadataJob = viewModelScope.launch {
             var requestedProfileId: String? = null
             try {
@@ -141,14 +141,14 @@ class ShortUrlsViewModel(
                 requestedProfileId = profileId
                 val profile = snapshot.profiles.firstOrNull { it.id == profileId }
                 if (profileId == null || profile == null) {
-                    if (generation == metadataGeneration) {
+                    if (metadataRequests.isCurrent(generation)) {
                         mutableState.value = mutableState.value.copy(error = "NO_ACTIVE_PROFILE")
                     }
                     return@launch
                 }
                 val domains = metadata.domains(profileId)
                 val tags = metadata.tags(profileId)
-                if (generation != metadataGeneration) return@launch
+                if (!metadataRequests.isCurrent(generation)) return@launch
                 if (getProfiles().activeProfileId != profileId) return@launch
                 val currentProfileId = mutableState.value.profileId
                 if (currentProfileId != null && currentProfileId != profileId) return@launch
@@ -249,9 +249,12 @@ class ShortUrlsViewModel(
      */
     private fun runMutation(fallback: String = "SAVE_FAILED", action: suspend (String) -> Unit) {
         val profileId = synchronized(this) {
-            if (mutationInProgress) return
-            val selectedProfileId = mutableState.value.profileId ?: return
-            mutationInProgress = true
+            if (!mutationGate.tryAcquire()) return
+            val selectedProfileId = mutableState.value.profileId
+            if (selectedProfileId == null) {
+                mutationGate.release()
+                return
+            }
             mutableState.value = mutableState.value.copy(saving = true, error = null)
             selectedProfileId
         }
@@ -283,7 +286,7 @@ class ShortUrlsViewModel(
                 }
             } finally {
                 synchronized(this@ShortUrlsViewModel) {
-                    mutationInProgress = false
+                    mutationGate.release()
                     mutableState.value = mutableState.value.copy(saving = false)
                 }
             }
@@ -296,17 +299,5 @@ class ShortUrlsViewModel(
 
 }
 
-private fun Exception.toUiError(fallback: String): String = when (this) {
-    is ShortUrlException -> when (reason) {
-        ShortUrlFailureReason.AUTHENTICATION -> "AUTH_FAILED"
-        ShortUrlFailureReason.PERMISSION_DENIED -> "PERMISSION_DENIED"
-        ShortUrlFailureReason.NOT_FOUND -> "RESOURCE_NOT_FOUND"
-        ShortUrlFailureReason.CONFLICT -> "CONFLICT"
-        ShortUrlFailureReason.REJECTED -> "OPERATION_REJECTED"
-        ShortUrlFailureReason.RATE_LIMITED -> "RATE_LIMITED"
-        ShortUrlFailureReason.SERVER -> "SERVER_ERROR"
-        ShortUrlFailureReason.VALIDATION -> "VALIDATION_FAILED"
-        ShortUrlFailureReason.UNKNOWN -> fallback
-    }
-    else -> fallback
-}
+private fun Exception.toUiError(fallback: String): String = ShortUrlUiErrorMapper.map(this, fallback)
+
