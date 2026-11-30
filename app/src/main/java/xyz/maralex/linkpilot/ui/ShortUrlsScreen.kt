@@ -19,6 +19,7 @@ import xyz.maralex.linkpilot.domain.shorturl.*
 import xyz.maralex.linkpilot.ShortUrlDisplaySettings
 import xyz.maralex.linkpilot.ShortUrlLayout
 
+@Composable
 fun ShortUrlsScreen(viewModel: ShortUrlsViewModel, displaySettings: ShortUrlDisplaySettings) {
     val strings = LocalLocaleStrings.current
     val state by viewModel.state.collectAsState()
