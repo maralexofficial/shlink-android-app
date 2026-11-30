@@ -1,126 +1,249 @@
-# LinkPilot – Vollständiger verbleibender Audit-Behebungsplan
+# LinkPilot – Phasenplan zur Behebung aller verbleibenden Audit-Findings
 
-Stand: 2026-11-30
-Basis: Audit-Findings und Phasenberichte 7.1–7.11, P0-Remediation und Release-Readiness-Unterlagen auf main.
-Dieser Plan konsolidiert offene Implementierungen, Verifikationen und Release-Nachweise. Jede Umsetzungsphase benötigt eine separate Freigabe.
+**Stand:** 2026-11-30  
+**Basis:** Audit-Findings, Phase 7.1–7.11, P0-Remediation und Release-Readiness-Unterlagen.  
+**Status:** Planung abgeschlossen; keine der nachfolgenden Phasen ist durch dieses Dokument freigegeben.
 
-## 1. Verbindliche Grenzen
-- Ausschließlich direkte Commits auf main; niemals Pull Requests.
-- Keine Android-Instrumentationstests und keine Emulatorläufe. JVM-Tests, CI und manuelle Tests auf realer Hardware.
+## 1. Verbindliche Projektregeln
+
+- Ausschließlich direkte Commits auf `main`; niemals Pull Requests.
+- Jede Phase benötigt eine ausdrückliche Freigabe vor Änderungen am Produktivcode oder an Workflows.
+- Keine Android-Instrumentationstests und keine Emulatorläufe. Verifikation erfolgt mit JVM-Tests, CI und manuellen Tests auf realer Hardware.
 - DEBUG-APK-Workflow bleibt getrennt; Release-APK wird ausschließlich über den vorgesehenen GitHub-Action-Workflow erstellt.
-- REL-701 bleibt unverändert: gemeinsamer geschützter Keystore für DEBUG und Release. Kein Behebungsauftrag.
+- REL-701 bleibt unverändert: gemeinsamer geschützter Keystore für DEBUG und Release.
 - Kein Release 1.0.0, solange P0-Gates offen sind oder nicht ausdrücklich mit dokumentierter Risikoentscheidung akzeptiert wurden.
 - Keine Veröffentlichung ohne separate ausdrückliche Freigabe.
 
-## 2. Phase 7.11 – Statuskorrektur
-CI #585 (Run-ID 46369008569, Commit a198d73d46d5b18dacab31d89b77b60b272da014) ist fehlgeschlagen. Ursache: fehlende Compose-Imports in ShortUrlCard.kt und ShortUrlListItem.kt sowie ein nicht zugänglicher weight-Import. Die Korrektur ist in PHASE-7.11-CI-CORRECTION.md dokumentiert. Phase 7.11 bleibt bis zu einem erfolgreichen CI-Lauf auf dem Korrekturcommit unverifiziert. Die manuelle Preview-Abnahme bleibt separat offen.
+## 2. Abgeschlossene Vorarbeit
 
-## 3. P0 – Release-Blocker
+### Phase 7.11 – CI-Korrektur
+- Fehlende Compose-Imports in `ShortUrlCard.kt` und `ShortUrlListItem.kt` korrigiert.
+- Unzulässigen direkten `weight`-Import entfernt.
+- Dokumentation und vollständiger Restmaßnahmenplan angelegt.
+- Commit: `72bd0ca928c99578aaae8dd11de32807f3f6e114`.
+- **CI #586 erfolgreich** auf genau diesem Commit: [Run #586](https://github.com/maralexofficial/shlink-android-app/actions/runs/46370638620).
+- Die manuelle Preview-Abnahme auf realem Gerät bleibt offen und ist Teil der P0-Abnahme.
 
-### P0-A: SEC-703 – Preview-Cache und sensible URL-Bestandteile
-Bereits umgesetzt: Preview-WebView wird beim Teardown bereinigt; Profil-Löschung entfernt den Preview-Cache; URLs mit Userinfo, Query oder Fragment werden nicht persistiert.
-Offen: Tokens im URL-Pfad bewerten. Generische Erkennung ist nicht zuverlässig; konservative Nicht-Caching-Regel oder klar begrenzte, dokumentierte Strategie definieren. Cache-Erzeugung, Ablauf/Löschung, Profilwechsel/-löschung und sensible URL-Bestandteile auf echtem Gerät prüfen.
-Abnahme: kein unerwartetes Persistieren sensibler URL-Daten; Restrisiko dokumentiert.
+## 3. Geplante Umsetzungsphasen
 
-### P0-B: SEC-706 – vollständiger Git-History-Secret-Scan
-Vollständige Git-Historie scannen, nicht nur den aktuellen Arbeitsbaum. Findings klassifizieren; bestätigte Secrets rotieren/widerrufen und Historienrisiko bewerten. Tool, Scanbereich und Ergebnis dokumentieren, niemals Secret-Werte in Reports übernehmen.
-Abnahme: vollständiger Scan ohne unbereinigte aktive Secrets oder dokumentierte Rotation.
+### Phase 7.12 – P0: Deterministische Request- und Profil-Race-Tests
+**Zugeordnete Findings:** WP-04; ergänzend STAB-001/002.
 
-### P0-C: WP-04 – deterministische Request-/Profil-Race-Tests
-Tests für umgekehrte Refresh-Abschlussreihenfolge und verspätete Antworten nach Profilwechsel A zu B. Sicherstellen, dass alte Ergebnisse keine Daten sowie Loading-/Error-States des aktiven Profils überschreiben.
-Abnahme: reproduzierbare JVM-Tests ohne Timing-Flakiness; Cancellation und Generation-Guards bleiben wirksam.
+**Umfang**
+- Umgekehrte Refresh-Abschlussreihenfolge deterministisch testen.
+- Verspätete Antworten nach Profilwechsel A → B testen.
+- Verifizieren, dass alte Requests keine Daten, Loading- oder Error-States des aktiven Profils überschreiben.
+- Vorhandene Generation-Guards, Cancellation und Profilbindung gezielt absichern.
 
-### P0-D: SEC-001/002/003 – Credential-/Keystore-Manuellabnahme
-Auf realem Android-Gerät Credential-Roundtrip, Profil-AAD-Bindung, falschen/fehlenden Keystore-Key, beschädigte Payload und Löschen prüfen. First-Run- und Profil-Editor-Flows auf explizites Leeren des API-Key-States prüfen. Bereits vorhandene Tests nicht als ausgeführte Geräteprüfung ausgeben.
-Abnahme: dokumentierte Gerätetests und nachvollziehbare Fehlerbehandlung.
+**Abnahmekriterien**
+- Reproduzierbare JVM-Tests ohne Timing-Flakiness.
+- Tests schlagen bei Entfernen der relevanten Guards erwartungsgemäß fehl.
+- CI grün auf dem finalen Commit.
+- Keine Änderung am Verhalten außerhalb der Request-/Profil-Koordination.
 
-### P0-E: Preview-Manuellabnahme
-Statische Zielseite, JS-abhängige Seite, Redirects, Netzwerkfehler und Render-Timeouts prüfen. Sicherstellen, dass Preview-Fehler die Short-URL-Liste nicht beeinträchtigen. Direkte Netzwerkverbindungen und Drittressourcen im Datenschutztext korrekt beschreiben.
-Abnahme: Gerätetestprotokoll; keine dynamischen Testbehauptungen ohne Durchführung.
+### Phase 7.13 – P0: Git-History-Secret-Scan
+**Zugeordnetes Finding:** SEC-706.
 
-## 4. P1 – Architektur, Codequalität und Datenintegrität
+**Umfang**
+- Vollständige Git-Historie scannen, nicht nur den aktuellen Arbeitsbaum.
+- Scan-Ergebnisse klassifizieren und mögliche aktive Secrets identifizieren.
+- Bestätigte Secrets widerrufen/rotieren und betroffene Risiken bewerten.
+- Scan-Methode, Umfang, Ergebnis und gegebenenfalls Rotation dokumentieren; keine Secret-Werte in Logs oder Reports übernehmen.
 
-### WP-05 – Fehlergrenzen und Domain-Validierung
-ARC-001/ARCH-704: transportneutraler Domain-Fehlervertrag und Data-Mapping wurden in Phase 7.8 umgesetzt; ViewModel ist von konkreten Data-Exceptions entkoppelt.
-ARC-005/API-004: Domain-Validierung für Create/Update vervollständigen: absolute HTTP(S)-URL, Host, Whitespace, Slug/Titel/Tags und zulässige Update-Felder.
-API-005/006: Problem-Details und API-Grenzfälle vervollständigen: fehlendes/abweichendes status, ungültiges JSON, leerer Body, HTML/Plain-Text, falsche Typen und Secret-Redaktion.
-Abnahme: plattformunabhängige Domain-Tests; MockWebServer-Vertragstests; keine HTTP-Status-Verzweigung im ViewModel.
+**Abnahmekriterien**
+- Vollständiger Scan der Repository-Historie.
+- Keine unbereinigten aktiven Secrets oder dokumentierte, abgeschlossene Rotation.
+- Nachweis und Restrisiken dokumentiert.
 
-### WP-06 – Verantwortlichkeiten und modulare Struktur
-ARCH-701/CODE-701: Phase 7.10/7.11 hat Screen, Preview-Renderer und einzelne UI-Komponenten aufgeteilt. Rest: CI-Korrektur und manuelle Preview-Abnahme.
-ARCH-702: LinkPilotApp.kt in App-Shell-/Navigation-/Dashboard-/Connectivity-Verantwortlichkeiten zerlegen; Drawer und aktive Instanznavigation unverändert erhalten.
-DATA-701: RetrofitShortUrlRepository.kt schrittweise in Transport/API-Service, profilbezogene Client-Fabrik, Response-Mapping und Fehler-Mapping trennen. Profilisolation, Cancellation, Invalidierung, Connection-Pool-Verhalten und Secret-Lebensdauer erhalten.
-ARCH-705: ausschließlich generische, app-unabhängige, themebasierte Komponenten ins Designsystem verschieben.
-SettingsScreen.kt und ConnectionProfilesContent.kt erst nach Verantwortlichkeitsanalyse aufteilen; nicht allein wegen Zeilenzahl.
-Abnahme: unverändertes Nutzerverhalten, keine zyklischen Modulabhängigkeiten, gezielte Tests, CI und betroffene manuelle UI-Flows.
+### Phase 7.14 – P0: Preview-Privacy und Cache-Verhalten
+**Zugeordnete Findings:** SEC-703, STAB-006.
 
-### WP-08 – Stabilität und Performance
-STAB-001/002: Profilmutationen und Metadatenrequests gegen parallele/verspätete Ergebnisse absichern; Phase-7.9-Koordination berücksichtigen und Resttests ergänzen.
-STAB-003: Default-Domain-Pagination ist laut Phase 7.6 serverseitig begrenzt; große Datenmengen und Request-Limits zusätzlich messen und testen.
-STAB-004: Suchanfragen entprellen oder nur bei sinnvoller Eingabe auslösen; Abbruch und Profilwechsel testen.
-STAB-005: profilbezogene Retrofit-/OkHttp-Invalidierung wurde in Phase 7.6 umgesetzt; Wiederverwendung und Isolation dediziert testen.
-STAB-006: Preview-Lifecycle-/Cache-Verhalten durch JVM-testbare Logik absichern und reale WebView-Verifikation manuell durchführen.
-Abnahme: deterministische Tests, keine unnötigen Requests/Clients, keine profilübergreifenden Daten oder Credentials.
+**Umfang**
+- Strategie für sensible URL-Pfadbestandteile festlegen; Userinfo, Query und Fragment werden bereits nicht persistiert.
+- Konservative Nicht-Caching-Regel für potenziell sensible URLs prüfen und, falls erforderlich, implementieren.
+- Cache-TTL, Größenlimit, Teardown, Profilwechsel und Profil-Löschung auf korrekte Bereinigung prüfen.
+- Preview-Netzwerkverhalten und Datenschutzbeschreibung gegen tatsächliche Implementierung abgleichen.
 
-## 5. P1 – CI, Supply Chain und Build-Nachvollziehbarkeit
+**Abnahmekriterien**
+- JVM-testbare Cache-/URL-Regeln mit Regressionstests.
+- Keine unerwartete Persistierung sensibler URL-Bestandteile.
+- Manuelle Geräteprüfung dokumentiert: statische Seite, JS-abhängige Seite, Redirect, Netzwerkfehler und Render-Timeout.
+- Preview-Fehler beeinträchtigen nicht die Short-URL-Liste.
 
-### WP-07
-CI-701: GitHub Actions auf verifizierte vollständige Commit-SHAs pinnen; Upstream-Versionen dokumentieren.
-CI-702: Testreport-Artefakte aller relevanten Module (App, Domain, Data) hochladen.
-CI-703: Gradle Dependency Locking und Dependency Verification einführen; Lockfiles und verification-metadata.xml committen.
-CI-704: Branch-/Required-Check-Konfiguration und Release-SHA-Gate verifizieren. Keine PR-Pflicht und keine Änderung des Direct-to-main-Modells.
-REL-702: erwarteten öffentlichen Zertifikats-SHA-256-Fingerprint dokumentieren und beim Release-Artefakt vergleichen. Keystore/Secret nicht offenlegen; REL-701 nicht ändern.
-REL-703: Build-Note in Build-Protokoll/Artefakt-Metadaten übernehmen.
-Abnahme: reproduzierbare Dependency-Auflösung, vollständige Reports, CI auf exakt dem Release-SHA erfolgreich, APK-Signatur und Package-ID geprüft.
+### Phase 7.15 – P0: Credential- und Keystore-Geräteabnahme
+**Zugeordnete Findings:** SEC-001, SEC-002, SEC-003.
 
-## 6. P1 – UX, Lokalisierung, Assets und Scope
+**Umfang**
+- Manuelle Prüfung auf echtem Android-Gerät: Credential-Roundtrip, Profil-AAD-Bindung, beschädigte Payload, fehlender/ungültiger Keystore-Key und Credential-Löschung.
+- First-Run- und Profil-Editor-Flows auf explizites Leeren des API-Key-States prüfen.
+- Bestehende JVM-/State-Holder-Tests und Dokumentation auf Übereinstimmung prüfen.
 
-### WP-09
-UI-001 / ARC-008 / LOC-001 / LOC-002: sichtbare Texte und Locale-Kataloge vollständig abgleichen; fehlende Keys verhindern und hardcodierte UI-Texte lokalisieren. Deutsch/Englisch müssen relevante Keys paritätisch enthalten.
-UI-002: eigenständige Monochrom-Silhouette prüfen; Android-Themed-Icon auf realer Hardware abnehmen.
-UI-003 / TEST-002: kritische Interaktionen ohne Instrumentation durch JVM-testbare Zustands-/Use-Case-Logik und dokumentierte manuelle Geräteflows absichern.
-UI-005: gemeinsame Gestaltungskomponenten und visuelle Konsistenz prüfen; mit ARCH-705 koordinieren.
-UI-006: konfigurierbare Short-URL-Darstellung und Pagination auf Regressionen prüfen.
-VAL-001: Server-URL-Validierung einschließlich Hosts ohne Domain-Endung mit bestehenden Regeln und Regressionstests abgleichen.
-DOC-701 / DOC-002: README, TECHNICAL-SPECIFICATION, ARCHITECTURE und Privacy-Unterlagen gegen verbindliche Feature-Scope-Matrix abgleichen. QR-Code, Analytics und Sharing nur als Future Scope führen, solange nicht implementiert.
-DOC-001/003/004: Build-Anleitungen korrigieren, historische Phasen als Snapshots kennzeichnen und aktuelle Release-Readiness zentral aktuell halten.
-Abnahme: Locale-Parität, reale Geräteprüfung für Themes/Icons/Drawer/Schriftgrößen/TalkBack, konsistente Scope-Dokumentation.
+**Abnahmekriterien**
+- Gerätetestprotokoll mit Gerät/Android-Version, Prüfschritten und Ergebnissen.
+- Fehlerfälle führen zu kontrolliertem Credential-Fehlerverhalten.
+- Keine API-Keys in Logs, SavedState oder nicht vorgesehenen persistenten Ablagen.
 
-## 7. Release-Governance und Artefaktkette
+### Phase 7.16 – ARCH-702: LinkPilotApp aufteilen
+**Zugeordnetes Finding:** ARCH-702.
 
-### REL-001 / TEST-003 / TEST-004
-CI muss JVM-Tests, Lint, assembleDebug und assembleRelease für den finalen Commit erfolgreich ausführen.
-Manueller DEBUG-Signing-Workflow bleibt separat; erfolgreicher Build, Signatur, Package-ID, Installation und Update nachweisen.
-Release-APK über den separaten Release-Workflow erzeugen; Artefakt-SHA-256, Commit-SHA, VersionCode/VersionName, Signatur-Fingerprint und Workflow-Run dokumentieren.
-Privacy-/Data-Safety-Angaben vor Veröffentlichung anhand tatsächlicher Datenflüsse prüfen.
-TEST-001: Android-Instrumentation ist ausdrücklich ausgeschlossen; als bewusste Teststrategie abgrenzen, nicht als noch zu implementierende CI-Aufgabe.
-TEST-005: Coverage ist optionale Qualitätsverbesserung; nur aufnehmen, wenn Metrik, Schwellenwert und Wartungsaufwand entschieden sind.
+**Umfang**
+- `LinkPilotApp.kt` nach Verantwortlichkeiten zerlegen: App-Shell, Drawer/Navigation, Dashboard und Connectivity-/Instanzkontext.
+- Aktuelle Navigation und aktive Instanznavigation unverändert erhalten.
+- Nur notwendige Tests und Dokumentation anpassen.
 
-## 8. Bereits umgesetzt oder nicht als offene Implementierung zu behandeln
-- ARC-001/ARCH-704: Phase 7.8 umgesetzt und CI-verifiziert.
-- ARC-004: Phase 7.9 umgesetzt und CI-verifiziert.
-- ARCH-701: Phase 7.10/7.11 strukturell umgesetzt; CI-Korrektur und manuelle Preview-Abnahme offen.
-- SEC-001/002: Korrekturen und JVM-/State-Holder-Tests vorhanden; Geräteverifikation separat offen.
-- SEC-003: Testbarkeit/Prüfpfade ergänzt; manuelle Keystore-Prüfung offen.
-- API-001/002: Default-Domain-Server-Pagination und Tag-Pagination in Phase 7.6 umgesetzt; Grenzfall-/Lasttests je Finding offen.
-- SEC-704: profilbezogene Client-Invalidierung in Phase 7.6 umgesetzt; Race-Verifikation separat offen.
+**Abnahmekriterien**
+- Keine unbeabsichtigte Änderung an Navigation, Drawer oder Instanzwechsel.
+- Klare Zuständigkeiten und keine zyklischen Abhängigkeiten.
+- JVM-Tests, Lint, DEBUG-/Release-Assembly und CI grün.
+- Betroffene UI-Flows manuell auf realem Gerät geprüft.
+
+### Phase 7.17 – DATA-701: RetrofitShortUrlRepository aufteilen
+**Zugeordnetes Finding:** DATA-701; ergänzend ARC-006/STAB-005.
+
+**Umfang**
+- Transport/API-Service, profilbezogene Client-Fabrik, Response-Mapping und Fehler-Mapping trennen.
+- Profilbezogene Wiederverwendung und Invalidierung erhalten.
+- Cancellation, Connection-Pool-Bereinigung, Generation-Guard und Secret-Lebensdauer erhalten.
+- Keine unnötige dauerhafte Klartext-Credential-Kopie im Cache.
+
+**Abnahmekriterien**
+- Tests für Wiederverwendung, Profilisolation, URL-/Key-Änderung, Profil-Löschung und Invalidierung.
+- Parallele Requests verschiedener Profile vermischen keine Credentials.
+- API-Verhalten und Fehler-Mapping bleiben kompatibel.
+- CI grün; keine zyklischen Modulabhängigkeiten.
+
+### Phase 7.18 – WP-05: Domain-Validierung und API-Vertragsgrenzen
+**Zugeordnete Findings:** ARC-005, API-003, API-004, API-005, API-006.
+
+**Umfang**
+- Domain-Validierung für Create/Update vervollständigen: absolute HTTP(S)-URL, Host, Whitespace, Slug/Titel/Tags und zulässige Update-Felder.
+- Pflichtfelder und optionale Felder im Response-Mapping eindeutig unterscheiden.
+- Problem-Details robust behandeln: fehlendes/abweichendes `status`, ungültiges JSON, leerer Body, HTML/Plain-Text und falsche Typen.
+- Secret-Redaktion in Fehlerpfaden absichern.
+- API-001/002: bereits umgesetzte Default-Domain- und Tag-Pagination nicht neu implementieren; verbleibende Grenzfall- und Request-Limit-Tests ergänzen.
+
+**Abnahmekriterien**
+- Plattformunabhängige Domain-Unit-Tests.
+- MockWebServer-Vertragstests für gültige und fehlerhafte Antworten.
+- Keine Regression der Shlink-v3-Pagination.
+- Keine Secrets in Fehlerobjekten oder Logs.
+
+### Phase 7.19 – WP-08: Stabilität und Performance
+**Zugeordnete Findings:** STAB-001 bis STAB-006, soweit nicht in früheren Phasen geschlossen.
+
+**Umfang**
+- Suchanfragen entprellen bzw. unnötige Requests vermeiden; Abbruch und Profilwechsel testen.
+- Request-Koordination und Profilmutationen auf Lücken prüfen, ohne Phase 7.12 dupliziert umzusetzen.
+- Default-Domain-Pagination und Tag-Pagination auf große Datenmengen und Request-Limits prüfen.
+- Retrofit-/OkHttp-Wiederverwendung und Invalidierung anhand Phase 7.17 verifizieren.
+- Preview-Lifecycle-/Cache-Logik mit JVM-testbaren Teilen absichern.
+
+**Abnahmekriterien**
+- Messbare Begrenzung unnötiger Requests.
+- Deterministische Tests für Abbruch, Profilwechsel und veraltete Antworten.
+- Keine profilübergreifenden Daten oder Credentials.
+- CI grün.
+
+### Phase 7.20 – ARCH-705 und UI-Designsystem
+**Zugeordnetes Finding:** ARCH-705; UI-005.
+
+**Umfang**
+- Nur app-unabhängige, generische und themebasierte Komponenten ins Designsystem-Modul verschieben.
+- Feature- und Shlink-spezifische UI im App-Modul belassen.
+- Gemeinsame Gestaltung und Dark-/Light-Theme-Konsistenz prüfen.
+- `SettingsScreen.kt` und `ConnectionProfilesContent.kt` nur nach konkreter Verantwortlichkeitsanalyse aufteilen; Dateigröße allein ist kein Grund.
+
+**Abnahmekriterien**
+- Keine zyklischen Abhängigkeiten.
+- Keine visuellen oder funktionalen Regressionen.
+- Theme- und Komponentenverhalten auf realer Hardware geprüft.
+- CI grün.
+
+### Phase 7.21 – WP-09: Lokalisierung, Assets und UX-Abnahme
+**Zugeordnete Findings:** UI-001, UI-002, UI-003, UI-006, LOC-001, LOC-002, VAL-001.
+
+**Umfang**
+- Sichtbare Texte und deutsche/englische Locale-Kataloge vollständig abgleichen.
+- Fehlende Locale-Keys und nicht lokalisierte sichtbare UI-Texte korrigieren.
+- Monochrom-Icon-Silhouette und Android-Themed-Icon-Verhalten prüfen.
+- Konfigurierbare Short-URL-Darstellung, Pagination und URL-Validierung auf Regressionen prüfen.
+- Kritische UI-Flows als manuelle Gerätecheckliste definieren; keine Instrumentation-Tests ergänzen.
+- Drawer, Themes, Dialoge, große Schrift und TalkBack-Semantik manuell abnehmen.
+
+**Abnahmekriterien**
+- Relevante Locale-Key-Parität Deutsch/Englisch.
+- Keine sichtbaren technischen Locale-Keys.
+- Icon- und UI-Geräteabnahme dokumentiert.
+- JVM-/CI-Regressionen grün.
+
+### Phase 7.22 – WP-07: CI-Supply-Chain und Release-Nachvollziehbarkeit
+**Zugeordnete Findings:** CI-701, CI-702, CI-703, CI-704, REL-702, REL-703.
+
+**Umfang**
+- GitHub Actions auf verifizierte vollständige Commit-SHAs pinnen und Upstream-Versionen dokumentieren.
+- Testreport-Artefakte für App-, Domain- und Data-Module hochladen.
+- Gradle Dependency Locking und Dependency Verification einführen.
+- Branch-/Required-Check-Konfiguration und Release-SHA-Gate verifizieren, ohne PR-Pflicht einzuführen.
+- Erwarteten öffentlichen Zertifikats-SHA-256-Fingerprint dokumentieren und beim Release-Artefakt vergleichen.
+- Build-Note in Build-Protokoll/Artefakt-Metadaten übernehmen.
+
+**Abnahmekriterien**
+- Keine beweglichen Action-Tags.
+- Reproduzierbare Dependency-Auflösung.
+- Vollständige Testreports.
+- CI-Erfolg für exakt denselben Commit-SHA wie das Release-Artefakt.
+- Signatur, Package-ID und Zertifikats-Fingerprint geprüft.
+- REL-701 unverändert.
+
+### Phase 7.23 – Dokumentation und Scope-Konsolidierung
+**Zugeordnete Findings:** DOC-001, DOC-002, DOC-003, DOC-004, DOC-701, ARC-008.
+
+**Umfang**
+- README, TECHNICAL-SPECIFICATION, ARCHITECTURE und Privacy-Unterlagen mit einer verbindlichen Feature-Scope-Matrix abgleichen.
+- Analytics, QR-Code und Sharing als Future Scope führen, solange nicht implementiert.
+- Build-Anleitungen und Testumfang korrigieren.
+- Historische Phasenberichte als zeitgebundene Snapshots kennzeichnen.
+- Aktuelle Release-Readiness-Checkliste mit Links auf Nachweise und offene Geräteprüfungen pflegen.
+
+**Abnahmekriterien**
+- Keine widersprüchlichen Feature-Versprechen.
+- Historische Statusangaben sind als solche erkennbar.
+- Jede offene Abnahme besitzt Status, Verantwortlichkeit und Nachweisreferenz.
+
+### Phase 7.24 – Finales Release-Readiness-Audit
+**Zugeordnete Findings:** REL-001, TEST-003, TEST-004; alle P0/P1-Release-Gates.
+
+**Umfang**
+- Alle Findings auf verifizierten Status, bewusst akzeptiertes Risiko oder klar ausgeschlossenen Scope prüfen.
+- Finalen CI-Lauf für den exakten Release-Commit nachweisen.
+- Manuellen DEBUG-Signing-Workflow separat prüfen; Signatur, Package-ID, Installation und Update dokumentieren.
+- Release-APK über den separaten Release-Workflow erzeugen und SHA-256, Commit-SHA, VersionCode/VersionName, Signatur-Fingerprint und Run-ID dokumentieren.
+- Privacy-/Data-Safety-Angaben anhand tatsächlicher Datenflüsse prüfen.
+- Keine Veröffentlichung durchführen.
+
+**Abnahmekriterien**
+- Alle P0-Gates geschlossen oder mit ausdrücklicher, dokumentierter Risikoentscheidung akzeptiert.
+- P1-Status vollständig und nachvollziehbar.
+- CI und Release-Artefakt beziehen sich auf denselben Commit.
+- Manuelle Geräte- und Signing-Nachweise vorhanden.
+- Separater Release-Beschluss des Maintainers erforderlich.
+
+## 4. Finding-Abgrenzungen – keine erneute Umsetzung
+
+- ARC-001/ARCH-704: Phase 7.8 implementiert und CI-verifiziert.
+- ARC-004: Phase 7.9 implementiert und CI-verifiziert.
+- ARCH-701: Phase 7.10/7.11 strukturell umgesetzt; CI #586 ist erfolgreich. Manuelle Preview-Abnahme bleibt in Phase 7.14.
+- SEC-001/002: Korrekturen und JVM-/State-Holder-Tests vorhanden; verbleibende Geräteprüfung in Phase 7.15.
+- SEC-003: Testbarkeit/Prüfpfade ergänzt; manuelle Keystore-Prüfung in Phase 7.15.
+- API-001/002: Pagination in Phase 7.6 umgesetzt; nur verbleibende Grenzfalltests in Phase 7.18.
+- SEC-704: profilbezogene Client-Invalidierung in Phase 7.6 umgesetzt; Race-Verifikation in Phase 7.12.
 - UI-004: laut Audit-Finding behoben.
-- REL-701: bewusste, verbindliche Architekturentscheidung; kein Behebungsauftrag.
-- TEST-001: keine Instrumentation/Emulator-Tests gemäß Projektentscheidung.
-- Kein pauschales Refactoring allein aufgrund der Zeilenzahl.
+- REL-701: verbindliche Entscheidung, keine Änderung.
+- TEST-001: Instrumentation-/Emulator-Tests sind ausdrücklich ausgeschlossen.
+- TEST-005: Coverage ist optionale Verbesserung und kein Release-Blocker, solange keine konkrete Coverage-Strategie beschlossen ist.
 
-## 9. Empfohlene Reihenfolge und Freigaben
-1. Phase 7.11 CI-Korrektur abschließen und CI grün nachweisen.
-2. P0-Restarbeiten SEC-703/706, WP-04 und manuelle Credential-/Preview-Abnahmen.
-3. ARCH-702 (LinkPilotApp) als eigene freizugebende Phase.
-4. DATA-701 (Repository-Aufteilung) als eigene freizugebende Phase.
-5. WP-05 Rest: Domain-Validierung und API-Problem-/Vertragstests.
-6. WP-08 Rest: Suche, Pagination-/Client-Performance und Race-Regressionen.
-7. ARCH-705 und WP-09 Lokalisierung/UX/Assets.
-8. WP-07 CI-Supply-Chain und Release-Nachvollziehbarkeit.
-9. Dokumentations-/Release-Readiness-Abschluss, finaler CI- und manueller Signing-Nachweis.
+## 5. Freigabestatus
 
-Jede Phase wird einzeln mit konkretem Scope, Testplan und Abnahmekriterien freigegeben. Ein grüner CI-Lauf schließt keine manuelle Geräteprüfung und keinen Release-Artefaktnachweis automatisch.
+Alle Phasen 7.12 bis 7.24 sind **nur geplant und nicht freigegeben**. Vor jeder Phase werden Scope, betroffene Dateien, Risiken, Testplan und Abnahmekriterien nochmals konkretisiert. Es wird keine Phase automatisch durch eine vorherige Freigabe aktiviert.
 
-## 10. Statusabgleich
-Ältere Audit-Findings enthalten historische Statusstände. Bei jeder Behebung AUDIT-FINDINGS.md, AUDIT-REPORT.md, AUDIT-ROADMAP.md, betroffene Phasenberichte und diesen Plan konsistent aktualisieren. Status „Verifiziert“ nur mit passendem Commit-/CI-/Gerätenachweis.
+**Nächster Schritt:** Maintainer-Freigabe für eine konkrete Phase abwarten.
