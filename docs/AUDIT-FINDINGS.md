@@ -37,10 +37,12 @@
 
 - **Priorität:** Mittel
 - **Dateien:** `ShortUrlsViewModel.kt`, `ConnectionProfilesViewModel.kt`
-- **Befund:** State-Management, Request-Koordination, Fehler-Mapping und Operations-Synchronisierung liegen teilweise gemeinsam in den ViewModels.
+- **Befund:** State-Management, Request-Koordination, Fehler-Mapping und Operations-Synchronisierung lagen teilweise gemeinsam in den ViewModels.
 - **Risiko:** Änderungen werden schwerer isolierbar; steigende Komplexität und Regressionsempfindlichkeit.
-- **Behebungsplan:** In kleinen Schritten Domain-Use-Cases, Request-Koordination und Presentation-Mapper isolieren. Keine pauschale Architekturüberarbeitung.
-- **Verifikation:** ViewModel-Tests bleiben fokussiert; keine Netzwerk-/Persistenzdetails in UI-State-Mapping.
+- **Umsetzung Phase 7.9 (2026-11-30):** Request-Generationen in `RequestGeneration`, synchrone Operationsreservierung in `ViewModelOperationGate` und Domain-zu-UI-Fehlermapping in `ShortUrlUiErrorMapper` ausgelagert. Beide ViewModels verwenden die Koordinationsbausteine. UI-State und fachliche Use Cases bleiben bewusst in ihren jeweiligen Schichten.
+- **Status:** Implementiert; finale CI-Verifikation auf dem finalen Phase-7.9-Commit und manuelle DEBUG-Geräteverifikation ausstehend.
+- **Details:** [Phase 7.9 – ARC-004](PHASE-7.9-ARC004-IMPLEMENTATION.md)
+- **Abgrenzung:** Keine pauschale ViewModel-Neuarchitektur; WP-06 bleibt separat offen.
 
 ### ARC-005 – Domain-Validierung für Short-URL-Daten unvollständig
 
