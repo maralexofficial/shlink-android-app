@@ -1,8 +1,9 @@
 package xyz.maralex.linkpilot.ui
 
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.withContext
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+import kotlin.coroutines.suspendCoroutine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -305,6 +306,18 @@ class ShortUrlsViewModelTest {
         assertEquals(null, viewModel.state.value.error)
     }
 
+    private suspend fun awaitIgnoringCancellation(
+        deferred: CompletableDeferred<ShortUrlPage>,
+    ): ShortUrlPage = suspendCoroutine { continuation ->
+        deferred.invokeOnCompletion { cause ->
+            if (cause == null) {
+                continuation.resume(deferred.getCompleted())
+            } else {
+                continuation.resumeWithException(cause)
+            }
+        }
+    }
+
     private class FakeProfiles : ConnectionProfileRepository {
         var activeId: String? = "profile-a"
         private val all = listOf(
@@ -364,7 +377,7 @@ class ShortUrlsViewModelTest {
             lastQuery = query
             val profilePending = pendingPagesByProfile.remove(profileId)
             if (profilePending != null) {
-                return withContext(NonCancellable) { profilePending.await() }
+                return awaitIgnoringCancellation(profilePending)
             }
             val pending = nextPage
             nextPage = null
