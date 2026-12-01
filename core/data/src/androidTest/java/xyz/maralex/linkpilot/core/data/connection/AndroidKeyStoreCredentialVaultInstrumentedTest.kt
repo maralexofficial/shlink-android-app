@@ -13,13 +13,13 @@ import xyz.maralex.linkpilot.domain.connection.CredentialUnavailableException
 
 @RunWith(AndroidJUnit4::class)
 class AndroidKeyStoreCredentialVaultInstrumentedTest {
-    private val vault = AndroidKeyStoreCredentialVault()
+    private val vault = AndroidKeyStoreCredentialVault(TEST_KEY_ALIAS)
 
     @Before
     @After
     fun removeTestKey() {
         val keyStore = java.security.KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
-        if (keyStore.containsAlias(KEY_ALIAS)) keyStore.deleteEntry(KEY_ALIAS)
+        if (keyStore.containsAlias(TEST_KEY_ALIAS)) keyStore.deleteEntry(TEST_KEY_ALIAS)
     }
 
     @Test
@@ -106,7 +106,7 @@ class AndroidKeyStoreCredentialVaultInstrumentedTest {
 
     companion object {
         private const val ANDROID_KEYSTORE = "AndroidKeyStore"
-        private const val KEY_ALIAS = "xyz.maralex.linkpilot.connection-credentials"
+        private const val TEST_KEY_ALIAS = "xyz.maralex.linkpilot.connection-credentials.instrumented-test"
         private const val PROFILE_A = "instrumented-profile-a"
         private const val PROFILE_B = "instrumented-profile-b"
         private const val TEST_SECRET = "linkpilot-instrumentation-test-secret"

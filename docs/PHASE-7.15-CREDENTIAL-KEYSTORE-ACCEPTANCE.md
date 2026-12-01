@@ -63,7 +63,7 @@ Vorhanden:
 Neu ergänzt:
 - `core/data/src/androidTest/java/xyz/maralex/linkpilot/core/data/connection/AndroidKeyStoreCredentialVaultInstrumentedTest.kt` prüft die reale AndroidKeyStore-/AES-GCM-Implementierung auf Android.
 - Abgedeckt sind Roundtrip, randomisierte Verschlüsselungsdaten, Profil-AAD-Bindung, manipulierte und abgeschnittene Payloads, fehlender Keystore-Key sowie Key-Verlust und anschließende Neuverschlüsselung.
-- Der Test entfernt den app-eigenen Alias vor und nach jedem Test und verwendet ausschließlich synthetische Testdaten.
+- Der Test injiziert einen separaten Test-Alias (`xyz.maralex.linkpilot.connection-credentials.instrumented-test`), entfernt ausschließlich diesen Alias vor und nach jedem Test und verwendet synthetische Testdaten. Der produktive Credential-Alias bleibt unberührt – auch wenn Tests versehentlich auf einem realen Gerät gestartet werden.
 - AndroidX Test Runner/Core/JUnit-Abhängigkeiten und ein dedizierter CI-Job mit API-35-Emulator führen `:core:data:connectedDebugAndroidTest` aus.
 - Die Tests prüfen die Kryptografie unter Android, ersetzen aber nicht die manuelle Abnahme der UI-/Profil-Lifecycle-Flows auf dem realen Gerät.
 
