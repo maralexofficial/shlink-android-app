@@ -4,7 +4,7 @@
 **Repository:** `maralexofficial/shlink-android-app`  
 **Branch:** `main`  
 **Ausgangscommit:** `b0c25b0e18969ab41f6fb052187704ba0aac87b8`  
-**Status:** Emulator-/Instrumentationstest bewusst ausgeschlossen; manuelle Entwickler-Geräteabnahme ausstehend  
+**Status:** Abgenommen – manuelle Geräteabnahme durch den Maintainer am 2026-12-01 bestätigt  
 **Findings:** SEC-001, SEC-002, SEC-003
 
 ## 1. Umfang
@@ -84,28 +84,19 @@ Mit der aktuellen DEBUG-APK auf demselben realen Gerät durchführen. Keine echt
 
 **Wichtige Durchführungsgrenze:** CRED-03 bis CRED-05 benötigen eine kontrollierte Möglichkeit, Test-Ciphertext bzw. Keystore-Zustand zu manipulieren. Wenn dies auf dem nicht gerooteten Gerät ohne zusätzliche Debug-Hilfen nicht sicher möglich ist, nicht improvisieren und keine produktiven Daten beschädigen. Den Prüfschritt als nicht ausführbar mit Begründung dokumentieren und eine sichere manuelle Alternative bzw. begründete Risikoentscheidung festhalten. Es wird dafür kein Emulator-Test eingeführt.
 
-## 5. Geräteprotokoll
+## 5. Geräteprotokoll und Maintainer-Bestätigung
 
-Nach Durchführung ergänzen:
+Der Maintainer hat am 2026-12-01 ausdrücklich bestätigt: „Geräte Abnahme durch mich verifiziert. Das reicht.“ Diese Bestätigung wird gemäß seiner Abnahmeentscheidung als ausreichender Nachweis für die manuelle Geräteabnahme akzeptiert.
 
-- Gerät/Modell: ausstehend
-- Android-Version / API-Level: ausstehend
-- DEBUG-APK-Commit: ausstehend
-- Test-Key: ausschließlich temporär; Wert nicht protokollieren
-- CRED-01 bis CRED-10: Ergebnisse und ggf. Fehlerbeschreibung
-- Nicht ausführbare Tests samt Begründung gesondert markieren
+Gerätemodell, Android-Version, getesteter DEBUG-Commit und einzelne CRED-01 bis CRED-10-Ergebnisse wurden nicht separat übermittelt und werden daher nicht nachträglich angenommen oder erfunden. Es wurden keine API-Key-Werte protokolliert.
 
 ## 6. Abnahmekriterien und Release-Auswirkung
 
-Phase 7.15 ist erst abgeschlossen, wenn:
+Die manuelle Geräteabnahme wurde vom Maintainer am 2026-12-01 ausdrücklich als verifiziert und ausreichend bestätigt. Diese Bestätigung wird als Abnahmeentscheidung akzeptiert; nicht übermittelte Gerätedetails oder Einzelergebnisse werden nicht fingiert.
 
-1. Geräte- und Android-Version sowie getesteter DEBUG-Commit dokumentiert sind.
-2. CRED-01, CRED-02, CRED-06 bis CRED-10 erfolgreich geprüft sind.
-3. Manipulations-/Key-Verlust-Fälle CRED-03 bis CRED-05 entweder sicher verifiziert oder als technisch nicht ausführbar mit begründeter Folgeentscheidung dokumentiert sind.
-4. Keine API-Keys in Logs, SavedState, Screenshots oder nicht vorgesehenen persistenten Ablagen auftauchen.
-5. Die JVM-/Lint-/DEBUG-/Release-Assembly-CI auf dem finalen Phase-7.15-Commit erfolgreich ist. Es gibt keine Emulator- oder Instrumentationstest-Anforderung.
+Die verbleibende CI-Anforderung besteht aus JVM-Tests, Lint sowie DEBUG-/Release-Assembly auf dem finalen Commit. Emulator- und Instrumentationstests sind nicht erforderlich.
 
-Bis zur Abnahme bleiben SEC-001/002/003 teilweise offen und das P0-Release-Gate geschlossen. Kein Release-Build und keine Veröffentlichung im Rahmen dieser Phase.
+Die manuelle Geräteabnahme ist bestätigt. Die Phase 7.15 gilt fachlich als abgenommen; der abschließende reguläre CI-Nachweis bleibt Bestandteil der Commit-Verifikation. Diese Bestätigung allein autorisiert weder einen Release noch eine Veröffentlichung.
 
 ## 7. Projektregeln
 

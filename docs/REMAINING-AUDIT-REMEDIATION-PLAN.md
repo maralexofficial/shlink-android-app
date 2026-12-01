@@ -2,7 +2,7 @@
 
 **Stand:** 2026-11-30  
 **Basis:** Audit-Findings, Phase 7.1–7.13, P0-Remediation und Release-Readiness-Unterlagen.  
-**Status:** Phase 7.12 und 7.13 abgeschlossen; Phase 7.14 abgeschlossen (CI #596 erfolgreich; Geräteabnahme vom Maintainer am 2026-12-01 bestätigt); Phase 7.15 freigegeben und in Umsetzung; Phasen 7.16–7.24 geplant und nicht freigegeben.
+**Status:** Phase 7.12 und 7.13 abgeschlossen; Phase 7.14 abgeschlossen (CI #596 erfolgreich; Geräteabnahme vom Maintainer am 2026-12-01 bestätigt); Phase 7.15 manuell abgenommen; Phase 7.16 freigegeben und in Umsetzung; Phasen 7.17–7.24 geplant und nicht freigegeben.
 
 ## 1. Verbindliche Projektregeln
 
@@ -78,7 +78,8 @@
 **Detailbericht:** [Phase 7.14 – Preview-Privacy und Cache](PHASE-7.14-PREVIEW-PRIVACY.md).
 
 ### Phase 7.15 – P0: Credential- und Keystore-Geräteabnahme
-**Zugeordnete Findings:** SEC-001, SEC-002, SEC-003.
+**Zugeordnete Findings:** SEC-001, SEC-002, SEC-003.  
+**Status:** Manuelle Geräteabnahme durch den Maintainer am 2026-12-01 ausdrücklich bestätigt und als ausreichend akzeptiert.
 
 **Umfang**
 - Manuelle Prüfung auf echtem Android-Gerät: Credential-Roundtrip, Profil-AAD-Bindung, beschädigte Payload, fehlender/ungültiger Keystore-Key und Credential-Löschung.
@@ -252,6 +253,6 @@
 
 ## 5. Freigabestatus
 
-Phase 7.12 (Request-/Profil-Race-Tests) und Phase 7.13 (Git-History-Secret-Scan) sind abgeschlossen und verifiziert. Phase 7.14 ist abgeschlossen (CI #596 erfolgreich; Geräteabnahme vom Maintainer bestätigt). Phase 7.15 ist ausdrücklich freigegeben und in Umsetzung. Die Phasen 7.16 bis 7.24 sind **nur geplant und nicht freigegeben**. Vor jeder Phase werden Scope, betroffene Dateien, Risiken, Testplan und Abnahmekriterien nochmals konkretisiert. Es wird keine Phase automatisch durch eine vorherige Freigabe aktiviert.
+Phase 7.12 (Request-/Profil-Race-Tests) und Phase 7.13 (Git-History-Secret-Scan) sind abgeschlossen und verifiziert. Phase 7.14 ist abgeschlossen (CI #596 erfolgreich; Geräteabnahme vom Maintainer bestätigt). Phase 7.15 ist durch Maintainer-Bestätigung manuell abgenommen. Phase 7.16 ist ausdrücklich freigegeben und in Umsetzung. Die Phasen 7.17 bis 7.24 sind **nur geplant und nicht freigegeben**. Vor jeder Phase werden Scope, betroffene Dateien, Risiken, Testplan und Abnahmekriterien nochmals konkretisiert. Es wird keine Phase automatisch durch eine vorherige Freigabe aktiviert.
 
 **Nächster Schritt:** Maintainer-Freigabe für eine konkrete Phase abwarten.
