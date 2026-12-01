@@ -1,6 +1,5 @@
 package xyz.maralex.linkpilot.ui
 
-import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
