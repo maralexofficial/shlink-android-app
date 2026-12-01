@@ -67,11 +67,11 @@ Die CI führt weiterhin `test`, `lint`, `assembleDebug` und `assembleRelease` au
 
 ## 4. Manuelle Geräteabnahme – Prüfschritte
 
-Mit der aktuellen DEBUG-APK auf demselben realen Gerät durchführen. Keine echten produktiven API-Keys in Screenshots, Logs oder Chatprotokolle übernehmen; für Manipulationsfälle ausschließlich einen temporären Test-Key verwenden.
+Die folgende Tabelle beschreibt die Prüfschritte der Geräteabnahme. Der Maintainer hat die Geräteabnahme als Ganzes am 2026-12-01 ausdrücklich verifiziert und als ausreichend bestätigt. Einzelresultate je Prüfschritt wurden nicht separat übermittelt; deshalb werden sie nicht als individuell protokollierte Pass-Ergebnisse ausgegeben. Keine echten produktiven API-Keys in Screenshots, Logs oder Chatprotokolle übernehmen; für Manipulationsfälle ausschließlich einen temporären Test-Key verwenden.
 
 | ID | Prüfschritt | Erwartetes Ergebnis | Status |
 | --- | --- | --- | --- |
-| CRED-01 | Neues Profil mit temporärem API-Key speichern; App vollständig beenden und neu starten; Profilverbindung testen | API-Key bleibt entschlüsselbar; Verbindung erfolgreich | Ausstehend |
+| CRED-01 | Neues Profil mit temporärem API-Key speichern; App vollständig beenden und neu starten; Profilverbindung testen | API-Key bleibt entschlüsselbar; Verbindung erfolgreich | In der Gesamt-Geräteabnahme durch den Maintainer bestätigt; Einzelergebnis nicht separat protokolliert |
 | CRED-02 | Zwei Profile A/B mit unterschiedlichen Test-Keys anlegen; beide nach Neustart separat testen | Jeder Profil-Key bleibt dem richtigen Profil zugeordnet | Ausstehend |
 | CRED-03 | Ciphertext eines Profils unter fremder Profil-ID verwenden (nur mit temporären Testdaten und kontrolliertem Testverfahren) | Entschlüsselung schlägt fehl; `CredentialUnavailableException`/kontrollierter Credential-Fehler, kein Crash und kein Key-Leak | Ausstehend |
 | CRED-04 | Gespeicherten Ciphertext beschädigen oder abschneiden (nur Testdaten) und Profil erneut laden/testen | Kontrollierter Credential-Fehler; kein ungefangener Base64-/GCM-Fehler | Ausstehend |
