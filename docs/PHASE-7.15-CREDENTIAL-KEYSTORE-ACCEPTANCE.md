@@ -4,7 +4,7 @@
 **Repository:** `maralexofficial/shlink-android-app`  
 **Branch:** `main`  
 **Ausgangscommit:** `b0c25b0e18969ab41f6fb052187704ba0aac87b8`  
-**Status:** Quellcodeprüfung abgeschlossen; gezielte manuelle Credential-/Keystore-Geräteabnahme ausstehend  
+**Status:** Android-Keystore-Instrumentationstests ergänzt; CI-/Emulator-Verifikation und manuelle Geräteabnahme ausstehend  
 **Findings:** SEC-001, SEC-002, SEC-003
 
 ## 1. Umfang
@@ -16,7 +16,7 @@
 - First-Run- und Profil-Editor-State auf explizites Leeren prüfen.
 - Backup-/Restore-Verhalten und Logging-/Persistenzgrenzen prüfen.
 
-Keine Änderungen am Signatur-/Keystore-Setup, keine Änderung an GitHub-Secrets, keine Release-Workflow-Änderung. REL-701 bleibt unverändert. Keine PRs, keine Emulator- oder Android-Instrumentationstests.
+Keine Änderungen am App-Signatur-/Release-Keystore-Setup, keine Änderung an GitHub-Secrets und keine Release-Workflow-Änderung. REL-701 bleibt unverändert. Für die Credential-Vault-Implementierung werden ausdrücklich Android-Instrumentationstests ergänzt und in CI auf einem isolierten Emulator ausgeführt. Die manuelle Abnahme der App-Flows erfolgt weiterhin auf realer Hardware.
 
 ## 2. Quellcodeprüfung
 
@@ -53,7 +53,7 @@ Datei: `core/data/src/main/java/xyz/maralex/linkpilot/core/data/connection/DataS
 - `SensitiveTextStateTest` prüft das Leeren.
 - `app/src/main/AndroidManifest.xml` setzt `allowBackup=false` und `usesCleartextTraffic=false`.
 
-## 3. Testabdeckung und Einschränkung
+## 3. Automatisierte Testabdeckung
 
 Vorhanden:
 - JVM-State-Holder-Tests für `SensitiveTextState`.
@@ -110,4 +110,4 @@ Bis zur Abnahme bleiben SEC-001/002/003 teilweise offen und das P0-Release-Gate 
 
 ## 7. Projektregeln
 
-Direkte Commits ausschließlich auf `main`; niemals Pull Requests. Keine Android-Instrumentationstests oder Emulatorläufe. DEBUG- und Release-Workflows bleiben getrennt. REL-701 (gemeinsamer geschützter DEBUG-/Release-Keystore) bleibt unverändert.
+Direkte Commits ausschließlich auf `main`; niemals Pull Requests. Android-Keystore-Instrumentationstests laufen automatisiert auf einem isolierten CI-Emulator; UI-/Profil-Lifecycle-Abnahme bleibt manuell auf realer Hardware. DEBUG- und Release-Workflows bleiben getrennt. REL-701 (gemeinsamer geschützter DEBUG-/Release-Keystore) bleibt unverändert.

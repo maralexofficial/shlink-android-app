@@ -503,7 +503,7 @@ Vollbericht: [CODE-QUALITY-STRUCTURE-AUDIT.md](CODE-QUALITY-STRUCTURE-AUDIT.md).
 
 **Baseline:** `45811dbaf35836b8cfbbf37019c7238de73a63e3`; 134 Git-Tree-Dateien, 52 Kotlin-Dateien (39 Produktion, 13 Tests), vier Gradle-Module.
 
-**Status:** Statische Analyse und Dokumentation abgeschlossen. Keine Produktivcodeänderungen. Keine Emulator- oder Instrumentationstests. Aktuelle CI-Runs waren zum Prüfzeitpunkt noch pending/in progress; kein grüner Abschluss wird behauptet.
+**Status:** Statische Analyse und Dokumentation abgeschlossen. Keine Produktivcodeänderungen. Allgemeine UI-Instrumentationstests wurden nicht eingesetzt; eng begrenzte Android-Keystore-Instrumentationstests werden in Phase 7.15 ergänzt. Aktuelle CI-Runs waren zum Prüfzeitpunkt noch pending/in progress; kein grüner Abschluss wird behauptet.
 
 **Refactoring-Freigabe:** Nicht enthalten. Jedes Umsetzungspaket benötigt eine separate Freigabe. REL-701 bleibt ausdrücklich unverändert.
 

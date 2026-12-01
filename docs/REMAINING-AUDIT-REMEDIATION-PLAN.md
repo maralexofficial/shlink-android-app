@@ -8,7 +8,7 @@
 
 - Ausschließlich direkte Commits auf `main`; niemals Pull Requests.
 - Jede Phase benötigt eine ausdrückliche Freigabe vor Änderungen am Produktivcode oder an Workflows.
-- Keine Android-Instrumentationstests und keine Emulatorläufe. Verifikation erfolgt mit JVM-Tests, CI und manuellen Tests auf realer Hardware.
+- Android-Keystore-Instrumentationstests sind für SEC-001/002/003 ausdrücklich zugelassen und laufen isoliert auf einem CI-Emulator. Keine allgemeinen UI-/Compose-Instrumentationstests; UI-Verifikation erfolgt weiterhin mit JVM-Tests und manuellen Tests auf realer Hardware.
 - DEBUG-APK-Workflow bleibt getrennt; Release-APK wird ausschließlich über den vorgesehenen GitHub-Action-Workflow erstellt.
 - REL-701 bleibt unverändert: gemeinsamer geschützter Keystore für DEBUG und Release.
 - Kein Release 1.0.0, solange P0-Gates offen sind oder nicht ausdrücklich mit dokumentierter Risikoentscheidung akzeptiert wurden.
@@ -83,10 +83,10 @@
 **Umfang**
 - Manuelle Prüfung auf echtem Android-Gerät: Credential-Roundtrip, Profil-AAD-Bindung, beschädigte Payload, fehlender/ungültiger Keystore-Key und Credential-Löschung.
 - First-Run- und Profil-Editor-Flows auf explizites Leeren des API-Key-States prüfen.
-- Bestehende JVM-/State-Holder-Tests und Dokumentation auf Übereinstimmung prüfen.
+- JVM-/State-Holder-Tests beibehalten und echte Android-Keystore-Instrumentationstests für AES-GCM, AAD-Profilbindung, Manipulation, abgeschnittene Payloads und Key-Verlust ergänzen.\n- Die Keystore-Instrumentationstests in einem dedizierten CI-Emulator-Job ausführen; UI-/Profil-Lifecycle-Tests bleiben manuell auf realer Hardware.
 
 **Abnahmekriterien**
-- Gerätetestprotokoll mit Gerät/Android-Version, Prüfschritten und Ergebnissen.
+- Android-Keystore-Instrumentationstests und JVM-Tests grün auf dem finalen Commit; Testreports als CI-Artefakt.\n- Gerätetestprotokoll mit Gerät/Android-Version, Prüfschritten und Ergebnissen für die verbleibenden UI-/Profil-Lifecycle-Flows.
 - Fehlerfälle führen zu kontrolliertem Credential-Fehlerverhalten.
 - Keine API-Keys in Logs, SavedState oder nicht vorgesehenen persistenten Ablagen.
 
@@ -174,7 +174,7 @@
 - Fehlende Locale-Keys und nicht lokalisierte sichtbare UI-Texte korrigieren.
 - Monochrom-Icon-Silhouette und Android-Themed-Icon-Verhalten prüfen.
 - Konfigurierbare Short-URL-Darstellung, Pagination und URL-Validierung auf Regressionen prüfen.
-- Kritische UI-Flows als manuelle Gerätecheckliste definieren; keine Instrumentation-Tests ergänzen.
+- Kritische UI-Flows als manuelle Gerätecheckliste definieren; keine allgemeinen UI-Instrumentationstests ergänzen.
 - Drawer, Themes, Dialoge, große Schrift und TalkBack-Semantik manuell abnehmen.
 
 **Abnahmekriterien**
@@ -246,7 +246,7 @@
 - SEC-704: profilbezogene Client-Invalidierung in Phase 7.6 umgesetzt; Race-Verifikation in Phase 7.12.
 - UI-004: laut Audit-Finding behoben.
 - REL-701: verbindliche Entscheidung, keine Änderung.
-- TEST-001: Instrumentation-/Emulator-Tests sind ausdrücklich ausgeschlossen.
+- TEST-001: Allgemeine App-/UI-Instrumentationstests bleiben ausgeschlossen; eng begrenzte Keystore-Instrumentationstests sind für Phase 7.15 ausdrücklich zugelassen.
 - TEST-005: Coverage ist optionale Verbesserung und kein Release-Blocker, solange keine konkrete Coverage-Strategie beschlossen ist.
 
 ## 5. Freigabestatus
