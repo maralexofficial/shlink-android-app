@@ -2,7 +2,7 @@
 
 **Stand:** 2026-11-30  
 **Basis:** Audit-Findings, Phase 7.1–7.13, P0-Remediation und Release-Readiness-Unterlagen.  
-**Status:** Phase 7.12 und 7.13 abgeschlossen; Phase 7.14 technisch umgesetzt, CI-/Geräteabnahme ausstehend; Phasen 7.15–7.24 geplant und nicht freigegeben.
+**Status:** Phase 7.12 und 7.13 abgeschlossen; Phase 7.14 abgeschlossen (CI #596 erfolgreich; Geräteabnahme vom Maintainer am 2026-12-01 bestätigt); Phase 7.15 freigegeben und in Umsetzung; Phasen 7.16–7.24 geplant und nicht freigegeben.
 
 ## 1. Verbindliche Projektregeln
 
@@ -61,7 +61,7 @@
 
 ### Phase 7.14 – P0: Preview-Privacy und Cache-Verhalten
 **Zugeordnete Findings:** SEC-703, STAB-006.  
-**Status:** Technische Härtung implementiert; CI und manuelle Geräteabnahme ausstehend.
+**Status:** Abgeschlossen – CI #596 erfolgreich; manuelle Geräteabnahme vom Maintainer am 2026-12-01 bestätigt.
 
 **Umsetzung**
 - Cache-Persistenz ist auf HTTP(S)-Origin-Root-URLs ohne Userinfo, Query, Fragment oder Pfad begrenzt. Pfadsegmente werden grundsätzlich als potenziell tokenhaltig behandelt.
@@ -239,7 +239,7 @@
 
 - ARC-001/ARCH-704: Phase 7.8 implementiert und CI-verifiziert.
 - ARC-004: Phase 7.9 implementiert und CI-verifiziert.
-- ARCH-701: Phase 7.10/7.11 strukturell umgesetzt; CI #586 ist erfolgreich. Manuelle Preview-Abnahme bleibt in Phase 7.14.
+- ARCH-701: Phase 7.10/7.11 strukturell umgesetzt; CI #586 erfolgreich. Manuelle Preview-Abnahme in Phase 7.14 vom Maintainer bestätigt.
 - SEC-001/002: Korrekturen und JVM-/State-Holder-Tests vorhanden; verbleibende Geräteprüfung in Phase 7.15.
 - SEC-003: Testbarkeit/Prüfpfade ergänzt; manuelle Keystore-Prüfung in Phase 7.15.
 - API-001/002: Pagination in Phase 7.6 umgesetzt; nur verbleibende Grenzfalltests in Phase 7.18.
@@ -251,6 +251,6 @@
 
 ## 5. Freigabestatus
 
-Phase 7.12 (Request-/Profil-Race-Tests) und Phase 7.13 (Git-History-Secret-Scan) sind abgeschlossen und verifiziert. Phase 7.14 ist nach ausdrücklicher Freigabe technisch umgesetzt; CI- und manuelle Geräteabnahme stehen noch aus. Die Phasen 7.15 bis 7.24 sind **nur geplant und nicht freigegeben**. Vor jeder Phase werden Scope, betroffene Dateien, Risiken, Testplan und Abnahmekriterien nochmals konkretisiert. Es wird keine Phase automatisch durch eine vorherige Freigabe aktiviert.
+Phase 7.12 (Request-/Profil-Race-Tests) und Phase 7.13 (Git-History-Secret-Scan) sind abgeschlossen und verifiziert. Phase 7.14 ist abgeschlossen (CI #596 erfolgreich; Geräteabnahme vom Maintainer bestätigt). Phase 7.15 ist ausdrücklich freigegeben und in Umsetzung. Die Phasen 7.16 bis 7.24 sind **nur geplant und nicht freigegeben**. Vor jeder Phase werden Scope, betroffene Dateien, Risiken, Testplan und Abnahmekriterien nochmals konkretisiert. Es wird keine Phase automatisch durch eine vorherige Freigabe aktiviert.
 
 **Nächster Schritt:** Maintainer-Freigabe für eine konkrete Phase abwarten.

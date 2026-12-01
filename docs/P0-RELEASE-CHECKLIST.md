@@ -9,7 +9,7 @@ P0 gilt nur dann als abgeschlossen, wenn technische Änderungen, Regressionstest
 
 | Nr. | P0-Arbeitspaket | Aktueller Status | Nachweis / verbleibende Arbeit |
 | --- | --- | --- | --- |
-| 1 | SEC-001 bis SEC-003 auf echtem Android-Gerät verifizieren | **Manueller Gerätetest vom Nutzer bestätigt** | Nutzer bestätigt, dass die App bereits auf einem realen Android-Handy getestet wurde. Dieser Fakt wird als durchgeführter Gerätetest berücksichtigt. Ein separates Testprotokoll mit Geräte-/Android-Version und konkreter Zuordnung der SEC-001 bis SEC-003 liegt im Repository nicht vor. |
+| 1 | SEC-001 bis SEC-003 auf echtem Android-Gerät verifizieren | **Manueller Gerätetest vom Nutzer bestätigt** | Nutzer bestätigt, dass die App bereits auf einem realen Android-Handy getestet wurde. Dieser Fakt wird als durchgeführter Gerätetest berücksichtigt. Ein separates Testprotokoll mit Geräte-/Android-Version und konkreter Zuordnung der SEC-001 bis SEC-003 liegt im Repository nicht vor. Die allgemeine Gerätebestätigung ersetzt nicht die gezielte Credential-/Keystore-Abnahme aus Phase 7.15. |
 | 2 | API-001 / STAB-003 Default-Domain-Pagination | **Implementiert – finaler CI-Nachweis ausstehend** | Serverseitiger Shlink-v3-Filter `domain=DEFAULT`, eine paginierte API-Anfrage pro UI-Seite. Regressionstest-Fixture wurde auf diese Semantik angepasst. |
 | 3 | Profil- und Metadaten-Races | **Implementiert – finaler CI-Nachweis ausstehend** | Metadatenrequests werden abgebrochen und generation-/profilgebunden veröffentlicht. Profil-Saves reservieren den Busy-State synchron; Save/Delete/SetActive werden serialisiert; Refreshes sind generation-geschützt. Race-Regressionstests ergänzt. |
 | 4 | Response-Mapping, Domain-Validierung und Fehlerbehandlung | **Implementiert – finaler CI-Nachweis ausstehend** | Pflichtfelder für Pagination/Short-URL/Visit-Summary werden strikt geparst; HTTP-Status bleibt maßgeblich und abweichender Problem-Details-Status wird separat erhalten; Ziel-URLs werden im Domain-Layer als absolute HTTP(S)-URLs validiert. Mapping- und Validierungs-Regressionstests ergänzt. |
@@ -81,3 +81,10 @@ Die Release-Freigabe bleibt ausdrücklich **nicht erteilt**.
 - Bestehende 7-Tage-TTL, 40-MiB-Grenze und Profil-Löschung bleiben erhalten.
 - JVM-Regeltest für Pfad-Tokens ergänzt; finaler CI-Nachweis und manuelle Geräteabnahme stehen aus.
 - Protokoll: [Phase 7.14 – Preview-Privacy](PHASE-7.14-PREVIEW-PRIVACY.md).
+
+
+## Phase 7.14 – Abschluss
+
+- Android CI #596 auf Commit `b0c25b0e18969ab41f6fb052187704ba0aac87b8`: erfolgreich.
+- Manuelle Geräteabnahme: vom Maintainer am 2026-12-01 bestätigt.
+- Detailbericht: [Phase 7.14 – Preview-Privacy](PHASE-7.14-PREVIEW-PRIVACY.md).

@@ -586,7 +586,7 @@ Vollständige Prioritäten, Scope-Matrix, Abhängigkeiten und Release-1.0.0-Abna
 
 - **SEC-701:** JavaScript, DOM Storage und Database Storage deaktiviert; Cookie-Annahme deaktiviert, Cookies/WebView-Cache/Verlauf beim Teardown bereinigt. Manuelle Preview-/Redirect-/Netzwerkprüfung offen.
 - **SEC-702:** Cookie- und DOM-Storage-Risiko technisch reduziert; Geräteprüfung offen.
-- **SEC-703:** Phase 7.14 verschärft die Persistenzregel: Nur HTTP(S)-Origin-Root-URLs ohne Userinfo, Query, Fragment oder Pfad dürfen gecacht werden; auch die finale Redirect-URL wird geprüft. Ein Policy-Versionmarker entfernt alte Cache-Dateien beim Update. JVM-Regeltest ergänzt; finaler CI-Nachweis und manuelle Geräteabnahme stehen offen.
+- **SEC-703:** Phase 7.14 abgeschlossen: Persistenz nur für HTTP(S)-Origin-Root-URLs ohne Userinfo, Query, Fragment oder Pfad; finale Redirect-URL wird geprüft; Policy-Versionmarker entfernt alte Cache-Dateien. JVM-Regeltest vorhanden, Android CI #596 erfolgreich, manuelle Geräteabnahme vom Maintainer bestätigt.
 - **SEC-704:** Technische Korrektur implementiert – Profil-Save/Delete invalidiert den Retrofit-Service, bricht laufende Calls ab und leert den Connection-Pool; Generation-Guard schützt vor Cache-Neubefüllung aus veraltetem Setup. JVM-Tests ergänzt, CI-Verifikation offen.
 - **SEC-705:** First-Run-API-Key-State wird bei Erfolg und Dispose explizit geleert.
 - **SEC-706:** Verifiziert in Phase 7.13 – Gitleaks 8.24.2, vollständige Historie/all refs, 0 Treffer; keine Rotation erforderlich. Nachweis: [Phase 7.13 – Secret Scan](PHASE-7.13-SECRET-SCAN.md).

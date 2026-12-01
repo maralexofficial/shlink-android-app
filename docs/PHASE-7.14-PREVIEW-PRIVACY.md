@@ -4,7 +4,7 @@
 **Repository:** `maralexofficial/shlink-android-app`  
 **Branch:** `main`  
 **Ausgangscommit:** `f39c457f009bd4895881162beefb513ea7a49f78`  
-**Status:** Technische Härtung umgesetzt; CI- und manuelle Geräteabnahme ausstehend  
+**Status:** Abgenommen – CI erfolgreich und manuelle Geräteabnahme vom Maintainer am 2026-12-01 bestätigt  
 **Findings:** SEC-703, STAB-006
 
 ## 1. Ziel und Scope
@@ -76,3 +76,10 @@ Bis dahin bleibt SEC-703 teilweise offen und das P0-Release-Gate geschlossen. Ke
 ## 7. Projektregeln
 
 Direkte Commits ausschließlich auf `main`; keine Pull Requests. Keine Android-Instrumentationstests oder Emulatorläufe. DEBUG- und Release-Workflows bleiben getrennt. REL-701 bleibt unverändert.
+
+
+## 8. Abschlussvermerk
+
+- Android CI #596: erfolgreich auf Commit `b0c25b0e18969ab41f6fb052187704ba0aac87b8`.
+- Manuelle Geräteabnahme: vom Maintainer am 2026-12-01 bestätigt.
+- Phase 7.14: abgeschlossen. Die Geräteabnahme ist als Maintainer-Bestätigung dokumentiert; ein separates Screenshot-/Geräteprotokoll wurde nicht übermittelt.
