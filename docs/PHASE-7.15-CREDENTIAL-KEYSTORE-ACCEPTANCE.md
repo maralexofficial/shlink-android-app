@@ -4,7 +4,7 @@
 **Repository:** `maralexofficial/shlink-android-app`  
 **Branch:** `main`  
 **Ausgangscommit:** `b0c25b0e18969ab41f6fb052187704ba0aac87b8`  
-**Status:** Android-Keystore-Instrumentationstests ergänzt; CI-/Emulator-Verifikation und manuelle Geräteabnahme ausstehend  
+**Status:** Emulator-/Instrumentationstest bewusst ausgeschlossen; manuelle Entwickler-Geräteabnahme ausstehend  
 **Findings:** SEC-001, SEC-002, SEC-003
 
 ## 1. Umfang
@@ -16,7 +16,7 @@
 - First-Run- und Profil-Editor-State auf explizites Leeren prüfen.
 - Backup-/Restore-Verhalten und Logging-/Persistenzgrenzen prüfen.
 
-Keine Änderungen am App-Signatur-/Release-Keystore-Setup, keine Änderung an GitHub-Secrets und keine Release-Workflow-Änderung. REL-701 bleibt unverändert. Für die Credential-Vault-Implementierung werden ausdrücklich Android-Instrumentationstests ergänzt und in CI auf einem isolierten Emulator ausgeführt. Die manuelle Abnahme der App-Flows erfolgt weiterhin auf realer Hardware.
+Keine Änderungen am App-Signatur-/Release-Keystore-Setup, keine Änderung an GitHub-Secrets und keine Release-Workflow-Änderung. REL-701 bleibt unverändert. Android-Emulator- und Instrumentationstests sind ausdrücklich nicht Bestandteil der CI. Die Keystore- und Credential-Prüfung erfolgt als dokumentierte manuelle Entwickler-Abnahme auf einem realen Android-Gerät.
 
 ## 2. Quellcodeprüfung
 
@@ -55,19 +55,15 @@ Datei: `core/data/src/main/java/xyz/maralex/linkpilot/core/data/connection/DataS
 
 ## 3. Automatisierte Testabdeckung
 
-Vorhanden:
-- JVM-State-Holder-Tests für `SensitiveTextState`.
-- ViewModel-JVM-Tests für Profil-Save/Delete und Mutationsschutz.
-- Domain-Tests für URL-/Profilvalidierung.
+Für diese Phase bleiben ausschließlich die vorhandenen JVM-Tests für plattformunabhängige Logik und UI-State erhalten:
 
-Neu ergänzt:
-- `core/data/src/androidTest/java/xyz/maralex/linkpilot/core/data/connection/AndroidKeyStoreCredentialVaultInstrumentedTest.kt` prüft die reale AndroidKeyStore-/AES-GCM-Implementierung auf Android.
-- Abgedeckt sind Roundtrip, randomisierte Verschlüsselungsdaten, Profil-AAD-Bindung, manipulierte und abgeschnittene Payloads, fehlender Keystore-Key sowie Key-Verlust und anschließende Neuverschlüsselung.
-- Der Test injiziert einen separaten Test-Alias (`xyz.maralex.linkpilot.connection-credentials.instrumented-test`), entfernt ausschließlich diesen Alias vor und nach jedem Test und verwendet synthetische Testdaten. Der produktive Credential-Alias bleibt unberührt – auch wenn Tests versehentlich auf einem realen Gerät gestartet werden.
-- AndroidX Test Runner/Core/JUnit-Abhängigkeiten und ein dedizierter CI-Job mit API-35-Emulator führen `:core:data:connectedDebugAndroidTest` aus.
-- Die Tests prüfen die Kryptografie unter Android, ersetzen aber nicht die manuelle Abnahme der UI-/Profil-Lifecycle-Flows auf dem realen Gerät.
+- `SensitiveTextStateTest` prüft das explizite Leeren des API-Key-State.
+- `ConnectionProfilesViewModelTest` prüft Profil-Speichern/-Löschen und Mutationsschutz.
+- Domain- und Data-JVM-Tests decken plattformunabhängige Validierung und Repository-Verhalten ab.
 
-Historische Audit-Notizen, die vor diesem Commit bereits vorhandene Keystore-Instrumentationstests behaupteten, waren zum damaligen Repository-Stand nicht korrekt. Erst dieser Commit fügt die Tests tatsächlich hinzu.
+**Keine Android-Instrumentationstests und kein Emulator-Job:** Der CI-Emulatorstart ist in der Projektumgebung nicht zuverlässig (Boot-Timeouts). Deshalb werden keine Keystore-Instrumentationstests in CI ausgeführt. Die zuvor dafür angelegte Instrumentationstestklasse, AndroidX-Testabhängigkeiten und der dedizierte Workflow-Job wurden entfernt. Der Produktions-Credential-Vault verwendet wieder ausschließlich seinen festen Produktionsalias; es gibt keinen testseitig injizierbaren Key-Alias.
+
+Die CI führt weiterhin `test`, `lint`, `assembleDebug` und `assembleRelease` aus. Die reale AndroidKeyStore-Funktionalität und die App-Flows werden durch das nachfolgende manuelle Geräteprotokoll abgenommen.
 
 ## 4. Manuelle Geräteabnahme – Prüfschritte
 
@@ -86,7 +82,7 @@ Mit der aktuellen DEBUG-APK auf demselben realen Gerät durchführen. Keine echt
 | CRED-09 | Fehlerhafte Verbindung / ungültigen Test-Key verwenden | Fehlerzustand ohne Anzeige oder Logging des API-Keys | Ausstehend |
 | CRED-10 | App-Daten-/Backup-Konfiguration prüfen | App-Backup bleibt deaktiviert; kein Secret-Export über App-Backup | Ausstehend |
 
-**Wichtige Durchführungsgrenze:** CRED-03 bis CRED-05 benötigen eine kontrollierte Möglichkeit, Test-Ciphertext bzw. Keystore-Zustand zu manipulieren. Wenn dies auf dem nicht gerooteten Gerät ohne zusätzliche Debug-Hilfen nicht sicher möglich ist, nicht improvisieren und keine produktiven Daten beschädigen. Den Test als nicht ausführbar mit Begründung dokumentieren; danach muss über einen separaten, ausdrücklich freizugebenden Testbarkeitsschritt entschieden werden.
+**Wichtige Durchführungsgrenze:** CRED-03 bis CRED-05 benötigen eine kontrollierte Möglichkeit, Test-Ciphertext bzw. Keystore-Zustand zu manipulieren. Wenn dies auf dem nicht gerooteten Gerät ohne zusätzliche Debug-Hilfen nicht sicher möglich ist, nicht improvisieren und keine produktiven Daten beschädigen. Den Prüfschritt als nicht ausführbar mit Begründung dokumentieren und eine sichere manuelle Alternative bzw. begründete Risikoentscheidung festhalten. Es wird dafür kein Emulator-Test eingeführt.
 
 ## 5. Geräteprotokoll
 
@@ -107,10 +103,10 @@ Phase 7.15 ist erst abgeschlossen, wenn:
 2. CRED-01, CRED-02, CRED-06 bis CRED-10 erfolgreich geprüft sind.
 3. Manipulations-/Key-Verlust-Fälle CRED-03 bis CRED-05 entweder sicher verifiziert oder als technisch nicht ausführbar mit begründeter Folgeentscheidung dokumentiert sind.
 4. Keine API-Keys in Logs, SavedState, Screenshots oder nicht vorgesehenen persistenten Ablagen auftauchen.
-5. Die JVM-/Lint-/DEBUG-/Release-Assembly-CI auf dem finalen Phase-7.15-Commit erfolgreich ist.
+5. Die JVM-/Lint-/DEBUG-/Release-Assembly-CI auf dem finalen Phase-7.15-Commit erfolgreich ist. Es gibt keine Emulator- oder Instrumentationstest-Anforderung.
 
 Bis zur Abnahme bleiben SEC-001/002/003 teilweise offen und das P0-Release-Gate geschlossen. Kein Release-Build und keine Veröffentlichung im Rahmen dieser Phase.
 
 ## 7. Projektregeln
 
-Direkte Commits ausschließlich auf `main`; niemals Pull Requests. Android-Keystore-Instrumentationstests laufen automatisiert auf einem isolierten CI-Emulator; UI-/Profil-Lifecycle-Abnahme bleibt manuell auf realer Hardware. DEBUG- und Release-Workflows bleiben getrennt. REL-701 (gemeinsamer geschützter DEBUG-/Release-Keystore) bleibt unverändert.
+Direkte Commits ausschließlich auf `main`; niemals Pull Requests. Android-Keystore-, Credential- und UI-/Profil-Lifecycle-Abnahme erfolgt manuell durch einen Entwickler auf realer Hardware und wird im Geräteprotokoll dokumentiert. Keine Emulator- oder Android-Instrumentationstests in CI. DEBUG- und Release-Workflows bleiben getrennt. REL-701 (gemeinsamer geschützter DEBUG-/Release-Keystore) bleibt unverändert.

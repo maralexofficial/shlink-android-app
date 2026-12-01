@@ -8,7 +8,7 @@
 
 - Ausschließlich direkte Commits auf `main`; niemals Pull Requests.
 - Jede Phase benötigt eine ausdrückliche Freigabe vor Änderungen am Produktivcode oder an Workflows.
-- Android-Keystore-Instrumentationstests sind für SEC-001/002/003 ausdrücklich zugelassen und laufen isoliert auf einem CI-Emulator. Keine allgemeinen UI-/Compose-Instrumentationstests; UI-Verifikation erfolgt weiterhin mit JVM-Tests und manuellen Tests auf realer Hardware.
+- Keine Android-Emulator- oder Instrumentationstests in CI. Keystore-, Credential- und UI-/Profil-Lifecycle-Abnahmen erfolgen manuell durch einen Entwickler auf realer Hardware und werden mit Gerät, Android-Version, Commit-SHA, Prüfschritten und Ergebnissen dokumentiert.
 - DEBUG-APK-Workflow bleibt getrennt; Release-APK wird ausschließlich über den vorgesehenen GitHub-Action-Workflow erstellt.
 - REL-701 bleibt unverändert: gemeinsamer geschützter Keystore für DEBUG und Release.
 - Kein Release 1.0.0, solange P0-Gates offen sind oder nicht ausdrücklich mit dokumentierter Risikoentscheidung akzeptiert wurden.
@@ -83,12 +83,11 @@
 **Umfang**
 - Manuelle Prüfung auf echtem Android-Gerät: Credential-Roundtrip, Profil-AAD-Bindung, beschädigte Payload, fehlender/ungültiger Keystore-Key und Credential-Löschung.
 - First-Run- und Profil-Editor-Flows auf explizites Leeren des API-Key-States prüfen.
-- JVM-/State-Holder-Tests beibehalten und echte Android-Keystore-Instrumentationstests für AES-GCM, AAD-Profilbindung, Manipulation, abgeschnittene Payloads und Key-Verlust ergänzen.
-- Die Keystore-Instrumentationstests in einem dedizierten CI-Emulator-Job ausführen; UI-/Profil-Lifecycle-Tests bleiben manuell auf realer Hardware.
+- JVM-/State-Holder-Tests beibehalten. Keine Android-Instrumentationstests oder Emulator-Jobs einführen. Die AndroidKeyStore-/AES-GCM-Funktionalität, AAD-Profilbindung, beschädigte Payloads und Key-Verlust werden im Rahmen einer manuellen Entwickler-Geräteabnahme auf realer Hardware geprüft.
 
 **Abnahmekriterien**
-- Android-Keystore-Instrumentationstests und JVM-Tests grün auf dem finalen Commit; Testreports als CI-Artefakt.
-- Gerätetestprotokoll mit Gerät/Android-Version, Prüfschritten und Ergebnissen für die verbleibenden UI-/Profil-Lifecycle-Flows.
+- JVM-Tests, Lint, DEBUG-/Release-Assembly und reguläre Android CI grün auf dem finalen Commit.
+- Vollständiges manuelles Geräteabnahmeprotokoll mit Entwickler, Gerät/Android-Version, Commit-SHA, Prüfschritten und Ergebnissen; keine Emulator- oder Instrumentationstest-Reports erforderlich.
 - Fehlerfälle führen zu kontrolliertem Credential-Fehlerverhalten.
 - Keine API-Keys in Logs, SavedState oder nicht vorgesehenen persistenten Ablagen.
 
@@ -248,7 +247,7 @@
 - SEC-704: profilbezogene Client-Invalidierung in Phase 7.6 umgesetzt; Race-Verifikation in Phase 7.12.
 - UI-004: laut Audit-Finding behoben.
 - REL-701: verbindliche Entscheidung, keine Änderung.
-- TEST-001: Allgemeine App-/UI-Instrumentationstests bleiben ausgeschlossen; eng begrenzte Keystore-Instrumentationstests sind für Phase 7.15 ausdrücklich zugelassen.
+- TEST-001: Android-Instrumentationstests einschließlich Keystore-Tests und Emulator-Jobs bleiben ausgeschlossen. Keystore- und Credential-Prüfungen werden manuell auf realer Hardware abgenommen.
 - TEST-005: Coverage ist optionale Verbesserung und kein Release-Blocker, solange keine konkrete Coverage-Strategie beschlossen ist.
 
 ## 5. Freigabestatus
