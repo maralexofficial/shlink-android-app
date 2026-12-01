@@ -11,7 +11,9 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import xyz.maralex.linkpilot.domain.connection.CredentialUnavailableException
 
-internal class AndroidKeyStoreCredentialVault(\n    private val keyAlias: String = KEY_ALIAS,\n) : CredentialVault {
+internal class AndroidKeyStoreCredentialVault(
+    private val keyAlias: String = KEY_ALIAS,
+) : CredentialVault {
     override fun encrypt(profileId: String, value: String): String {
         require(value.isNotBlank()) { "API key must not be empty." }
         val cipher = Cipher.getInstance(TRANSFORMATION)
