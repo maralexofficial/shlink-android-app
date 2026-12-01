@@ -13,7 +13,7 @@ P0 gilt nur dann als abgeschlossen, wenn technische Änderungen, Regressionstest
 | 2 | API-001 / STAB-003 Default-Domain-Pagination | **Implementiert – finaler CI-Nachweis ausstehend** | Serverseitiger Shlink-v3-Filter `domain=DEFAULT`, eine paginierte API-Anfrage pro UI-Seite. Regressionstest-Fixture wurde auf diese Semantik angepasst. |
 | 3 | Profil- und Metadaten-Races | **Implementiert – finaler CI-Nachweis ausstehend** | Metadatenrequests werden abgebrochen und generation-/profilgebunden veröffentlicht. Profil-Saves reservieren den Busy-State synchron; Save/Delete/SetActive werden serialisiert; Refreshes sind generation-geschützt. Race-Regressionstests ergänzt. |
 | 4 | Response-Mapping, Domain-Validierung und Fehlerbehandlung | **Implementiert – finaler CI-Nachweis ausstehend** | Pflichtfelder für Pagination/Short-URL/Visit-Summary werden strikt geparst; HTTP-Status bleibt maßgeblich und abweichender Problem-Details-Status wird separat erhalten; Ziel-URLs werden im Domain-Layer als absolute HTTP(S)-URLs validiert. Mapping- und Validierungs-Regressionstests ergänzt. |
-| 5 | JVM-Regressionstests und manuelle Android-Geräteprüfung | **Automatisierte Instrumentation bewusst ausgeschlossen; manueller Gerätetest bestätigt** | CI führt JVM-Unit- und Regressionstests aus. Es gibt keine Android-Instrumentationstests und keinen Emulatorjob. Die Android-App wird manuell über die signierte DEBUG-APK auf dem realen Smartphone installiert und geprüft. Der Nutzer hat bestätigt, dass dieser Gerätetest bereits durchgeführt wurde. Weitere manuelle Prüfungen erfolgen bei Bedarf über neue DEBUG-Artefakte.
+| 5 | JVM-Regressionstests und manuelle Android-Geräteprüfung | **Keystore-Instrumentation ergänzt; UI-Gerätetest bestätigt** | CI führt JVM-Unit-/Regressionstests sowie eng begrenzte Android-Keystore-Instrumentationstests auf einem Emulator aus. Die UI-/Profil-Lifecycle-Flows werden weiterhin manuell über die DEBUG-APK auf realer Hardware geprüft.
 | 6 | Release-APK und Signing | **Workflow eingerichtet – manueller Release-Build ausstehend** | DEBUG und Release verwenden denselben LinkPilot-Keystore und dieselben vier `LINKPILOT_*` Repository-Secrets. Manueller `Manual Release APK`-Workflow baut `assembleRelease`, prüft APK-Signatur und Paket-ID, erstellt SHA-256 und lädt APK plus Prüfsumme als Artefakt hoch. Erfolgreicher Lauf und Artefaktprüfung stehen aus. Kein automatischer Publish. |
 | 7 | Privacy / Data Safety / Play Store | **Google-Play-Abnahme entfällt; technische Datenschutzdokumentation bleibt** | LinkPilot soll außerhalb von Google Play über GitHub, F-Droid oder andere Wege verteilt werden. Play-Console-Listing und Play-Data-Safety-Formular sind deshalb kein P0-Release-Gate. Die technische Datenfluss- und Sicherheitsdokumentation bleibt als interne Produkt-/Datenschutzgrundlage erhalten; rechtliche Betreiberpflichten sind davon getrennt zu bewerten. |
 
@@ -27,7 +27,7 @@ P0 gilt nur dann als abgeschlossen, wenn technische Änderungen, Regressionstest
 
 Der Nutzer hat bestätigt, dass die App bereits auf einem realen Android-Handy getestet wurde. Diese Information wird als vorhandener manueller Gerätetest übernommen; eine erneute allgemeine Geräteprüfung wird nicht als Voraussetzung angesetzt.
 
-Für eine revisionssichere Zuordnung der SEC-001 bis SEC-003 kann optional noch ein kurzes Testprotokoll mit Gerät, Android-Version, getesteter App-Version und den konkret geprüften Sicherheitsfällen ergänzt werden. Android-Instrumentationstests werden bewusst nicht eingesetzt; die Geräteprüfung erfolgt manuell mit der DEBUG-APK.
+Für eine revisionssichere Zuordnung der SEC-001 bis SEC-003 kann optional noch ein kurzes Testprotokoll mit Gerät, Android-Version, getesteter App-Version und den konkret geprüften Sicherheitsfällen ergänzt werden. Android-Keystore-Instrumentationstests laufen separat in CI; die UI-/Profil-Lifecycle-Prüfung erfolgt weiterhin manuell mit der DEBUG-APK.
 
 ## Release-Signing
 
@@ -46,7 +46,7 @@ LinkPilot bleibt **nicht release-freigegeben**, bis der aktuelle CI-Stand grün 
 
 ## P0.5 – JVM-Regressionstests und manuelle Geräteprüfung
 
-Android-Instrumentationstests und Emulatorläufe sind ausdrücklich nicht Bestandteil der LinkPilot-Teststrategie. CI führt weiterhin JVM-Unit- und Regressionstests sowie Lint und DEBUG-/Release-APK-Assembly aus. Die Prüfung auf echter Android-Hardware erfolgt manuell durch den Nutzer: DEBUG-APK aus dem separaten GitHub Actions Workflow herunterladen, installieren und die relevanten App-Flows auf dem Smartphone prüfen. Der Nutzer hat bestätigt, dass die App bereits auf einem realen Gerät getestet wurde.
+Allgemeine UI-Instrumentationstests und Emulatorläufe für UI-Flows sind nicht Bestandteil der LinkPilot-Teststrategie. Eng begrenzte Android-Keystore-Instrumentationstests für SEC-001/002/003 laufen separat in CI. CI führt außerdem JVM-Unit- und Regressionstests sowie Lint und DEBUG-/Release-APK-Assembly aus. Die Prüfung auf echter Android-Hardware erfolgt manuell durch den Nutzer: DEBUG-APK aus dem separaten GitHub Actions Workflow herunterladen, installieren und die relevanten App-Flows auf dem Smartphone prüfen. Der Nutzer hat bestätigt, dass die App bereits auf einem realen Gerät getestet wurde.
 
 ## P0.6 – Release-Workflow
 
@@ -68,7 +68,7 @@ Zentrale Planungsquelle: [RELEASE-1.0.0-REMEDIATION-PLAN.md](RELEASE-1.0.0-REMED
 - Nachweis der P0-Security-/Credential-/API-Maßnahmen; **Git-History-Secret-Scan abgeschlossen** (Gitleaks 8.24.2, vollständige Historie/all refs, 0 Treffer; [Phase-7.13-Nachweis](PHASE-7.13-SECRET-SCAN.md)),
 - finaler Abgleich der Nutzer-/Privacy-Dokumentation und 1.0.0-Scope-Matrix.
 
-**Unverändert:** gemeinsamer DEBUG-/Release-Keystore gemäß REL-701. Keine PR-Pflicht, keine Emulator-/Instrumentationstests, kein AAB-/Store-Upload im aktuellen Distributionsweg.
+**Unverändert:** gemeinsamer DEBUG-/Release-Keystore gemäß REL-701. Keine PR-Pflicht, keine allgemeinen UI-Instrumentationstests, kein AAB-/Store-Upload im aktuellen Distributionsweg.
 
 Die Release-Freigabe bleibt ausdrücklich **nicht erteilt**.
 

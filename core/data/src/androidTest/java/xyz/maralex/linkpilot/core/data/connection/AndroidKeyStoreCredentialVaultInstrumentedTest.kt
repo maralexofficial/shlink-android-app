@@ -1,6 +1,5 @@
 package xyz.maralex.linkpilot.core.data.connection
 
-import android.security.keystore.KeyStore
 import android.util.Base64
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.After

@@ -60,11 +60,14 @@ Vorhanden:
 - ViewModel-JVM-Tests für Profil-Save/Delete und Mutationsschutz.
 - Domain-Tests für URL-/Profilvalidierung.
 
-Nicht vorhanden:
-- Im aktuellen Repository-Baum existieren keine `core/data/src/androidTest`-Tests und keine dedizierten JVM-Tests für die echte AndroidKeyStore-Kryptografie.
-- Frühere Audit-Notizen, die bereits hinzugefügte Keystore-Instrumentationstests erwähnen, sind damit nicht durch den aktuellen Repository-Stand gedeckt. Diese Phase führt ausdrücklich keine Instrumentationstests ein, entsprechend der verbindlichen Projektentscheidung.
+Neu ergänzt:
+- `core/data/src/androidTest/java/xyz/maralex/linkpilot/core/data/connection/AndroidKeyStoreCredentialVaultInstrumentedTest.kt` prüft die reale AndroidKeyStore-/AES-GCM-Implementierung auf Android.
+- Abgedeckt sind Roundtrip, randomisierte Verschlüsselungsdaten, Profil-AAD-Bindung, manipulierte und abgeschnittene Payloads, fehlender Keystore-Key sowie Key-Verlust und anschließende Neuverschlüsselung.
+- Der Test entfernt den app-eigenen Alias vor und nach jedem Test und verwendet ausschließlich synthetische Testdaten.
+- AndroidX Test Runner/Core/JUnit-Abhängigkeiten und ein dedizierter CI-Job mit API-35-Emulator führen `:core:data:connectedDebugAndroidTest` aus.
+- Die Tests prüfen die Kryptografie unter Android, ersetzen aber nicht die manuelle Abnahme der UI-/Profil-Lifecycle-Flows auf dem realen Gerät.
 
-Die echte AES-GCM-/AndroidKeyStore-Implementierung muss deshalb auf realer Hardware geprüft werden. Der JVM-State-Holder-Test ersetzt diesen Nachweis nicht.
+Historische Audit-Notizen, die vor diesem Commit bereits vorhandene Keystore-Instrumentationstests behaupteten, waren zum damaligen Repository-Stand nicht korrekt. Erst dieser Commit fügt die Tests tatsächlich hinzu.
 
 ## 4. Manuelle Geräteabnahme – Prüfschritte
 
