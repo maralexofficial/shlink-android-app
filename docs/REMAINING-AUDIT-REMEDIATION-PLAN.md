@@ -83,10 +83,12 @@
 **Umfang**
 - Manuelle Prüfung auf echtem Android-Gerät: Credential-Roundtrip, Profil-AAD-Bindung, beschädigte Payload, fehlender/ungültiger Keystore-Key und Credential-Löschung.
 - First-Run- und Profil-Editor-Flows auf explizites Leeren des API-Key-States prüfen.
-- JVM-/State-Holder-Tests beibehalten und echte Android-Keystore-Instrumentationstests für AES-GCM, AAD-Profilbindung, Manipulation, abgeschnittene Payloads und Key-Verlust ergänzen.\n- Die Keystore-Instrumentationstests in einem dedizierten CI-Emulator-Job ausführen; UI-/Profil-Lifecycle-Tests bleiben manuell auf realer Hardware.
+- JVM-/State-Holder-Tests beibehalten und echte Android-Keystore-Instrumentationstests für AES-GCM, AAD-Profilbindung, Manipulation, abgeschnittene Payloads und Key-Verlust ergänzen.
+- Die Keystore-Instrumentationstests in einem dedizierten CI-Emulator-Job ausführen; UI-/Profil-Lifecycle-Tests bleiben manuell auf realer Hardware.
 
 **Abnahmekriterien**
-- Android-Keystore-Instrumentationstests und JVM-Tests grün auf dem finalen Commit; Testreports als CI-Artefakt.\n- Gerätetestprotokoll mit Gerät/Android-Version, Prüfschritten und Ergebnissen für die verbleibenden UI-/Profil-Lifecycle-Flows.
+- Android-Keystore-Instrumentationstests und JVM-Tests grün auf dem finalen Commit; Testreports als CI-Artefakt.
+- Gerätetestprotokoll mit Gerät/Android-Version, Prüfschritten und Ergebnissen für die verbleibenden UI-/Profil-Lifecycle-Flows.
 - Fehlerfälle führen zu kontrolliertem Credential-Fehlerverhalten.
 - Keine API-Keys in Logs, SavedState oder nicht vorgesehenen persistenten Ablagen.
 
