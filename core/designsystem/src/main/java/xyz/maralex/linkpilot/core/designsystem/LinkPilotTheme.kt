@@ -8,9 +8,14 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import xyz.maralex.linkpilot.FontSize
 
 /**
  * LinkPilot's dark palette is deliberately navy-first.
@@ -52,27 +57,87 @@ private val LinkPilotShapes = Shapes(
     extraLarge = RoundedCornerShape(28.dp),
 )
 
+/**
+ * The STANDARD base typography: stock Material 3 weights, with a few sizes
+ * reduced so the app reads slightly more compact than stock Material 3.
+ * Everything else (display styles, titleMedium/titleSmall, bodyMedium/bodySmall,
+ * all label styles) keeps the stock Material 3 size.
+ *
+ * Reduced sizes (STANDARD): headlineLarge 32sp -> 28sp, headlineMedium 28sp -> 24sp,
+ * headlineSmall 24sp -> 20sp, titleLarge 22sp -> 18sp, bodyLarge 16sp -> 15sp.
+ */
 private val LinkPilotTypography = Typography().let { defaults ->
     defaults.copy(
-        headlineLarge = defaults.headlineLarge.copy(fontWeight = FontWeight.Bold),
-        headlineMedium = defaults.headlineMedium.copy(fontWeight = FontWeight.Bold),
-        headlineSmall = defaults.headlineSmall.copy(fontWeight = FontWeight.Bold),
-        titleLarge = defaults.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+        headlineLarge = defaults.headlineLarge.copy(fontWeight = FontWeight.Bold, fontSize = 28.sp),
+        headlineMedium = defaults.headlineMedium.copy(fontWeight = FontWeight.Bold, fontSize = 24.sp),
+        headlineSmall = defaults.headlineSmall.copy(fontWeight = FontWeight.Bold, fontSize = 20.sp),
+        titleLarge = defaults.titleLarge.copy(fontWeight = FontWeight.SemiBold, fontSize = 18.sp),
         titleMedium = defaults.titleMedium.copy(fontWeight = FontWeight.SemiBold),
         titleSmall = defaults.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+        bodyLarge = defaults.bodyLarge.copy(fontSize = 15.sp),
         labelLarge = defaults.labelLarge.copy(fontWeight = FontWeight.SemiBold),
     )
+}
+
+/** Upper bound for the scaled headlineLarge size (LARGE must not exceed stock 32sp). */
+private val MaxHeadlineLarge = 32.sp
+
+/**
+ * Pure font-size scaling. [TextUnit.Unspecified] is passed through untouched so
+ * styles without an explicit size are never turned into a broken 0sp/NaN value.
+ * Kept separate from [scaledTypography] so the math stays unit-testable on the JVM
+ * without constructing a [Typography].
+ */
+fun scaleFontSize(base: TextUnit, factor: Float): TextUnit {
+    if (base == TextUnit.Unspecified) return base
+    return (base.value * factor).sp
+}
+
+private fun TextStyle.scaled(factor: Float): TextStyle =
+    copy(fontSize = scaleFontSize(fontSize, factor))
+
+/**
+ * Returns the app typography for [fontSize]: the STANDARD base sizes above,
+ * multiplied by the size's scale factor (COMPACT 0.88, STANDARD 1.0, LARGE 1.12).
+ * Only `fontSize` is scaled; weights, line heights and letter spacing are kept
+ * from the base typography. headlineLarge is capped at 32sp.
+ */
+fun scaledTypography(fontSize: FontSize): Typography {
+    val factor = fontSize.scaleFactor
+    return LinkPilotTypography.let { base ->
+        base.copy(
+            displayLarge = base.displayLarge.scaled(factor),
+            displayMedium = base.displayMedium.scaled(factor),
+            displaySmall = base.displaySmall.scaled(factor),
+            headlineLarge = base.headlineLarge.copy(
+                fontSize = minOf(scaleFontSize(base.headlineLarge.fontSize, factor), MaxHeadlineLarge),
+            ),
+            headlineMedium = base.headlineMedium.scaled(factor),
+            headlineSmall = base.headlineSmall.scaled(factor),
+            titleLarge = base.titleLarge.scaled(factor),
+            titleMedium = base.titleMedium.scaled(factor),
+            titleSmall = base.titleSmall.scaled(factor),
+            bodyLarge = base.bodyLarge.scaled(factor),
+            bodyMedium = base.bodyMedium.scaled(factor),
+            bodySmall = base.bodySmall.scaled(factor),
+            labelLarge = base.labelLarge.scaled(factor),
+            labelMedium = base.labelMedium.scaled(factor),
+            labelSmall = base.labelSmall.scaled(factor),
+        )
+    }
 }
 
 @Composable
 fun LinkPilotTheme(
     darkTheme: Boolean = true,
+    fontSize: FontSize = FontSize.STANDARD,
     content: @Composable () -> Unit,
 ) {
     val colors = if (darkTheme) LinkPilotDarkColors else LinkPilotLightColors
+    val typography = remember(fontSize) { scaledTypography(fontSize) }
     MaterialTheme(
         colorScheme = colors,
-        typography = LinkPilotTypography,
+        typography = typography,
         shapes = LinkPilotShapes,
     ) {
         Surface(color = colors.background, content = content)

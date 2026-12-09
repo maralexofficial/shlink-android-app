@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -17,7 +18,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
@@ -150,5 +153,77 @@ fun StatusBanner(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
             style = MaterialTheme.typography.bodyMedium,
         )
+    }
+}
+
+/**
+ * Phase 2: severity of a global [AlertBanner]; selects the semantic
+ * container/content colors. Mirrors the tint scheme of [StatusBanner].
+ */
+enum class AlertKind {
+    ERROR,
+    WARNING,
+    INFO,
+    SUCCESS,
+}
+
+/**
+ * Phase 2: global dismissible banner, rendered by [MainNavigationShell] above
+ * the screen content (below the TopAppBar, next to [OfflineStatusBanner]).
+ * Unlike [StatusBanner] it always carries a dismiss action and never reports
+ * success state on its own — the snackbar owns transient confirmations.
+ */
+@Composable
+fun AlertBanner(
+    message: String,
+    kind: AlertKind,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val (container, content, tint) = when (kind) {
+        AlertKind.ERROR -> Triple(
+            MaterialTheme.colorScheme.errorContainer,
+            MaterialTheme.colorScheme.onErrorContainer,
+            MaterialTheme.colorScheme.error,
+        )
+        AlertKind.WARNING -> Triple(
+            MaterialTheme.colorScheme.tertiaryContainer,
+            MaterialTheme.colorScheme.onTertiaryContainer,
+            MaterialTheme.colorScheme.tertiary,
+        )
+        AlertKind.INFO -> Triple(
+            MaterialTheme.colorScheme.secondaryContainer,
+            MaterialTheme.colorScheme.onSecondaryContainer,
+            MaterialTheme.colorScheme.secondary,
+        )
+        AlertKind.SUCCESS -> Triple(
+            MaterialTheme.colorScheme.primaryContainer,
+            MaterialTheme.colorScheme.onPrimaryContainer,
+            MaterialTheme.colorScheme.primary,
+        )
+    }
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = container,
+        contentColor = content,
+        shape = MaterialTheme.shapes.medium,
+        border = BorderStroke(1.dp, tint.copy(alpha = 0.42f)),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 6.dp, end = 8.dp, bottom = 6.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = message,
+                modifier = Modifier.weight(1f).padding(end = 8.dp),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            // Plain "✕" instead of an icon resource: no icon dependency is
+            // added by this phase. The button has no text label by design.
+            TextButton(onClick = onDismiss) {
+                Text("✕", style = MaterialTheme.typography.titleMedium)
+            }
+        }
     }
 }

@@ -9,9 +9,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -19,15 +16,46 @@ import xyz.maralex.linkpilot.domain.shorturl.*
 import xyz.maralex.linkpilot.ShortUrlDisplaySettings
 import xyz.maralex.linkpilot.ShortUrlLayout
 
+// Phase 1 changes (see NOTES.md):
+// - The detail LinkPilotAlertDialog (state.selected block) is gone: tapping a
+//   card/list item now navigates via onOpenDetail to the full-screen
+//   ShortUrlDetailScreen instead of opening a dialog over the list.
+// - Deletion moved to the detail screen: deleteTarget and its dialog are
+//   removed here. The detail screen calls back into the shell, which wires
+//   onDelete to viewModel.delete + navigate back.
+// - The edit dialog stays here. An edit requested from the detail screen
+//   arrives as editRequest (set by the shell) and opens the same dialog.
+// - viewModel.open()/closeDetails() and state.selected are no longer used by
+//   this screen; the ViewModel itself is untouched (see NOTES.md).
+// - Feedback for list actions is owned by the shell: copy feedback comes
+//   via onCopyShortUrl, create/update/delete feedback via the ViewModel's
+//   feedbackEvents (Phase 2).
 @Composable
-fun ShortUrlsScreen(viewModel: ShortUrlsViewModel, displaySettings: ShortUrlDisplaySettings) {
+fun ShortUrlsScreen(
+    viewModel: ShortUrlsViewModel,
+    displaySettings: ShortUrlDisplaySettings,
+    onOpenDetail: (ShortUrl) -> Unit = {},
+    editRequest: ShortUrl? = null,
+    onEditRequestConsumed: () -> Unit = {},
+    // Merged (Phase 3): copy handler for the card/list copy button. The
+    // shell owns the clipboard write plus feedback; the default keeps
+    // existing call sites compiling.
+    onCopyShortUrl: (String) -> Unit = {},
+) {
     val strings = LocalLocaleStrings.current
     val state by viewModel.state.collectAsState()
     var showCreate by remember { mutableStateOf(false) }
     var editTarget by remember { mutableStateOf<ShortUrl?>(null) }
-    var deleteTarget by remember { mutableStateOf<ShortUrl?>(null) }
     LaunchedEffect(Unit) { viewModel.load() }
     LaunchedEffect(displaySettings.itemsPerPage) { viewModel.setItemsPerPage(displaySettings.itemsPerPage) }
+    // Phase 1: an edit requested from the detail screen opens the editor
+    // dialog here once the navigation has popped back to the list.
+    LaunchedEffect(editRequest) {
+        if (editRequest != null) {
+            editTarget = editRequest
+            onEditRequestConsumed()
+        }
+    }
 
     LazyVerticalGrid(
         columns = if (displaySettings.layout == ShortUrlLayout.LIST) GridCells.Fixed(1) else GridCells.Adaptive(minSize = 320.dp),
@@ -174,9 +202,9 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel, displaySettings: ShortUrlDisp
 
         items(state.items, key = { it.shortCode + (it.domain ?: "") }) { item ->
             if (displaySettings.layout == ShortUrlLayout.LIST) {
-                ShortUrlListItem(item) { viewModel.open(item) }
+                ShortUrlListItem(item, onCopyShortUrl = onCopyShortUrl) { onOpenDetail(item) }
             } else {
-                ShortUrlCard(item, showPreview = displaySettings.previewsEnabled) { viewModel.open(item) }
+                ShortUrlCard(item, showPreview = displaySettings.previewsEnabled, onCopyShortUrl = onCopyShortUrl) { onOpenDetail(item) }
             }
         }
 
@@ -209,108 +237,13 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel, displaySettings: ShortUrlDisp
         ShortUrlEditorDialog(
             title = strings["short_urls.create"],
             domains = state.availableDomains.map { it.domain },
+            // Phase 5: the wizard shows the resolved default domain, e.g.
+            // "Standard-Domain (s.maralex.xyz)", instead of the bare label.
+            defaultDomain = state.availableDomains.firstOrNull { it.isDefault }?.domain,
             tags = state.availableTags,
             saving = state.saving,
             onDismiss = { showCreate = false },
             onSave = { viewModel.create(it); showCreate = false },
-        )
-    }
-    state.selected?.let { selected ->
-        LinkPilotAlertDialog(
-            onDismissRequest = viewModel::closeDetails,
-            title = { Text(selected.title ?: selected.shortCode) },
-            text = {
-                Column(
-                    Modifier.fillMaxWidth().heightIn(max = 540.dp).verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    LinkPilotCard(
-                        contentPadding = 16.dp,
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    ) {
-                        Text(
-                            strings["short_urls.shortLinkLabel"],
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        SelectionContainer {
-                            Text(
-                                selected.shortUrl,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                        }
-                        Text(
-                            strings["short_urls.slugReadonly"],
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    LinkPilotCard(contentPadding = 16.dp, containerColor = MaterialTheme.colorScheme.surfaceVariant) {
-                        Text(strings["short_urls.destinationQuestion"], style = MaterialTheme.typography.titleSmall)
-                        SelectionContainer {
-                            Text(
-                                selected.longUrl,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                        }
-                        selected.domain?.let {
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                            Text(
-                                strings["short_urls.domainInfo"].replace("{domain}", it),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                    LinkPilotCard(contentPadding = 16.dp, containerColor = MaterialTheme.colorScheme.surfaceVariant) {
-                        Text(
-                            strings["short_urls.visitsLabel"],
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(
-                            selected.totalVisits.toString(),
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                    LinkPilotCard(contentPadding = 16.dp, containerColor = MaterialTheme.colorScheme.surfaceVariant) {
-                        Text(strings["short_urls.metadataHeading"], style = MaterialTheme.typography.titleSmall)
-                        Text(
-                            strings["short_urls.tagsInfo"].replace("{tags}", selected.tags.joinToString().ifBlank { "—" }),
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        selected.validSince?.let {
-                            Text(strings["short_urls.validSince"].replace("{date}", it), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        selected.validUntil?.let {
-                            Text(strings["short_urls.validUntil"].replace("{date}", it), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        selected.maxVisits?.let {
-                            Text(strings["short_urls.maxVisits"].replace("{count}", it.toString()), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        Text(
-                            strings["short_urls.created"].replace("{date}", selected.dateCreated),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                SecondaryActionButton(onClick = { editTarget = selected; viewModel.closeDetails() }) {
-                    Text(strings["short_urls.edit"])
-                }
-            },
-            dismissButton = {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    DestructiveActionButton(onClick = { deleteTarget = selected }) { Text(strings["short_urls.delete"]) }
-                    SecondaryActionButton(onClick = viewModel::closeDetails) { Text(strings["common.cancel"]) }
-                }
-            },
         )
     }
     editTarget?.let { selected ->
@@ -329,19 +262,6 @@ fun ShortUrlsScreen(viewModel: ShortUrlsViewModel, displaySettings: ShortUrlDisp
                 )
                 editTarget = null
             },
-        )
-    }
-    deleteTarget?.let { selected ->
-        LinkPilotAlertDialog(
-            onDismissRequest = { deleteTarget = null },
-            title = { Text(strings["short_urls.delete"]) },
-            text = { Text(strings["short_urls.confirmDelete"].replace("{url}", selected.shortUrl)) },
-            confirmButton = {
-                DestructiveActionButton(onClick = { viewModel.delete(selected); deleteTarget = null }) {
-                    Text(strings["short_urls.delete"], color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = { SecondaryActionButton(onClick = { deleteTarget = null }) { Text(strings["common.cancel"]) } },
         )
     }
 }

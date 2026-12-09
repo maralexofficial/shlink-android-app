@@ -36,5 +36,12 @@
     "previewsListHint": "In der Listenansicht sind Website-Vorschauen automatisch deaktiviert.",
     "itemsPerPage": "Einträge pro Seite",
     "itemsPerPageDescription": "Wie viele Short URLs pro Seite von Shlink geladen werden."
+  },
+  "fontSize": {
+    "title": "Schriftgröße",
+    "description": "Textgröße in der gesamten App anpassen.",
+    "compact": "Kompakt",
+    "standard": "Standard",
+    "large": "Groß"
   }
 }

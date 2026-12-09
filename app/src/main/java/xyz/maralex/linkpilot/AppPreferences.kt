@@ -43,6 +43,10 @@ class AppPreferences(context: Context) {
         AppLanguage.fromStorage(preferences[APP_LANGUAGE])
     }
 
+    val fontSize: Flow<FontSize> = store.data.map { preferences ->
+        FontSize.fromStorage(preferences[FONT_SIZE])
+    }
+
     val shortUrlDisplaySettings: Flow<ShortUrlDisplaySettings> = store.data.map { preferences ->
         ShortUrlDisplaySettings(
             layout = ShortUrlLayout.fromStorage(preferences[SHORT_URL_LAYOUT]),
@@ -57,6 +61,10 @@ class AppPreferences(context: Context) {
 
     suspend fun setThemeMode(mode: ThemeMode) {
         store.edit { preferences -> preferences[THEME_MODE] = mode.storageValue }
+    }
+
+    suspend fun setFontSize(value: FontSize) {
+        store.edit { preferences -> preferences[FONT_SIZE] = value.storageValue }
     }
 
     suspend fun setShortUrlLayout(layout: ShortUrlLayout) {
@@ -76,6 +84,7 @@ class AppPreferences(context: Context) {
     private companion object {
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val APP_LANGUAGE = stringPreferencesKey("app_language")
+        val FONT_SIZE = stringPreferencesKey("font_size")
         val SHORT_URL_LAYOUT = stringPreferencesKey("short_url_layout")
         val SHORT_URL_PREVIEWS = booleanPreferencesKey("short_url_previews_enabled")
         val SHORT_URL_PAGE_SIZE = intPreferencesKey("short_url_items_per_page")

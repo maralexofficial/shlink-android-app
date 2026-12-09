@@ -15,7 +15,15 @@ import xyz.maralex.linkpilot.LocalLocaleStrings
 import xyz.maralex.linkpilot.domain.shorturl.ShortUrl
 
 @Composable
-internal fun ShortUrlCard(item: ShortUrl, showPreview: Boolean, onClick: () -> Unit) {
+internal fun ShortUrlCard(
+    item: ShortUrl,
+    showPreview: Boolean,
+    onClick: () -> Unit,
+    // Copies the short URL; the parent owns the clipboard write plus feedback
+    // (see the ShortUrlsScreen wiring snippet in phase3/NOTES.md). Defaults to
+    // no-op so existing call sites keep compiling unchanged.
+    onCopyShortUrl: (String) -> Unit = {},
+) {
     val strings = LocalLocaleStrings.current
     LinkPilotCard(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
@@ -29,7 +37,22 @@ internal fun ShortUrlCard(item: ShortUrl, showPreview: Boolean, onClick: () -> U
             ) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Text(item.title ?: item.shortCode, style = MaterialTheme.typography.titleLarge)
-                    Text(item.shortUrl, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(
+                            item.shortUrl,
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        CopyIconButton(
+                            onClick = { onCopyShortUrl(item.shortUrl) },
+                            contentDescription = strings["common.copy"],
+                        )
+                    }
                 }
                 if (showPreview) UrlPreview(item.longUrl)
             }

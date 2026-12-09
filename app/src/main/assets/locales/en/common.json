@@ -11,6 +11,8 @@
   "offlineDescription": "API data cannot be refreshed right now.",
   "retry": "Try again",
   "cancel": "Cancel",
+  "copy": "Copy",
+  "close": "Close",
   "starting": "Starting LinkPilot",
   "loadingProfiles": "Loading saved Shlink instances.",
   "profilesLoadFailed": "Could not load instances",

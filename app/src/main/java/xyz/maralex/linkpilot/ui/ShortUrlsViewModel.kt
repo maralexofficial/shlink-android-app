@@ -6,8 +6,11 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import xyz.maralex.linkpilot.domain.connection.GetConnectionProfilesUseCase
@@ -43,6 +46,11 @@ class ShortUrlsViewModel(
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(ShortUrlsUiState())
     val state: StateFlow<ShortUrlsUiState> = mutableState.asStateFlow()
+    // Phase 2 feedback channel (see AppFeedback.kt). No replay: a message is
+    // shown only while the shell is collecting; one extra buffer slot absorbs
+    // the emit/show race so a single event is never lost to a slow collector.
+    private val mutableFeedbackEvents = MutableSharedFlow<AppFeedback>(replay = 0, extraBufferCapacity = 1)
+    val feedbackEvents: SharedFlow<AppFeedback> = mutableFeedbackEvents.asSharedFlow()
     private var loadJob: Job? = null
     private var detailJob: Job? = null
     private var metadataJob: Job? = null
@@ -225,19 +233,47 @@ class ShortUrlsViewModel(
         mutableState.value = mutableState.value.copy(selected = null)
     }
 
-    fun create(draft: ShortUrlDraft) = mutate { profileId ->
+    // Phase 2: every mutation reports its outcome as a locale-keyed feedback
+    // event. The error itself still lands in state.error exactly as before.
+    fun create(draft: ShortUrlDraft) = mutate(
+        onSuccessFeedback = AppFeedback.Message("feedback.shortUrlCreated"),
+        onFailureFeedback = AppFeedback.Message("feedback.saveFailed", isError = true),
+    ) { profileId ->
         createShortUrl(profileId, draft)
     }
 
-    fun update(shortCode: String, domain: String?, update: ShortUrlUpdate) = mutate { profileId ->
+    fun update(shortCode: String, domain: String?, update: ShortUrlUpdate) = mutate(
+        onSuccessFeedback = AppFeedback.Message("feedback.shortUrlUpdated"),
+        onFailureFeedback = AppFeedback.Message("feedback.saveFailed", isError = true),
+    ) { profileId ->
         updateShortUrl(profileId, shortCode, update, domain)
     }
 
-    fun delete(shortUrl: ShortUrl) = runMutation("DELETE_FAILED") { profileId ->
+    fun delete(shortUrl: ShortUrl) = runMutation(
+        fallback = "DELETE_FAILED",
+        onSuccessFeedback = AppFeedback.Message("feedback.shortUrlDeleted"),
+        onFailureFeedback = AppFeedback.Message("feedback.deleteFailed", isError = true),
+    ) { profileId ->
         deleteShortUrl(profileId, shortUrl.shortCode, shortUrl.domain)
     }
 
-    private fun mutate(action: suspend (String) -> ShortUrl) = runMutation { profileId ->
+    /**
+     * Emits one feedback event for the shell snackbar. Public so callers
+     * outside a mutation (e.g. future copy/share actions) can reuse the
+     * channel; the shell is the only collector.
+     */
+    suspend fun emitFeedback(feedback: AppFeedback) {
+        mutableFeedbackEvents.emit(feedback)
+    }
+
+    private fun mutate(
+        onSuccessFeedback: AppFeedback? = null,
+        onFailureFeedback: AppFeedback? = null,
+        action: suspend (String) -> ShortUrl,
+    ) = runMutation(
+        onSuccessFeedback = onSuccessFeedback,
+        onFailureFeedback = onFailureFeedback,
+    ) { profileId ->
         action(profileId)
         Unit
     }
@@ -247,7 +283,12 @@ class ShortUrlsViewModel(
      * cancelling a coroutine cannot guarantee that a non-idempotent HTTP request was not
      * already received and applied by Shlink.
      */
-    private fun runMutation(fallback: String = "SAVE_FAILED", action: suspend (String) -> Unit) {
+    private fun runMutation(
+        fallback: String = "SAVE_FAILED",
+        onSuccessFeedback: AppFeedback? = null,
+        onFailureFeedback: AppFeedback? = null,
+        action: suspend (String) -> Unit,
+    ) {
         val profileId = synchronized(this) {
             if (!mutationGate.tryAcquire()) return
             val selectedProfileId = mutableState.value.profileId
@@ -261,6 +302,7 @@ class ShortUrlsViewModel(
 
         viewModelScope.launch {
             var reloadAfterMutation = false
+            var outcome: AppFeedback? = null
             try {
                 val beforeWrite = getProfiles()
                 if (beforeWrite.activeProfileId != profileId ||
@@ -270,6 +312,7 @@ class ShortUrlsViewModel(
                     reloadAfterMutation = true
                 } else {
                     action(profileId)
+                    outcome = onSuccessFeedback
                     if (getProfiles().activeProfileId == profileId) {
                         mutableState.value = mutableState.value.copy(selected = null)
                     }
@@ -283,6 +326,7 @@ class ShortUrlsViewModel(
                     mutableState.value = mutableState.value.copy(
                         error = exception.toUiError(fallback),
                     )
+                    outcome = onFailureFeedback
                 }
             } finally {
                 synchronized(this@ShortUrlsViewModel) {
@@ -290,6 +334,10 @@ class ShortUrlsViewModel(
                     mutableState.value = mutableState.value.copy(saving = false)
                 }
             }
+
+            // Feedback is emitted after the lock is released, before the reload,
+            // so the snackbar is never blocked behind the list refresh.
+            outcome?.let { emitFeedback(it) }
 
             if (reloadAfterMutation) {
                 load(1)
@@ -300,4 +348,3 @@ class ShortUrlsViewModel(
 }
 
 private fun Exception.toUiError(fallback: String): String = ShortUrlUiErrorMapper.map(this, fallback)
-

@@ -1,0 +1,13 @@
+{
+  "languageChanged": "Sprache geändert",
+  "themeChanged": "Design geändert",
+  "fontSizeChanged": "Schriftgröße geändert",
+  "shortUrlCreated": "Kurz-URL erstellt",
+  "shortUrlUpdated": "Kurz-URL aktualisiert",
+  "shortUrlDeleted": "Kurz-URL gelöscht",
+  "saveFailed": "Speichern fehlgeschlagen",
+  "deleteFailed": "Löschen fehlgeschlagen",
+  "copiedShortUrl": "Kurz-URL kopiert",
+  "copiedLongUrl": "Ziel-URL kopiert",
+  "sharedShortUrl": "Kurzlink zum Teilen geöffnet"
+}

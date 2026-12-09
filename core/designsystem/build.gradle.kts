@@ -27,4 +27,6 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.material3)
+    // Phase 3: FontSizeScalingTest lives in this module.
+    testImplementation(libs.junit)
 }

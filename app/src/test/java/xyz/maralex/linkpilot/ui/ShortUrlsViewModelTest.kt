@@ -5,6 +5,8 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.coroutines.suspendCoroutine
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.advanceTimeBy
@@ -231,6 +233,92 @@ class ShortUrlsViewModelTest {
         assertEquals(listOf("profile-a"), repository.mutationProfileIds)
         assertEquals("profile-b", viewModel.state.value.profileId)
         assertEquals(false, viewModel.state.value.saving)
+    }
+
+    // ---- Phase 2 feedback tests ----
+    // The feedback flow is collected with backgroundScope so no event is
+    // missed between the mutation and the assertion. The existing fakes are
+    // reused unchanged; the only new behaviour under test is the emit.
+
+    @Test
+    fun createEmitsShortUrlCreatedFeedback() = runTest(dispatcher) {
+        val received = mutableListOf<AppFeedback>()
+        backgroundScope.launch { viewModel.feedbackEvents.toList(received) }
+        viewModel.load()
+        advanceUntilIdle()
+
+        viewModel.create(ShortUrlDraft(longUrl = "https://destination.example/new"))
+        advanceUntilIdle()
+
+        assertEquals(listOf(AppFeedback.Message("feedback.shortUrlCreated")), received)
+    }
+
+    @Test
+    fun updateEmitsShortUrlUpdatedFeedback() = runTest(dispatcher) {
+        val received = mutableListOf<AppFeedback>()
+        backgroundScope.launch { viewModel.feedbackEvents.toList(received) }
+        viewModel.load()
+        advanceUntilIdle()
+
+        viewModel.update("current", null, ShortUrlUpdate(title = "Updated"))
+        advanceUntilIdle()
+
+        assertEquals(listOf(AppFeedback.Message("feedback.shortUrlUpdated")), received)
+    }
+
+    @Test
+    fun deleteEmitsShortUrlDeletedFeedback() = runTest(dispatcher) {
+        val received = mutableListOf<AppFeedback>()
+        backgroundScope.launch { viewModel.feedbackEvents.toList(received) }
+        viewModel.load()
+        advanceUntilIdle()
+
+        viewModel.delete(shortUrl("current"))
+        advanceUntilIdle()
+
+        assertEquals(listOf(AppFeedback.Message("feedback.shortUrlDeleted")), received)
+    }
+
+    @Test
+    fun failedCreateEmitsSaveFailedErrorFeedbackAndKeepsErrorState() = runTest(dispatcher) {
+        val received = mutableListOf<AppFeedback>()
+        backgroundScope.launch { viewModel.feedbackEvents.toList(received) }
+        viewModel.load()
+        advanceUntilIdle()
+        repository.failNextMutation = true
+
+        viewModel.create(ShortUrlDraft(longUrl = "https://destination.example/new"))
+        advanceUntilIdle()
+
+        assertEquals(listOf(AppFeedback.Message("feedback.saveFailed", isError = true)), received)
+        // The existing error String state is untouched by this phase.
+        assertEquals("SAVE_FAILED", viewModel.state.value.error)
+    }
+
+    @Test
+    fun failedDeleteEmitsDeleteFailedErrorFeedbackAndKeepsErrorState() = runTest(dispatcher) {
+        val received = mutableListOf<AppFeedback>()
+        backgroundScope.launch { viewModel.feedbackEvents.toList(received) }
+        viewModel.load()
+        advanceUntilIdle()
+        repository.failNextMutation = true
+
+        viewModel.delete(shortUrl("current"))
+        advanceUntilIdle()
+
+        assertEquals(listOf(AppFeedback.Message("feedback.deleteFailed", isError = true)), received)
+        assertEquals("DELETE_FAILED", viewModel.state.value.error)
+    }
+
+    @Test
+    fun emitFeedbackExposesTheChannelDirectly() = runTest(dispatcher) {
+        val received = mutableListOf<AppFeedback>()
+        backgroundScope.launch { viewModel.feedbackEvents.toList(received) }
+
+        viewModel.emitFeedback(AppFeedback.Message("feedback.languageChanged"))
+        advanceUntilIdle()
+
+        assertEquals(listOf(AppFeedback.Message("feedback.languageChanged")), received)
     }
 
     @Test

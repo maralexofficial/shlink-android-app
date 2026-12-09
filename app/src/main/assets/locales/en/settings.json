@@ -36,5 +36,12 @@
     "previewsListHint": "Website previews are automatically disabled in list view.",
     "itemsPerPage": "Items per page",
     "itemsPerPageDescription": "How many short URLs are loaded per page from Shlink."
+  },
+  "fontSize": {
+    "title": "Font size",
+    "description": "Adjust the text size across the app.",
+    "compact": "Compact",
+    "standard": "Standard",
+    "large": "Large"
   }
 }

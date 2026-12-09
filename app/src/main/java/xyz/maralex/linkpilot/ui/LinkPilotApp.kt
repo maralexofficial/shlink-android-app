@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import xyz.maralex.linkpilot.AppLanguage
+import xyz.maralex.linkpilot.FontSize
 import xyz.maralex.linkpilot.LocaleStrings
 import xyz.maralex.linkpilot.ShortUrlDisplaySettings
 import xyz.maralex.linkpilot.ShortUrlLayout
@@ -15,6 +16,7 @@ fun LinkPilotApp(
     shortUrlsViewModel: ShortUrlsViewModel,
     themeMode: ThemeMode,
     appLanguage: AppLanguage,
+    fontSize: FontSize,
     localeStrings: LocaleStrings,
     shortUrlDisplaySettings: ShortUrlDisplaySettings,
     onShortUrlLayoutChange: (ShortUrlLayout) -> Unit,
@@ -22,6 +24,7 @@ fun LinkPilotApp(
     onShortUrlItemsPerPageChange: (Int) -> Unit,
     onAppLanguageChange: (AppLanguage) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
+    onFontSizeChange: (FontSize) -> Unit,
 ) {
     val strings = xyz.maralex.linkpilot.LocalLocaleStrings.current
     val connectionState by connectionViewModel.state.collectAsState()
@@ -52,6 +55,7 @@ fun LinkPilotApp(
             activeProfile = connectionState.profiles.firstOrNull { it.id == connectionState.activeProfileId },
             themeMode = themeMode,
             appLanguage = appLanguage,
+            fontSize = fontSize,
             localeStrings = localeStrings,
             shortUrlDisplaySettings = shortUrlDisplaySettings,
             onShortUrlLayoutChange = onShortUrlLayoutChange,
@@ -59,6 +63,7 @@ fun LinkPilotApp(
             onShortUrlItemsPerPageChange = onShortUrlItemsPerPageChange,
             onAppLanguageChange = onAppLanguageChange,
             onThemeModeChange = onThemeModeChange,
+            onFontSizeChange = onFontSizeChange,
         )
     }
 }

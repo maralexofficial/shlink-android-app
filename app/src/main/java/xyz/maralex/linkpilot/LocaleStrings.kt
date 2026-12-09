@@ -20,6 +20,10 @@ class LocaleStrings private constructor(private val values: Map<String, String>)
             "tags.json",
             "first_run.json",
             "short_urls.json",
+            // Phase 2: feedback messages (snackbar confirmations and errors).
+            "feedback.json",
+            // Phase 4: QR code labels.
+            "qr.json",
         )
 
         fun load(assets: AssetManager, language: String): LocaleStrings {

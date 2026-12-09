@@ -11,6 +11,8 @@
   "offlineDescription": "API-Daten können derzeit nicht aktualisiert werden.",
   "retry": "Erneut versuchen",
   "cancel": "Abbrechen",
+  "copy": "Kopieren",
+  "close": "Schließen",
   "starting": "LinkPilot wird gestartet",
   "loadingProfiles": "Gespeicherte Shlink-Instanzen werden geladen.",
   "profilesLoadFailed": "Instanzen konnten nicht geladen werden",

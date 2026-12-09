@@ -2,6 +2,7 @@ package xyz.maralex.linkpilot.ui
 
 import xyz.maralex.linkpilot.ThemeMode
 import xyz.maralex.linkpilot.AppLanguage
+import xyz.maralex.linkpilot.FontSize
 import xyz.maralex.linkpilot.LocaleStrings
 import xyz.maralex.linkpilot.ShortUrlDisplaySettings
 import xyz.maralex.linkpilot.ShortUrlLayout
@@ -27,11 +28,16 @@ fun SettingsScreen(
     onThemeModeChange: (ThemeMode) -> Unit,
     appLanguage: AppLanguage,
     onAppLanguageChange: (AppLanguage) -> Unit,
+    fontSize: FontSize,
+    onFontSizeChange: (FontSize) -> Unit,
     shortUrlDisplaySettings: ShortUrlDisplaySettings,
     onShortUrlLayoutChange: (ShortUrlLayout) -> Unit,
     onShortUrlPreviewsChange: (Boolean) -> Unit,
     onShortUrlItemsPerPageChange: (Int) -> Unit,
     strings: LocaleStrings,
+    // Phase 2 feedback channel (shared with Phase 2): emitted on font-size change;
+    // the display host is owned by Phase 2. Default no-op until Phase 2 wires it.
+    onFeedback: (AppFeedback) -> Unit = {},
 ) {
     var selectedTab by remember { mutableStateOf(SettingsTab.GENERAL) }
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -110,8 +116,25 @@ fun SettingsScreen(
 
             when (selectedTab) {
                 SettingsTab.GENERAL -> GeneralSettingsContent(shortUrlDisplaySettings, onShortUrlLayoutChange, onShortUrlPreviewsChange, onShortUrlItemsPerPageChange, strings)
-                SettingsTab.APPEARANCE -> AppearanceSettingsContent(themeMode, onThemeModeChange, strings)
-                SettingsTab.LANGUAGE -> LanguageSettingsContent(appLanguage, onAppLanguageChange, strings)
+                // Merged (Phase 2 + Phase 3): theme/language changes emit a
+                // snackbar confirmation via onFeedback, exactly like the
+                // font-size change below does.
+                SettingsTab.APPEARANCE -> AppearanceSettingsContent(
+                    themeMode,
+                    onThemeModeChange = { mode ->
+                        onThemeModeChange(mode)
+                        onFeedback(AppFeedback.Message("feedback.themeChanged"))
+                    },
+                    fontSize, onFontSizeChange, onFeedback, strings,
+                )
+                SettingsTab.LANGUAGE -> LanguageSettingsContent(
+                    appLanguage,
+                    onAppLanguageChange = { language ->
+                        onAppLanguageChange(language)
+                        onFeedback(AppFeedback.Message("feedback.languageChanged"))
+                    },
+                    strings,
+                )
                 SettingsTab.ABOUT -> AboutSettingsContent(strings)
             }
         }
@@ -178,6 +201,9 @@ private fun GeneralSettingsContent(
 private fun AppearanceSettingsContent(
     themeMode: ThemeMode,
     onThemeModeChange: (ThemeMode) -> Unit,
+    fontSize: FontSize,
+    onFontSizeChange: (FontSize) -> Unit,
+    onFeedback: (AppFeedback) -> Unit,
     strings: LocaleStrings,
 ) {
     SettingsCard {
@@ -216,6 +242,42 @@ private fun AppearanceSettingsContent(
                         )
                     }
                 }
+            }
+        }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Text(strings["settings.fontSize.title"], style = MaterialTheme.typography.titleMedium)
+        Text(
+            strings["settings.fontSize.description"],
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        listOf(
+            FontSize.COMPACT to strings["settings.fontSize.compact"],
+            FontSize.STANDARD to strings["settings.fontSize.standard"],
+            FontSize.LARGE to strings["settings.fontSize.large"],
+        ).forEach { (size, label) ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        if (size != fontSize) {
+                            onFontSizeChange(size)
+                            onFeedback(AppFeedback.Message("feedback.fontSizeChanged"))
+                        }
+                    }
+                    .padding(vertical = 5.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            ) {
+                RadioButton(
+                    selected = fontSize == size,
+                    onClick = {
+                        if (size != fontSize) {
+                            onFontSizeChange(size)
+                            onFeedback(AppFeedback.Message("feedback.fontSizeChanged"))
+                        }
+                    },
+                )
+                Text(label, modifier = Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleMedium)
             }
         }
     }
