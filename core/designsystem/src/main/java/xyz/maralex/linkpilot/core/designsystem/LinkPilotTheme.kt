@@ -110,7 +110,11 @@ fun scaledTypography(fontSize: FontSize): Typography {
             displayMedium = base.displayMedium.scaled(factor),
             displaySmall = base.displaySmall.scaled(factor),
             headlineLarge = base.headlineLarge.copy(
-                fontSize = minOf(scaleFontSize(base.headlineLarge.fontSize, factor), MaxHeadlineLarge),
+                // TextUnit is not Comparable, so cap on the raw sp value.
+                fontSize = minOf(
+                    scaleFontSize(base.headlineLarge.fontSize, factor).value,
+                    MaxHeadlineLarge.value,
+                ).sp,
             ),
             headlineMedium = base.headlineMedium.scaled(factor),
             headlineSmall = base.headlineSmall.scaled(factor),
