@@ -239,6 +239,13 @@ class ShortUrlsViewModelTest {
     // The feedback flow is collected with backgroundScope so no event is
     // missed between the mutation and the assertion. The existing fakes are
     // reused unchanged; the only new behaviour under test is the emit.
+    //
+    // SharedFlow scheduling note: feedbackEvents is replay = 0, so an emit
+    // with no subscriber yet is dropped — subscribe (runCurrent) before
+    // emitting. And a single buffered emit is not delivered to the collector
+    // by advanceUntilIdle() alone under StandardTestDispatcher; a following
+    // runCurrent() flushes it. (In the app this is a non-issue: on a real
+    // dispatcher the emit reaches the shell's collector immediately.)
 
     @Test
     fun createEmitsShortUrlCreatedFeedback() = runTest(dispatcher) {
@@ -249,6 +256,7 @@ class ShortUrlsViewModelTest {
 
         viewModel.create(ShortUrlDraft(longUrl = "https://destination.example/new"))
         advanceUntilIdle()
+        runCurrent()
 
         assertEquals(listOf(AppFeedback.Message("feedback.shortUrlCreated")), received)
     }
@@ -262,6 +270,7 @@ class ShortUrlsViewModelTest {
 
         viewModel.update("current", null, ShortUrlUpdate(title = "Updated"))
         advanceUntilIdle()
+        runCurrent()
 
         assertEquals(listOf(AppFeedback.Message("feedback.shortUrlUpdated")), received)
     }
@@ -275,6 +284,7 @@ class ShortUrlsViewModelTest {
 
         viewModel.delete(shortUrl("current"))
         advanceUntilIdle()
+        runCurrent()
 
         assertEquals(listOf(AppFeedback.Message("feedback.shortUrlDeleted")), received)
     }
@@ -289,6 +299,7 @@ class ShortUrlsViewModelTest {
 
         viewModel.create(ShortUrlDraft(longUrl = "https://destination.example/new"))
         advanceUntilIdle()
+        runCurrent()
 
         assertEquals(listOf(AppFeedback.Message("feedback.saveFailed", isError = true)), received)
         // The existing error String state is untouched by this phase.
@@ -305,6 +316,7 @@ class ShortUrlsViewModelTest {
 
         viewModel.delete(shortUrl("current"))
         advanceUntilIdle()
+        runCurrent()
 
         assertEquals(listOf(AppFeedback.Message("feedback.deleteFailed", isError = true)), received)
         assertEquals("DELETE_FAILED", viewModel.state.value.error)
@@ -314,9 +326,11 @@ class ShortUrlsViewModelTest {
     fun emitFeedbackExposesTheChannelDirectly() = runTest(dispatcher) {
         val received = mutableListOf<AppFeedback>()
         backgroundScope.launch { viewModel.feedbackEvents.toList(received) }
+        runCurrent() // subscribe first: with replay = 0 an emit with no subscriber is dropped
 
         viewModel.emitFeedback(AppFeedback.Message("feedback.languageChanged"))
         advanceUntilIdle()
+        runCurrent() // deliver the buffered emit to the collector
 
         assertEquals(listOf(AppFeedback.Message("feedback.languageChanged")), received)
     }
