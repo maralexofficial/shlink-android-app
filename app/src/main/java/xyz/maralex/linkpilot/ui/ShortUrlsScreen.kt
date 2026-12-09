@@ -202,9 +202,9 @@ fun ShortUrlsScreen(
 
         items(state.items, key = { it.shortCode + (it.domain ?: "") }) { item ->
             if (displaySettings.layout == ShortUrlLayout.LIST) {
-                ShortUrlListItem(item, onCopyShortUrl = onCopyShortUrl) { onOpenDetail(item) }
+                ShortUrlListItem(item, onClick = { onOpenDetail(item) }, onCopyShortUrl = onCopyShortUrl)
             } else {
-                ShortUrlCard(item, showPreview = displaySettings.previewsEnabled, onCopyShortUrl = onCopyShortUrl) { onOpenDetail(item) }
+                ShortUrlCard(item, showPreview = displaySettings.previewsEnabled, onClick = { onOpenDetail(item) }, onCopyShortUrl = onCopyShortUrl)
             }
         }
 
