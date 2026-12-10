@@ -1,6 +1,7 @@
 package xyz.maralex.linkpilot.ui
 
 import xyz.maralex.linkpilot.LocalLocaleStrings
+import xyz.maralex.linkpilot.LocaleStrings
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.CircularProgressIndicator
@@ -30,6 +31,19 @@ import xyz.maralex.linkpilot.ShortUrlLayout
 // - Feedback for list actions is owned by the shell: copy feedback comes
 //   via onCopyShortUrl, create/update/delete feedback via the ViewModel's
 //   feedbackEvents (Phase 2).
+// - sortLabel is declared before the composable that uses it: a local fun
+//   called before its declaration broke CI once ("unresolved reference"),
+//   so every helper used below is declared up here.
+/** Locale label for a sort order; shared by the sort button and the sort dialog. */
+private fun sortLabel(sort: ShortUrlSort, strings: LocaleStrings): String = when (sort) {
+    ShortUrlSort.NEWEST -> strings["short_urls.sortNewest"]
+    ShortUrlSort.OLDEST -> strings["short_urls.sortOldest"]
+    ShortUrlSort.MOST_VISITED -> strings["short_urls.sortMostVisited"]
+    ShortUrlSort.LEAST_VISITED -> strings["short_urls.sortLeastVisited"]
+    ShortUrlSort.SHORT_CODE_ASC -> strings["short_urls.sortShortCodeAsc"]
+    ShortUrlSort.SHORT_CODE_DESC -> strings["short_urls.sortShortCodeDesc"]
+}
+
 @Composable
 fun ShortUrlsScreen(
     viewModel: ShortUrlsViewModel,
@@ -46,6 +60,8 @@ fun ShortUrlsScreen(
     val state by viewModel.state.collectAsState()
     var showCreate by remember { mutableStateOf(false) }
     var editTarget by remember { mutableStateOf<ShortUrl?>(null) }
+    var showSortDialog by remember { mutableStateOf(false) }
+    var showFilterDialog by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { viewModel.load() }
     LaunchedEffect(displaySettings.itemsPerPage) { viewModel.setItemsPerPage(displaySettings.itemsPerPage) }
     // Phase 1: an edit requested from the detail screen opens the editor
@@ -97,6 +113,21 @@ fun ShortUrlsScreen(
                     singleLine = true,
                     shape = MaterialTheme.shapes.large,
                 )
+                // Sort and filter sit under the search field: sorting is
+                // server-side (ShortUrlQuery.orderBy), the filter dialog
+                // reuses the ViewModel's domain/tag filters, also server-side.
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SecondaryActionButton(onClick = { showSortDialog = true }, modifier = Modifier.weight(1f)) {
+                        Text(sortLabel(state.sortOrder, strings))
+                    }
+                    SecondaryActionButton(onClick = { showFilterDialog = true }, modifier = Modifier.weight(1f)) {
+                        val activeFilterCount = (if (state.domain != null) 1 else 0) + state.tags.size
+                        Text(
+                            if (activeFilterCount > 0) "${strings["short_urls.filter"]} ($activeFilterCount)"
+                            else strings["short_urls.filter"],
+                        )
+                    }
+                }
                 if (state.domain != null || state.tags.isNotEmpty()) {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
@@ -187,13 +218,29 @@ fun ShortUrlsScreen(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 ) {
                     Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(strings["short_urls.emptyTitle"], style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            strings["short_urls.emptyDescription"],
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Button(onClick = { showCreate = true }, enabled = state.profileId != null) {
-                            Text(strings["short_urls.create"])
+                        if (state.hasActiveSearchOrFilter) {
+                            // Search or filters narrowed the list to nothing:
+                            // this is not an empty instance, so offer a reset
+                            // instead of the "create your first link" card.
+                            Text(strings["short_urls.noResultsTitle"], style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                strings["short_urls.noResultsDescription"],
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            SecondaryActionButton(onClick = {
+                                viewModel.search("")
+                                viewModel.filterDomain(null)
+                                viewModel.filterTags(emptyList())
+                            }) { Text(strings["short_urls.reset"]) }
+                        } else {
+                            Text(strings["short_urls.emptyTitle"], style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                strings["short_urls.emptyDescription"],
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Button(onClick = { showCreate = true }, enabled = state.profileId != null) {
+                                Text(strings["short_urls.create"])
+                            }
                         }
                     }
                 }
@@ -262,6 +309,74 @@ fun ShortUrlsScreen(
                 )
                 editTarget = null
             },
+        )
+    }
+
+    if (showSortDialog) {
+        LinkPilotAlertDialog(
+            onDismissRequest = { showSortDialog = false },
+            title = { Text(strings["short_urls.sort"]) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    ShortUrlSort.entries.forEach { sort ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(
+                                selected = state.sortOrder == sort,
+                                onClick = {
+                                    viewModel.setSortOrder(sort)
+                                    showSortDialog = false
+                                },
+                            )
+                            Text(sortLabel(sort, strings))
+                        }
+                    }
+                    SecondaryActionButton(modifier = Modifier.fillMaxWidth(), onClick = { showSortDialog = false }) { Text(strings["common.cancel"]) }
+                }
+            },
+            confirmButton = {},
+            dismissButton = null,
+        )
+    }
+
+    if (showFilterDialog) {
+        LinkPilotAlertDialog(
+            onDismissRequest = { showFilterDialog = false },
+            title = { Text(strings["short_urls.filter"]) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(strings["short_urls.domainLabel"], style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = state.domain == null, onClick = { viewModel.filterDomain(null) })
+                        Text(strings["short_urls.allDomains"])
+                    }
+                    state.availableDomains.forEach { shlinkDomain ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(selected = state.domain == shlinkDomain.domain, onClick = { viewModel.filterDomain(shlinkDomain.domain) })
+                            Text(
+                                if (shlinkDomain.isDefault) "${shlinkDomain.domain} (${strings["short_urls.defaultDomain"]})"
+                                else shlinkDomain.domain,
+                            )
+                        }
+                    }
+                    if (state.availableTags.isNotEmpty()) {
+                        Text(strings["short_urls.filterTagsLabel"], style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        state.availableTags.forEach { tag ->
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(
+                                    checked = tag in state.tags,
+                                    onCheckedChange = { checked ->
+                                        viewModel.filterTags(if (checked) state.tags + tag else state.tags - tag)
+                                    },
+                                )
+                                Text(tag)
+                            }
+                        }
+                    }
+                    SecondaryActionButton(modifier = Modifier.fillMaxWidth(), onClick = { showFilterDialog = false }) { Text(strings["common.cancel"]) }
+                }
+            },
+            confirmButton = {},
+            dismissButton = null,
         )
     }
 }

@@ -28,6 +28,8 @@ data class ShortUrlsUiState(
     val searchTerm: String = "",
     val domain: String? = null,
     val tags: List<String> = emptyList(),
+    /** Server-side list sort order, sent as ShortUrlQuery.orderBy. */
+    val sortOrder: ShortUrlSort = ShortUrlSort.NEWEST,
     val availableDomains: List<ShlinkDomain> = emptyList(),
     val availableTags: List<String> = emptyList(),
     val loading: Boolean = false,
@@ -46,7 +48,15 @@ data class ShortUrlsUiState(
     val visits: ShortUrlVisitsUiState = ShortUrlVisitsUiState.Idle,
     /** Dashboard weekly top links, loaded once per profile. */
     val weeklyTopLinks: WeeklyTopLinksUiState = WeeklyTopLinksUiState(),
-)
+) {
+    /**
+     * True when the user narrowed the list with a search term or a
+     * domain/tag filter. The list screen uses it for the "no results"
+     * empty state instead of the "no links yet" one.
+     */
+    val hasActiveSearchOrFilter: Boolean
+        get() = searchTerm.isNotBlank() || domain != null || tags.isNotEmpty()
+}
 
 /** Loading state of the per-link visit history on the detail screen. */
 sealed interface ShortUrlVisitsUiState {
@@ -120,6 +130,7 @@ class ShortUrlsViewModel(
                         searchTerm = previous.searchTerm,
                         domain = previous.domain,
                         tags = previous.tags,
+                        sortOrder = previous.sortOrder,
                         itemsPerPage = configuredItemsPerPage,
                         loading = true,
                     )
@@ -131,6 +142,7 @@ class ShortUrlsViewModel(
                     searchTerm = current.searchTerm,
                     tags = current.tags,
                     domain = current.domain,
+                    orderBy = current.sortOrder.orderBy,
                 )
                 val defaultDomain = current.availableDomains.firstOrNull { it.isDefault }?.domain
                 val result = if (current.domain != null && current.domain == defaultDomain) {
@@ -238,6 +250,17 @@ class ShortUrlsViewModel(
     fun filterTags(value: List<String>) {
         searchJob?.cancel()
         mutableState.value = mutableState.value.copy(tags = value.distinct())
+        load(1)
+    }
+
+    /**
+     * Changes the list sort order (server-side via ShortUrlQuery.orderBy)
+     * and reloads from page 1. Re-selecting the current order is a no-op,
+     * so tapping it again never costs another request.
+     */
+    fun setSortOrder(sort: ShortUrlSort) {
+        if (mutableState.value.sortOrder == sort) return
+        mutableState.value = mutableState.value.copy(sortOrder = sort)
         load(1)
     }
 

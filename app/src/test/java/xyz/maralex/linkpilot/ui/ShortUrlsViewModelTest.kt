@@ -20,6 +20,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -87,6 +88,61 @@ class ShortUrlsViewModelTest {
 
         assertEquals(1, repository.listCalls)
         assertEquals("link", repository.lastQuery?.searchTerm)
+    }
+
+    @Test
+    fun listUsesNewestFirstByDefault() = runTest(dispatcher) {
+        viewModel.load()
+        advanceUntilIdle()
+
+        assertEquals(ShortUrlSort.NEWEST, viewModel.state.value.sortOrder)
+        assertEquals("dateCreated-DESC", repository.lastQuery?.orderBy)
+    }
+
+    @Test
+    fun setSortOrderReloadsListFromPageOneWithServerOrderBy() = runTest(dispatcher) {
+        viewModel.load()
+        advanceUntilIdle()
+        val callsBefore = repository.listCalls
+
+        viewModel.setSortOrder(ShortUrlSort.MOST_VISITED)
+        advanceUntilIdle()
+
+        assertEquals(ShortUrlSort.MOST_VISITED, viewModel.state.value.sortOrder)
+        assertEquals("visits-DESC", repository.lastQuery?.orderBy)
+        assertEquals(1, repository.lastQuery?.page)
+        assertEquals(callsBefore + 1, repository.listCalls)
+    }
+
+    @Test
+    fun setSortOrderWithSameOrderDoesNotReload() = runTest(dispatcher) {
+        viewModel.load()
+        advanceUntilIdle()
+        val callsBefore = repository.listCalls
+
+        viewModel.setSortOrder(ShortUrlSort.NEWEST)
+        advanceUntilIdle()
+
+        assertEquals(callsBefore, repository.listCalls)
+        assertEquals("dateCreated-DESC", repository.lastQuery?.orderBy)
+    }
+
+    @Test
+    fun hasActiveSearchOrFilterReflectsSearchAndFilters() = runTest(dispatcher) {
+        assertFalse(viewModel.state.value.hasActiveSearchOrFilter)
+
+        viewModel.search("link")
+        assertTrue(viewModel.state.value.hasActiveSearchOrFilter)
+
+        viewModel.search("")
+        assertFalse(viewModel.state.value.hasActiveSearchOrFilter)
+
+        viewModel.filterTags(listOf("news"))
+        assertTrue(viewModel.state.value.hasActiveSearchOrFilter)
+
+        viewModel.filterTags(emptyList())
+        assertFalse(viewModel.state.value.hasActiveSearchOrFilter)
+        advanceUntilIdle()
     }
 
     @Test
