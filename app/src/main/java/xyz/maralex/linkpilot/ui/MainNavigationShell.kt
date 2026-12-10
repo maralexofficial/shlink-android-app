@@ -120,6 +120,17 @@ internal fun MainNavigationShell(
         }
     }
 
+    // Declared before the LaunchedEffect blocks below: a local function
+    // cannot be called before its declaration, and the share-intent effect
+    // navigates to the new detail screen (that forward reference broke
+    // :app:compileDebugKotlin and :app:compileReleaseKotlin in CI).
+    fun navigate(target: AppDestination) {
+        if (navigationState.current != target) {
+            navigationState = navigationState.navigate(target)
+        }
+        scope.launch { drawerState.close() }
+    }
+
     LaunchedEffect(Unit) {
         shortUrlsViewModel.feedbackEvents.collect { feedback ->
             snackbarHostState.showSnackbar(feedback.resolve(strings))
@@ -166,12 +177,6 @@ internal fun MainNavigationShell(
         AppDestination.INSTANCE_SETTINGS -> strings["navigation.instanceSettings"]
         AppDestination.SETTINGS -> strings["navigation.settings"]
         is AppDestination.ShortUrlDetail -> strings["short_urls.detailTitle"]
-    }
-    fun navigate(target: AppDestination) {
-        if (navigationState.current != target) {
-            navigationState = navigationState.navigate(target)
-        }
-        scope.launch { drawerState.close() }
     }
 
     AppNavigationDrawer(
