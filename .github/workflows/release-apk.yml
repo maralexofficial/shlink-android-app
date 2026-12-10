@@ -98,7 +98,9 @@ jobs:
           test -s "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | grep -F "package: name='xyz.maralex.linkpilot'"
-          sha256sum "$APK" > SHA256SUMS
+          # The published asset is named LinkPilot.apk, not app-release.apk.
+          cp "$APK" LinkPilot.apk
+          sha256sum LinkPilot.apk > SHA256SUMS
           cat SHA256SUMS
 
       - name: Upload signed Release APK
@@ -106,7 +108,7 @@ jobs:
         with:
           name: linkpilot-release-apk-${{ github.run_number }}
           path: |
-            app/build/outputs/apk/release/app-release.apk
+            LinkPilot.apk
             SHA256SUMS
           if-no-files-found: error
           retention-days: 30
@@ -118,7 +120,7 @@ jobs:
         run: |
           set -euo pipefail
           assets=(
-            "app/build/outputs/apk/release/app-release.apk"
+            "LinkPilot.apk"
             "SHA256SUMS"
           )
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
