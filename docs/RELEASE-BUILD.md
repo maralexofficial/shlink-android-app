@@ -1,7 +1,7 @@
 # LinkPilot – Release APK und Signing
 
 **Status:** Tag-getriebener Release-Workflow eingerichtet (Vorbild docker-watchdog); erfolgreicher signierter Release-Lauf noch nachzuweisen.  
-**Distribution:** Signierte APK als GitHub Release (APK + SHA256SUMS) und zusätzlich als GitHub Actions Workflow-Artefakt. Keine AAB-Erstellung, kein npm-Paket, kein Docker-Image und kein Store-Upload.
+**Distribution:** Signierte APK als GitHub Release (`LinkPilot.apk` + SHA256SUMS) und zusätzlich als GitHub Actions Workflow-Artefakt. Keine AAB-Erstellung, kein npm-Paket, kein Docker-Image und kein Store-Upload.
 
 ## Signing-Entscheidung (Phase 7.2)
 
@@ -33,7 +33,7 @@ Der bestehende DEBUG-Workflow bleibt erhalten:
 3. APK-Signatur und Application-ID werden geprüft.
 4. Die signierte DEBUG APK wird als GitHub Actions Artefakt bereitgestellt (14 Tage Aufbewahrung).
 
-Workflow-Datei: `.github/workflows/debug-build.yml`
+Workflow-Datei: `.github/workflows/debug-apk.yml`
 
 ## Release APK
 
@@ -45,9 +45,9 @@ Der Release-Workflow erzeugt ausschließlich eine installierbare, signierte APK 
 4. Der Workflow führt `clean assembleRelease` aus.
 5. `app/build/outputs/apk/release/app-release.apk` wird mit `apksigner` geprüft.
 6. Die Paket-ID `xyz.maralex.linkpilot` wird geprüft.
-7. SHA-256-Prüfsumme wird als `SHA256SUMS` erstellt.
-8. APK und `SHA256SUMS` werden als GitHub Actions Artefakt bereitgestellt (30 Tage Aufbewahrung).
-9. Der Workflow erstellt das GitHub Release `vX.Y.Z` mit APK und `SHA256SUMS` als Assets (Release Notes werden aus den Commits seit dem vorherigen Tag erzeugt). Existiert das Release bereits, werden die Assets ersetzt.
+7. Die APK wird zu `LinkPilot.apk` umbenannt und die SHA-256-Prüfsumme als `SHA256SUMS` erstellt.
+8. `LinkPilot.apk` und `SHA256SUMS` werden als GitHub Actions Artefakt bereitgestellt (30 Tage Aufbewahrung).
+9. Der Workflow erstellt das GitHub Release `vX.Y.Z` mit `LinkPilot.apk` und `SHA256SUMS` als Assets (Release Notes werden aus den Commits seit dem vorherigen Tag erzeugt). Existiert das Release bereits, werden die Assets ersetzt.
 
 Alternativ kann ein bereits existierender Tag manuell veröffentlicht werden: Actions → **Release** → Run workflow → `release_tag` (z. B. `v0.2.0`) eintragen.
 
@@ -59,7 +59,7 @@ Der normale CI-Workflow validiert Unit-Tests, Lint, DEBUG-APK-Assembly und Relea
 
 ## Versionierung und Installation
 
-Aktueller Ausgangspunkt: `versionCode = 1`, `versionName = 0.1.0`.
+Aktueller Ausgangspunkt: `versionCode = 2`, `versionName = 1.0.0`.
 
 Vor jeder offiziellen Veröffentlichung:
 - `versionCode` strikt monoton erhöhen.

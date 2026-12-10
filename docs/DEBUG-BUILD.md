@@ -1,7 +1,7 @@
 # Manually signed DEBUG APK
 
 The DEBUG APK is built only by the dedicated GitHub Actions workflow
-[Manual DEBUG APK](../.github/workflows/debug-build.yml). It is separate from
+[Manual DEBUG APK](../.github/workflows/debug-apk.yml). It is separate from
 the regular Android CI and remains available for manual testing on a physical
 Android device.
 
@@ -28,7 +28,7 @@ passwords in Git, chat messages, or build logs.
 2. Select **Manual DEBUG APK**.
 3. Select **Run workflow** on `main`.
 4. Wait for a successful run.
-5. Download the `linkpilot-debug-<run number>` artifact.
+5. Download the `linkpilot-debug-<run number>` artifact (it contains `LinkPilot-debug.apk`).
 6. Install the APK on the physical Android device and perform the required
    manual app checks.
 
@@ -48,5 +48,5 @@ lint, and DEBUG/Release APK assembly validation. It does not run device tests
 and does not publish a DEBUG APK artifact.
 
 The separate **Manual Release APK** workflow produces the signed Release APK
-intended for distribution. Manual DEBUG testing does not replace JVM
+(`LinkPilot.apk`) intended for distribution. Manual DEBUG testing does not replace JVM
 regression tests in CI.
