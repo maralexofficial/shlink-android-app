@@ -5,6 +5,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 import retrofit2.Response
 import xyz.maralex.linkpilot.domain.connection.ConnectionProfileRepository
+import xyz.maralex.linkpilot.domain.shorturl.NonOrphanVisit
+import xyz.maralex.linkpilot.domain.shorturl.ShortUrlVisit
 
 internal suspend fun Response<ResponseBody>.requireJson(
     profileId: String,
@@ -76,6 +78,44 @@ internal fun JSONObject.requireInt(name: String): Int {
 }
 
 internal fun JSONArray.toShortUrls() = List(length()) { index -> getJSONObject(index).toShortUrl() }
+
+/**
+ * Maps one visit of a short URL. Entries without a usable date are
+ * dropped: a single malformed visit must not fail the whole history.
+ */
+internal fun JSONObject.toShortUrlVisit(): ShortUrlVisit? {
+    val date = optString("date").takeIf { it.isNotBlank() } ?: return null
+    return ShortUrlVisit(
+        date = date,
+        referer = optNullableString("referer"),
+        userAgent = optNullableString("userAgent"),
+    )
+}
+
+internal fun JSONArray.toShortUrlVisits(): List<ShortUrlVisit> =
+    List(length()) { index -> getJSONObject(index).toShortUrlVisit() }.filterNotNull()
+
+/**
+ * Maps one non-orphan visit. The embedded short URL identifies the link
+ * the visit belongs to; visits without a usable short URL or date are
+ * dropped because they cannot be attributed to a link.
+ */
+internal fun JSONObject.toNonOrphanVisit(): NonOrphanVisit? {
+    val shortUrl = optJSONObject("shortUrl") ?: return null
+    val shortCode = shortUrl.optString("shortCode").takeIf { it.isNotBlank() } ?: return null
+    val url = shortUrl.optString("shortUrl").takeIf { it.isNotBlank() } ?: return null
+    val date = optString("date").takeIf { it.isNotBlank() } ?: return null
+    return NonOrphanVisit(
+        shortCode = shortCode,
+        shortUrl = url,
+        title = shortUrl.optNullableString("title"),
+        domain = shortUrl.optNullableString("domain"),
+        date = date,
+    )
+}
+
+internal fun JSONArray.toNonOrphanVisits(): List<NonOrphanVisit> =
+    List(length()) { index -> getJSONObject(index).toNonOrphanVisit() }.filterNotNull()
 
 internal fun JSONObject.toShortUrl(): xyz.maralex.linkpilot.domain.shorturl.ShortUrl {
     val visits = getJSONObject("visitsSummary")

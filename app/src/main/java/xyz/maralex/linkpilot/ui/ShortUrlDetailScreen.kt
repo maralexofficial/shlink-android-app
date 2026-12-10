@@ -2,16 +2,22 @@ package xyz.maralex.linkpilot.ui
 
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -28,8 +34,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.dp
+import java.time.format.DateTimeFormatter
 import xyz.maralex.linkpilot.LocalLocaleStrings
 import xyz.maralex.linkpilot.domain.shorturl.ShortUrl
+
+private val dayLabelFormatter = DateTimeFormatter.ofPattern("dd.MM.")
 
 /**
  * Full-screen detail of one short URL.
@@ -58,6 +67,10 @@ internal fun ShortUrlDetailScreen(
     onShare: (String) -> Unit = {},
     onSaveQr: () -> Unit = {},
     qrBitmap: Bitmap? = null,
+    // Visit history, loaded lazily by the shell when the detail opens.
+    // Idle hides the section until the first load starts.
+    visitsState: ShortUrlVisitsUiState = ShortUrlVisitsUiState.Idle,
+    onRetryVisits: () -> Unit = {},
 ) {
     val strings = LocalLocaleStrings.current
     var showDeleteDialog by remember { mutableStateOf(false) }
@@ -174,6 +187,99 @@ internal fun ShortUrlDetailScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+
+        // Visit history: last non-bot visit plus visits per day for the
+        // last 7 days, as minimal bars (no chart library). A failed load
+        // shows its own message and a retry button, never zeros as data.
+        if (visitsState != ShortUrlVisitsUiState.Idle) {
+            LinkPilotCard(contentPadding = 16.dp, containerColor = MaterialTheme.colorScheme.surfaceVariant) {
+                Text(
+                    strings["short_urls.visitsHistoryTitle"],
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                when (visitsState) {
+                    ShortUrlVisitsUiState.Idle -> {}
+                    ShortUrlVisitsUiState.Loading -> {
+                        Text(
+                            strings["short_urls.visitsLoading"],
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    ShortUrlVisitsUiState.Failed -> {
+                        Text(
+                            strings["short_urls.visitsLoadFailed"],
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        SecondaryActionButton(onClick = onRetryVisits) {
+                            Text(strings["short_urls.retry"])
+                        }
+                    }
+                    is ShortUrlVisitsUiState.Loaded -> {
+                        val stats = visitsState.stats
+                        Text(
+                            stats.lastVisitDate?.let {
+                                strings["short_urls.lastVisit"].replace(
+                                    "{date}",
+                                    ShortUrlDateFormatter.format(it),
+                                )
+                            } ?: strings["short_urls.noVisitsYet"],
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        val maxCount = stats.visitsPerDay.maxOfOrNull { it.count } ?: 0L
+                        stats.visitsPerDay.forEach { day ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    day.date.format(dayLabelFormatter),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.width(52.dp),
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(8.dp)
+                                        .background(
+                                            MaterialTheme.colorScheme.surface,
+                                            RoundedCornerShape(4.dp),
+                                        ),
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth(
+                                                if (maxCount > 0) day.count.toFloat() / maxCount else 0f,
+                                            )
+                                            .fillMaxHeight()
+                                            .background(
+                                                MaterialTheme.colorScheme.primary,
+                                                RoundedCornerShape(4.dp),
+                                            ),
+                                    )
+                                }
+                                Text(
+                                    day.count.toString(),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.width(28.dp),
+                                )
+                            }
+                        }
+                        Text(
+                            strings["short_urls.visitsHistoryNote"],
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
         }
 
         // Tags and metadata.

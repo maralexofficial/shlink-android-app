@@ -59,3 +59,13 @@ class GetShortUrlMetadataUseCase(private val repository: ShortUrlRepository) {
     suspend fun domains(profileId: String): List<ShlinkDomain> = repository.getDomains(profileId)
     suspend fun tags(profileId: String): List<String> = repository.getTags(profileId)
 }
+
+class GetShortUrlVisitStatsUseCase(private val repository: ShortUrlRepository) {
+    suspend operator fun invoke(profileId: String, shortCode: String, domain: String? = null): ShortUrlVisitStats =
+        summarizeVisits(repository.getRecentVisits(profileId, shortCode, domain))
+}
+
+class GetWeeklyTopLinksUseCase(private val repository: ShortUrlRepository) {
+    suspend operator fun invoke(profileId: String): WeeklyTopLinksResult =
+        repository.getWeeklyTopLinks(profileId)
+}

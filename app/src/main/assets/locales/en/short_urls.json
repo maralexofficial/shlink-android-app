@@ -31,6 +31,7 @@
   "genericLoadError": "An error occurred while loading short URLs.",
   "heading": "Your short URLs",
   "invalidUrl": "Please enter a valid HTTP or HTTPS URL.",
+  "lastVisit": "Last visit: {date}",
   "loadFailed": "Could not load short URLs",
   "loading": "Loading short URLs",
   "loadingDescription": "LinkPilot is requesting data from your selected Shlink instance.",
@@ -44,6 +45,7 @@
   "noProfileError": "No active Shlink instance selected.",
   "noTags": "No tags",
   "noTitle": "No title",
+  "noVisitsYet": "No visits yet",
   "nonBotVisits": "Human visits: {count}",
   "notFoundError": "The short URL could not be found.",
   "openTarget": "Open destination page",
@@ -80,6 +82,10 @@
   "validUntil": "Valid until: {date}",
   "validationError": "The server rejected the submitted values.",
   "visits": "Visits: {count}",
+  "visitsHistoryNote": "Without bots · last 7 days",
+  "visitsHistoryTitle": "Visit history",
   "visitsLabel": "Visits",
+  "visitsLoadFailed": "Visit history could not be loaded.",
+  "visitsLoading": "Loading visit history…",
   "webPreview": "WEB"
 }

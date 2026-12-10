@@ -31,6 +31,7 @@
   "genericLoadError": "Beim Laden der Short URLs ist ein Fehler aufgetreten.",
   "heading": "Deine Kurzlinks",
   "invalidUrl": "Bitte eine gültige HTTP- oder HTTPS-Adresse eingeben.",
+  "lastVisit": "Letzter Besuch: {date}",
   "loadFailed": "Kurzlinks konnten nicht geladen werden",
   "loading": "Kurzlinks werden geladen",
   "loadingDescription": "LinkPilot fragt deine ausgewählte Shlink-Instanz ab.",
@@ -44,6 +45,7 @@
   "noProfileError": "Keine aktive Shlink-Instanz ausgewählt.",
   "noTags": "Keine Tags",
   "noTitle": "Kein Titel",
+  "noVisitsYet": "Noch keine Besuche",
   "nonBotVisits": "Echte Aufrufe: {count}",
   "notFoundError": "Die Short URL wurde nicht gefunden.",
   "openTarget": "Zielseite öffnen",
@@ -80,6 +82,10 @@
   "validUntil": "Gültig bis: {date}",
   "validationError": "Die Eingaben wurden vom Server abgelehnt.",
   "visits": "Besuche: {count}",
+  "visitsHistoryNote": "Ohne Bots · letzte 7 Tage",
+  "visitsHistoryTitle": "Besuchsverlauf",
   "visitsLabel": "Aufrufe",
+  "visitsLoadFailed": "Besuchsverlauf konnte nicht geladen werden.",
+  "visitsLoading": "Besuchsverlauf wird geladen …",
   "webPreview": "WEB"
 }

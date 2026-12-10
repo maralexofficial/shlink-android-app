@@ -8,5 +8,12 @@
   "configure": "Instanz konfigurieren",
   "configureDescription": "Verbindungsprofil und API-Zugang verwalten.",
   "open": "Öffnen",
-  "openSection": "Bereich öffnen"
+  "openSection": "Bereich öffnen",
+  "retry": "Erneut versuchen",
+  "topLinkVisits": "{count} Besuche",
+  "topLinksCapped": "Basierend auf den letzten {count} Besuchen.",
+  "topLinksEmpty": "Diese Woche noch keine Besuche.",
+  "topLinksFailed": "Top-Links konnten nicht geladen werden.",
+  "topLinksLoading": "Top-Links werden geladen …",
+  "topLinksTitle": "Top-Links diese Woche"
 }

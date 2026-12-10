@@ -20,6 +20,7 @@ Current version: 1.0.0 (`versionCode = 2`).
 - Multiple Shlink connection profiles; each profile keeps its own server URL and API key.
 - Create, browse, search, filter, edit and delete short URLs; browse domains and tags.
 - Detail screen per short URL with visit statistics, tags and metadata.
+- Visit history per short URL (last visit and visits per day for the last 7 days, without bots) and a weekly top-links section on the dashboard.
 - Offline QR codes for short URLs (generated locally with ZXing); share, enlarge and save as PNG to the gallery.
 - Shorten links from any app via the Android share menu; the new short URL opens directly with QR code, copy and share actions.
 - Copy buttons for short URLs and target URLs.

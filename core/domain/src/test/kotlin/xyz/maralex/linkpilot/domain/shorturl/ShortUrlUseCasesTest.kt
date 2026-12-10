@@ -111,6 +111,8 @@ class ShortUrlUseCasesTest {
         override suspend fun delete(profileId: String, shortCode: String, domain: String?) = Unit
         override suspend fun getDomains(profileId: String) = emptyList<ShlinkDomain>()
         override suspend fun getTags(profileId: String) = emptyList<String>()
+        override suspend fun getRecentVisits(profileId: String, shortCode: String, domain: String?) = error("Not used")
+        override suspend fun getWeeklyTopLinks(profileId: String) = error("Not used")
     }
 
     companion object {

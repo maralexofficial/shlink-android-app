@@ -14,5 +14,7 @@
   "qrCodeSaveFailed": "QR-Code konnte nicht gespeichert werden",
   "noUrlInSharedText": "Im geteilten Text wurde keine URL gefunden",
   "updateAvailable": "Version {version} ist verfügbar",
-  "updateView": "Ansehen"
+  "updateView": "Ansehen",
+  "topLinksLoadFailed": "Top-Links konnten nicht geladen werden",
+  "visitsLoadFailed": "Besuchsverlauf konnte nicht geladen werden"
 }

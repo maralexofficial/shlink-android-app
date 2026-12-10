@@ -235,7 +235,23 @@ internal fun MainNavigationShell(
                 }
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     when (destination) {
-                        AppDestination.DASHBOARD -> DashboardScreen(activeProfile, onNavigate = ::navigate)
+                        AppDestination.DASHBOARD -> {
+                            // Weekly top links load once per profile (the
+                            // ViewModel caches the result); entering the
+                            // dashboard again reuses it.
+                            LaunchedEffect(activeProfile?.id) {
+                                shortUrlsViewModel.loadWeeklyTopLinks()
+                            }
+                            DashboardScreen(
+                                activeProfile,
+                                weeklyTopLinks = shortUrlsState.weeklyTopLinks,
+                                onNavigate = ::navigate,
+                                onOpenTopLink = { link ->
+                                    navigate(AppDestination.ShortUrlDetail(link.shortCode, link.domain))
+                                },
+                                onRetryTopLinks = { shortUrlsViewModel.loadWeeklyTopLinks(force = true) },
+                            )
+                        }
                         AppDestination.SHORT_URLS -> ShortUrlsScreen(
                             viewModel = shortUrlsViewModel,
                             displaySettings = shortUrlDisplaySettings,
@@ -253,6 +269,12 @@ internal fun MainNavigationShell(
                         // the list state. Phases 3/4 wire the real copy,
                         // share and QR handlers into its slots here.
                         is AppDestination.ShortUrlDetail -> {
+                            // Visit history loads lazily when the detail
+                            // opens; results are cached per link, and the
+                            // detail section reports failures itself.
+                            LaunchedEffect(destination.shortCode, destination.domain) {
+                                shortUrlsViewModel.loadVisits(destination.shortCode, destination.domain)
+                            }
                             val item = shortUrlsState.items.firstOrNull {
                                 it.shortCode == destination.shortCode && it.domain == destination.domain
                             }
@@ -303,6 +325,8 @@ internal fun MainNavigationShell(
                                         }
                                     },
                                     qrBitmap = qrBitmap,
+                                    visitsState = shortUrlsState.visits,
+                                    onRetryVisits = { shortUrlsViewModel.retryVisits() },
                                 )
                             } else {
                                 ShortUrlDetailNotFound(

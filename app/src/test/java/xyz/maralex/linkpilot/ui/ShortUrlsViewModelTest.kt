@@ -4,6 +4,9 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.coroutines.suspendCoroutine
+import java.time.OffsetDateTime
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
@@ -17,6 +20,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import xyz.maralex.linkpilot.domain.connection.ConnectionProfile
@@ -56,6 +60,8 @@ class ShortUrlsViewModelTest {
             UpdateShortUrlUseCase(repository),
             DeleteShortUrlUseCase(repository),
             GetShortUrlMetadataUseCase(repository),
+            GetShortUrlVisitStatsUseCase(repository),
+            GetWeeklyTopLinksUseCase(repository),
         )
     }
 
@@ -548,6 +554,115 @@ class ShortUrlsViewModelTest {
         assertEquals(null, viewModel.state.value.error)
     }
 
+    @Test
+    fun loadVisitsLoadsHistoryForSelectedLink() = runTest(dispatcher) {
+        val newest = recentVisit(hoursAgo = 1)
+        val older = recentVisit(hoursAgo = 25)
+        repository.visitsByCode = mapOf("abc" to listOf(newest, older))
+        viewModel.load()
+        advanceUntilIdle()
+
+        viewModel.loadVisits("abc", null)
+        advanceUntilIdle()
+
+        val visits = viewModel.state.value.visits
+        assertTrue(visits is ShortUrlVisitsUiState.Loaded)
+        val stats = (visits as ShortUrlVisitsUiState.Loaded).stats
+        assertEquals(newest.date, stats.lastVisitDate)
+        assertEquals(2L, stats.visitsInWindow)
+        assertEquals("abc", viewModel.state.value.visitsShortCode)
+        assertEquals(1, repository.visitsCalls)
+    }
+
+    @Test
+    fun loadVisitsCachesStatsForSameLink() = runTest(dispatcher) {
+        repository.visitsByCode = mapOf("abc" to listOf(recentVisit(hoursAgo = 1)))
+        viewModel.load()
+        advanceUntilIdle()
+
+        viewModel.loadVisits("abc", null)
+        advanceUntilIdle()
+        viewModel.loadVisits("abc", null)
+        advanceUntilIdle()
+
+        assertEquals(1, repository.visitsCalls)
+    }
+
+    @Test
+    fun loadVisitsFailureEmitsFeedbackAndKeepsListState() = runTest(dispatcher) {
+        val received = mutableListOf<AppFeedback>()
+        backgroundScope.launch { viewModel.feedbackEvents.toList(received) }
+        viewModel.load()
+        advanceUntilIdle()
+        repository.nextVisitsFailure = IllegalStateException("Simulated visits failure")
+
+        viewModel.loadVisits("abc", null)
+        advanceUntilIdle()
+        runCurrent()
+
+        assertEquals(ShortUrlVisitsUiState.Failed, viewModel.state.value.visits)
+        assertEquals(listOf(AppFeedback.Message("feedback.visitsLoadFailed", isError = true)), received)
+        assertEquals(null, viewModel.state.value.error)
+        assertEquals(1, viewModel.state.value.items.size)
+    }
+
+    @Test
+    fun retryVisitsReloadsAfterFailure() = runTest(dispatcher) {
+        repository.nextVisitsFailure = IllegalStateException("Simulated visits failure")
+        viewModel.load()
+        advanceUntilIdle()
+        viewModel.loadVisits("abc", null)
+        advanceUntilIdle()
+        assertEquals(ShortUrlVisitsUiState.Failed, viewModel.state.value.visits)
+
+        repository.visitsByCode = mapOf("abc" to listOf(recentVisit(hoursAgo = 1)))
+        viewModel.retryVisits()
+        advanceUntilIdle()
+
+        assertTrue(viewModel.state.value.visits is ShortUrlVisitsUiState.Loaded)
+        assertEquals(2, repository.visitsCalls)
+    }
+
+    @Test
+    fun loadWeeklyTopLinksLoadsOncePerProfile() = runTest(dispatcher) {
+        repository.weeklyResult = WeeklyTopLinksResult(
+            links = listOf(WeeklyTopLink("abc", "https://s.example/abc", null, null, 4)),
+            visitsExamined = 4,
+            capped = false,
+        )
+        viewModel.load()
+        advanceUntilIdle()
+
+        viewModel.loadWeeklyTopLinks()
+        advanceUntilIdle()
+        viewModel.loadWeeklyTopLinks()
+        advanceUntilIdle()
+
+        assertEquals(1, repository.weeklyCalls)
+        assertEquals(listOf("abc"), viewModel.state.value.weeklyTopLinks.result?.links?.map { it.shortCode })
+
+        profiles.activeId = "profile-b"
+        viewModel.loadWeeklyTopLinks()
+        advanceUntilIdle()
+        assertEquals(2, repository.weeklyCalls)
+    }
+
+    @Test
+    fun loadWeeklyTopLinksFailureEmitsFeedback() = runTest(dispatcher) {
+        val received = mutableListOf<AppFeedback>()
+        backgroundScope.launch { viewModel.feedbackEvents.toList(received) }
+        viewModel.load()
+        advanceUntilIdle()
+        repository.nextWeeklyFailure = IllegalStateException("Simulated top links failure")
+
+        viewModel.loadWeeklyTopLinks()
+        advanceUntilIdle()
+        runCurrent()
+
+        assertEquals(true, viewModel.state.value.weeklyTopLinks.failed)
+        assertEquals(listOf(AppFeedback.Message("feedback.topLinksLoadFailed", isError = true)), received)
+    }
+
     private class FakeProfiles : ConnectionProfileRepository {
         var activeId: String? = "profile-a"
         private val all = listOf(
@@ -581,6 +696,12 @@ class ShortUrlsViewModelTest {
         var updateCalls = 0
         var deleteCalls = 0
         val mutationProfileIds = mutableListOf<String>()
+        var visitsCalls = 0
+        var visitsByCode: Map<String, List<ShortUrlVisit>> = emptyMap()
+        var nextVisitsFailure: Exception? = null
+        var weeklyCalls = 0
+        var weeklyResult: WeeklyTopLinksResult = WeeklyTopLinksResult(emptyList(), 0, false)
+        var nextWeeklyFailure: Exception? = null
 
         private suspend fun awaitMutation(profileId: String) {
             mutationProfileIds += profileId
@@ -650,9 +771,32 @@ class ShortUrlsViewModelTest {
             return pending?.await() ?: domains
         }
         override suspend fun getTags(profileId: String) = emptyList<String>()
+        override suspend fun getRecentVisits(profileId: String, shortCode: String, domain: String?): List<ShortUrlVisit> {
+            visitsCalls++
+            nextVisitsFailure?.let { failure ->
+                nextVisitsFailure = null
+                throw failure
+            }
+            return visitsByCode[shortCode].orEmpty()
+        }
+        override suspend fun getWeeklyTopLinks(profileId: String): WeeklyTopLinksResult {
+            weeklyCalls++
+            nextWeeklyFailure?.let { failure ->
+                nextWeeklyFailure = null
+                throw failure
+            }
+            return weeklyResult
+        }
     }
 
     companion object {
+        private fun recentVisit(hoursAgo: Long): ShortUrlVisit {
+            val date = DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(
+                OffsetDateTime.now(ZoneOffset.UTC).minusHours(hoursAgo),
+            )
+            return ShortUrlVisit(date, null, null)
+        }
+
         private fun shortUrl(code: String) = ShortUrl(
             shortCode = code,
             shortUrl = "https://s.example/$code",

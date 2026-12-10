@@ -3,6 +3,10 @@ package xyz.maralex.linkpilot.core.data.shorturl
 import kotlinx.coroutines.runBlocking
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import java.time.Instant
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -217,6 +221,97 @@ class RetrofitShortUrlRepositoryTest {
             assertEquals(2, server.requestCount)
         }
     }
+
+    @Test
+    fun getRecentVisitsStopsAfterWindowAndExcludesBots() = runBlocking {
+        val recent = isoHoursAgo(1)
+        val old = isoHoursAgo(24 * 30)
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setResponseCode(200).setBody(
+                """{"visits":{"data":[{"date":"$recent","referer":"https://referrer.test","userAgent":"TestAgent"},{"date":"$old","referer":null,"userAgent":"TestAgent"}],"pagination":{"currentPage":1,"pagesCount":2,"itemsPerPage":100,"itemsInCurrentPage":2,"totalItems":3}}}""",
+            ))
+            val repository = RetrofitShortUrlRepository(FakeProfiles(server, "profile-a", "secret-a"))
+
+            val result = repository.getRecentVisits("profile-a", "abc")
+
+            assertEquals(listOf(recent), result.map { it.date })
+            assertEquals("https://referrer.test", result.single().referer)
+            assertEquals(1, server.requestCount)
+            val path = server.takeRequest().path!!
+            assertTrue(path.contains("excludeBots=true"))
+            assertTrue(path.contains("short-urls/abc/visits"))
+        }
+    }
+
+    @Test
+    fun getRecentVisitsKeepsNewestVisitEvenWhenItIsOlderThanTheWindow() = runBlocking {
+        val old = isoHoursAgo(24 * 30)
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setResponseCode(200).setBody(
+                """{"visits":{"data":[{"date":"$old","referer":null,"userAgent":"TestAgent"}],"pagination":{"currentPage":1,"pagesCount":1,"itemsPerPage":100,"itemsInCurrentPage":1,"totalItems":1}}}""",
+            ))
+            val repository = RetrofitShortUrlRepository(FakeProfiles(server, "profile-a", "secret-a"))
+
+            val result = repository.getRecentVisits("profile-a", "abc")
+
+            assertEquals(listOf(old), result.map { it.date })
+            assertEquals(1, server.requestCount)
+        }
+    }
+
+    @Test
+    fun getWeeklyTopLinksCountsNonOrphanVisitsPerShortCode() = runBlocking {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setResponseCode(200).setBody(
+                """{"visits":{"data":[
+                  {"date":"2026-12-10T10:00:00+00:00","referer":null,"userAgent":"A","shortUrl":{"shortCode":"abc","shortUrl":"https://s.test/abc","longUrl":"https://destination.test","title":"A link","domain":"s.test"}},
+                  {"date":"2026-12-10T09:00:00+00:00","referer":null,"userAgent":"A","shortUrl":{"shortCode":"def","shortUrl":"https://s.test/def","longUrl":"https://destination.test","title":null,"domain":"s.test"}},
+                  {"date":"2026-12-09T09:00:00+00:00","referer":null,"userAgent":"A","shortUrl":{"shortCode":"abc","shortUrl":"https://s.test/abc","longUrl":"https://destination.test","title":"A link","domain":"s.test"}},
+                  {"date":"2026-12-09T08:00:00+00:00","referer":null,"userAgent":"A"},
+                  {"date":"2026-12-08T08:00:00+00:00","referer":null,"userAgent":"A","shortUrl":{"shortCode":"abc","shortUrl":"https://s.test/abc","longUrl":"https://destination.test","title":"A link","domain":"s.test"}}
+                ],"pagination":{"currentPage":1,"pagesCount":1,"itemsPerPage":100,"itemsInCurrentPage":5,"totalItems":5}}}""",
+            ))
+            val repository = RetrofitShortUrlRepository(FakeProfiles(server, "profile-a", "secret-a"))
+
+            val result = repository.getWeeklyTopLinks("profile-a")
+
+            assertEquals(listOf("abc", "def"), result.links.map { it.shortCode })
+            assertEquals(listOf(3L, 1L), result.links.map { it.weeklyVisits })
+            assertEquals("A link", result.links.first().title)
+            assertEquals(4, result.visitsExamined)
+            assertFalse(result.capped)
+            val path = server.takeRequest().path!!
+            assertTrue(path.contains("visits/non-orphan"))
+            assertTrue(path.contains("startDate="))
+            assertTrue(path.contains("endDate="))
+            assertTrue(path.contains("excludeBots=true"))
+        }
+    }
+
+    @Test
+    fun getWeeklyTopLinksMarksCappedResultWhenPagesRemain() = runBlocking {
+        MockWebServer().use { server ->
+            repeat(10) { page ->
+                server.enqueue(MockResponse().setResponseCode(200).setBody(
+                    """{"visits":{"data":[{"date":"2026-12-10T10:00:00+00:00","referer":null,"userAgent":"A","shortUrl":{"shortCode":"abc","shortUrl":"https://s.test/abc","longUrl":"https://destination.test","title":null,"domain":"s.test"}}],"pagination":{"currentPage":${page + 1},"pagesCount":11,"itemsPerPage":100,"itemsInCurrentPage":1,"totalItems":11}}}""",
+                ))
+            }
+            val repository = RetrofitShortUrlRepository(FakeProfiles(server, "profile-a", "secret-a"))
+
+            val result = repository.getWeeklyTopLinks("profile-a")
+
+            assertEquals(listOf("abc"), result.links.map { it.shortCode })
+            assertEquals(listOf(10L), result.links.map { it.weeklyVisits })
+            assertEquals(10, result.visitsExamined)
+            assertTrue(result.capped)
+            assertEquals(10, server.requestCount)
+        }
+    }
+
+    private fun isoHoursAgo(hours: Long): String =
+        DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(
+            Instant.now().minus(hours, ChronoUnit.HOURS).atOffset(ZoneOffset.UTC),
+        )
 
     @Test
     fun invalidatingProfileDropsItsCachedHttpClient() = runBlocking {

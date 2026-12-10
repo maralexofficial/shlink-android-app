@@ -62,6 +62,8 @@ class MainActivity : ComponentActivity() {
                             updateShortUrl = UpdateShortUrlUseCase(shortUrls),
                             deleteShortUrl = DeleteShortUrlUseCase(shortUrls),
                             metadata = GetShortUrlMetadataUseCase(shortUrls),
+                            getVisitStats = GetShortUrlVisitStatsUseCase(shortUrls),
+                            getWeeklyTopLinks = GetWeeklyTopLinksUseCase(shortUrls),
                         )
                     else -> throw IllegalArgumentException("Unknown ViewModel class.")
                 }

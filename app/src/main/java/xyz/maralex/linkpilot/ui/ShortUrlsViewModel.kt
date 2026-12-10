@@ -39,6 +39,28 @@ data class ShortUrlsUiState(
      * [ShortUrlsViewModel.consumeShareCreated]. Null in every other flow.
      */
     val shareCreated: ShortUrl? = null,
+    /** Detail-screen visit history: which link it belongs to, and its loading state. */
+    val visitsShortCode: String? = null,
+    val visitsDomain: String? = null,
+    val visitsProfileId: String? = null,
+    val visits: ShortUrlVisitsUiState = ShortUrlVisitsUiState.Idle,
+    /** Dashboard weekly top links, loaded once per profile. */
+    val weeklyTopLinks: WeeklyTopLinksUiState = WeeklyTopLinksUiState(),
+)
+
+/** Loading state of the per-link visit history on the detail screen. */
+sealed interface ShortUrlVisitsUiState {
+    data object Idle : ShortUrlVisitsUiState
+    data object Loading : ShortUrlVisitsUiState
+    data class Loaded(val stats: ShortUrlVisitStats) : ShortUrlVisitsUiState
+    data object Failed : ShortUrlVisitsUiState
+}
+
+data class WeeklyTopLinksUiState(
+    val profileId: String? = null,
+    val loading: Boolean = false,
+    val result: WeeklyTopLinksResult? = null,
+    val failed: Boolean = false,
 )
 
 class ShortUrlsViewModel(
@@ -49,6 +71,8 @@ class ShortUrlsViewModel(
     private val updateShortUrl: UpdateShortUrlUseCase,
     private val deleteShortUrl: DeleteShortUrlUseCase,
     private val metadata: GetShortUrlMetadataUseCase,
+    private val getVisitStats: GetShortUrlVisitStatsUseCase,
+    private val getWeeklyTopLinks: GetWeeklyTopLinksUseCase,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(ShortUrlsUiState())
     val state: StateFlow<ShortUrlsUiState> = mutableState.asStateFlow()
@@ -61,6 +85,8 @@ class ShortUrlsViewModel(
     private var detailJob: Job? = null
     private var metadataJob: Job? = null
     private var searchJob: Job? = null
+    private var visitsJob: Job? = null
+    private var weeklyTopLinksJob: Job? = null
     private val metadataRequests = RequestGeneration()
     private val loadRequests = RequestGeneration()
     private val mutationGate = ViewModelOperationGate()
@@ -237,6 +263,94 @@ class ShortUrlsViewModel(
     fun closeDetails() {
         detailJob?.cancel()
         mutableState.value = mutableState.value.copy(selected = null)
+    }
+
+    /**
+     * Loads the visit history for the detail screen: last visit plus
+     * visits per day for the last 7 days. Results are cached per profile
+     * and short code for the session; reopening the same link reuses
+     * them, opening another link reloads. A failure leaves the list
+     * state untouched: only the visits section reports it, through the
+     * feedback channel, so a failed history never looks like zero visits.
+     */
+    fun loadVisits(shortCode: String, domain: String?, force: Boolean = false) {
+        visitsJob?.cancel()
+        visitsJob = viewModelScope.launch {
+            try {
+                // Prefer the live active profile: the list state can still
+                // name the previous profile right after a switch.
+                val profileId = getProfiles().activeProfileId ?: mutableState.value.profileId
+                if (profileId == null) return@launch
+                val current = mutableState.value
+                if (!force && current.visitsProfileId == profileId &&
+                    current.visitsShortCode == shortCode &&
+                    current.visits is ShortUrlVisitsUiState.Loaded
+                ) return@launch
+                mutableState.value = current.copy(
+                    visitsProfileId = profileId,
+                    visitsShortCode = shortCode,
+                    visitsDomain = domain,
+                    visits = ShortUrlVisitsUiState.Loading,
+                )
+                val stats = getVisitStats(profileId, shortCode, domain)
+                if (getProfiles().activeProfileId == profileId &&
+                    mutableState.value.visitsShortCode == shortCode
+                ) {
+                    mutableState.value = mutableState.value.copy(
+                        visits = ShortUrlVisitsUiState.Loaded(stats),
+                    )
+                }
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (_: Exception) {
+                if (mutableState.value.visitsShortCode == shortCode) {
+                    mutableState.value = mutableState.value.copy(visits = ShortUrlVisitsUiState.Failed)
+                    emitFeedback(AppFeedback.Message("feedback.visitsLoadFailed", isError = true))
+                }
+            }
+        }
+    }
+
+    /** Re-reads the visit history for the currently open detail link. */
+    fun retryVisits() {
+        val state = mutableState.value
+        val shortCode = state.visitsShortCode ?: return
+        loadVisits(shortCode, state.visitsDomain, force = true)
+    }
+
+    /**
+     * Loads the dashboard's weekly top links once per profile; entering
+     * the dashboard again reuses the result. A failure is reported
+     * through the feedback channel and keeps any previous result.
+     */
+    fun loadWeeklyTopLinks(force: Boolean = false) {
+        weeklyTopLinksJob?.cancel()
+        weeklyTopLinksJob = viewModelScope.launch {
+            try {
+                // Prefer the live active profile: the list state can still
+                // name the previous profile right after a switch.
+                val profileId = getProfiles().activeProfileId ?: mutableState.value.profileId
+                if (profileId == null) return@launch
+                val current = mutableState.value.weeklyTopLinks
+                if (!force && current.profileId == profileId && current.result != null) return@launch
+                mutableState.value = mutableState.value.copy(
+                    weeklyTopLinks = WeeklyTopLinksUiState(profileId = profileId, loading = true),
+                )
+                val result = getWeeklyTopLinks(profileId)
+                if (getProfiles().activeProfileId == profileId) {
+                    mutableState.value = mutableState.value.copy(
+                        weeklyTopLinks = WeeklyTopLinksUiState(profileId = profileId, result = result),
+                    )
+                }
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (_: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    weeklyTopLinks = mutableState.value.weeklyTopLinks.copy(loading = false, failed = true),
+                )
+                emitFeedback(AppFeedback.Message("feedback.topLinksLoadFailed", isError = true))
+            }
+        }
     }
 
     // Phase 2: every mutation reports its outcome as a locale-keyed feedback

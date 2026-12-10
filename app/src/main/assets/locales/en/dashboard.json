@@ -8,5 +8,12 @@
   "configure": "Configure instance",
   "configureDescription": "Manage the connection profile and API access.",
   "open": "Open",
-  "openSection": "Open section"
+  "openSection": "Open section",
+  "retry": "Retry",
+  "topLinkVisits": "{count} visits",
+  "topLinksCapped": "Based on the last {count} visits.",
+  "topLinksEmpty": "No visits this week yet.",
+  "topLinksFailed": "Top links could not be loaded.",
+  "topLinksLoading": "Loading top links…",
+  "topLinksTitle": "Top links this week"
 }
