@@ -1,0 +1,93 @@
+name: Manual Debug APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_note:
+        description: "Optional note for this DEBUG build"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linkpilot-manual-debug
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and sign DEBUG APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          # The action's legacy default package `tools` is retired and unavailable.
+          # Install only current command-line platform tools; SDK components follow below.
+          packages: platform-tools
+
+      - name: Install Android 36 SDK
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Validate signing secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.LINKPILOT_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.LINKPILOT_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.LINKPILOT_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.LINKPILOT_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::One or more required LINKPILOT signing secrets are missing. See docs/DEBUG-BUILD.md."
+              exit 1
+            fi
+          done
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/linkpilot-debug.jks"
+          test -s "$RUNNER_TEMP/linkpilot-debug.jks"
+          echo "LINKPILOT_KEYSTORE_PATH=$RUNNER_TEMP/linkpilot-debug.jks" >> "$GITHUB_ENV"
+
+      - name: Build signed DEBUG APK
+        env:
+          LINKPILOT_KEYSTORE_PASSWORD: ${{ secrets.LINKPILOT_KEYSTORE_PASSWORD }}
+          LINKPILOT_KEY_ALIAS: ${{ secrets.LINKPILOT_KEY_ALIAS }}
+          LINKPILOT_KEY_PASSWORD: ${{ secrets.LINKPILOT_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon clean assembleDebug
+
+      - name: Verify APK signature and application ID
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | grep -F "package: name='xyz.maralex.linkpilot'"
+          # The published artifact is named LinkPilot-debug.apk, not app-debug.apk.
+          cp "$APK" LinkPilot-debug.apk
+
+      - name: Upload signed DEBUG APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: linkpilot-debug-${{ github.run_number }}
+          path: LinkPilot-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Remove temporary keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/linkpilot-debug.jks"
