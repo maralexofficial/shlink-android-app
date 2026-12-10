@@ -1,72 +1,122 @@
 # LinkPilot
 
-Native Android client for self-hosted Shlink URL shortener instances.
+Native Android client for self-hosted Shlink URL shortener instances. Manage short URLs, domains and tags from your phone, with per-profile API keys stored in the Android Keystore.
 
-> **Project status:** EP0–EP6 implementation is present; the 1.0.0 audit plan is consolidated. P0 verification and the signed release-artifact proof remain open.
+Current version: 1.0.0 (`versionCode = 2`).
 
-## Project documentation
+## Contents
+- [Features](#features)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Configuration](#configuration)
+- [Security](#security)
+- [Usage](#usage)
+- [Workflows](#workflows)
+- [Development and releases](#development-and-releases)
+- [Documentation](#documentation)
+- [License](#license)
 
-- [Audit report and phase status](docs/AUDIT-REPORT.md)
-- [Central 1.0.0 audit and remediation plan](docs/RELEASE-1.0.0-REMEDIATION-PLAN.md)
-- [Phase 7.7 – P1 audit](docs/PHASE-7.7-P1-AUDIT.md)
-- [Phase 7.8 – WP-05 implementation](docs/PHASE-7.8-WP05-IMPLEMENTATION.md)
-- [Release Readiness Audit 1.0.0](docs/RELEASE-READINESS-AUDIT.md)
-- [Security & Privacy Audit 1.0.0](docs/SECURITY-PRIVACY-AUDIT.md)
-- [Audit findings and remediation plans](docs/AUDIT-FINDINGS.md)
-- [Audit roadmap](docs/AUDIT-ROADMAP.md)
-- [Audit test matrix](docs/AUDIT-TEST-MATRIX.md)
-- [EP0 – Repository baseline](docs/EP0-BASELINE.md)
+## Features
+- Multiple Shlink connection profiles; each profile keeps its own server URL and API key.
+- Create, browse, search, filter, edit and delete short URLs; browse domains and tags.
+- Detail screen per short URL with visit statistics, tags and metadata.
+- Offline QR codes for short URLs (generated locally with ZXing); share and enlarge.
+- Copy buttons for short URLs and target URLs.
+- Adjustable font size (Compact / Standard / Large), persisted per device.
+- Dark and light appearance, following the system setting.
+- German and English interface.
+- Dashboard with cached webpage snapshots in short URL cards.
+- Adaptive launcher icon.
+
+## Requirements
+- Android 8.0 (API 26) or newer.
+- A self-hosted Shlink instance (REST API v3) and an API key for it.
+- To build from source: JDK 21, Android SDK with API 36 platform and build-tools 36.0.0, Gradle 9.3.1.
+
+## Installation
+
+### Install the release APK
+
+Download the signed APK from the latest GitHub Release (APK + SHA256SUMS). Verify the checksum, then install it on your phone.
+
+### Install a debug APK for testing
+
+1. Actions → **Manual Debug APK** → Run workflow on `main`.
+2. Download the `linkpilot-debug-<run number>` artifact (kept 14 days).
+3. Install it on a physical Android device.
+
+See [the debug build guide](docs/DEBUG-BUILD.md).
+
+### Build from source
+
+```bash
+git clone https://github.com/maralexofficial/shlink-android-app.git
+cd shlink-android-app
+./gradlew assembleDebug
+```
+
+The APK is at `app/build/outputs/apk/debug/app-debug.apk`. A local build is unsigned unless the `LINKPILOT_*` signing secrets are present (see [the release build guide](docs/RELEASE-BUILD.md)).
+
+## Configuration
+
+Create a Shlink profile in the app (setup wizard on first start, or profile management afterwards):
+
+1. Enter the server URL (for example `https://s.maralex.xyz`) and the API key.
+2. Test the connection; the app checks server reachability and the credentials.
+
+API keys are stored in the Android Keystore, never in plain text. Profiles are isolated: each profile uses only its own server and key.
+
+## Security
+- API keys are stored in the Android Keystore (AES-256-GCM), bound to the profile ID. No plaintext fallback.
+- HTTPS only; plain HTTP servers are rejected.
+- `allowBackup=false`: app data is excluded from Android backups.
+- No API keys, keystore files or passwords in the repository, in chat messages or in build logs.
+- DEBUG and Release builds deliberately share one protected keystore (maintainer decision, 2026-11-29). DEBUG artifacts are test artifacts and must not be distributed as releases.
+- Known gap: no certificate pinning and no `networkSecurityConfig` yet.
+
+## Usage
+- **Dashboard:** overview of your short URLs with webpage snapshots.
+- **Short URLs:** search, filter by tag or domain, and page through results.
+- **Detail screen:** tap a short URL for visits, tags, metadata, edit and delete.
+- **QR code:** open the QR code for a short URL, tap to enlarge, or share it.
+- **Copy:** copy the short URL or the target URL with one tap.
+- **Settings:** appearance, app language, font size and about/version info.
+
+## Workflows
+- **Android CI:** runs on every push to `main` — JVM unit tests, lint, and DEBUG/Release APK assembly. No emulator or instrumentation tests.
+- **Manual Debug APK:** manually triggered workflow that signs and publishes a debug APK as a downloadable artifact (14 days). See [the debug build guide](docs/DEBUG-BUILD.md).
+- **Release:** tag-driven. Push a tag `vX.Y.Z` (or run the workflow manually with a `release_tag` input) to run unit tests and lint, build the signed release APK, verify it, and publish a GitHub Release with the APK and `SHA256SUMS`. See [the release build guide](docs/RELEASE-BUILD.md).
+
+## Development and releases
+
+Toolchain: Kotlin 2.2.10, Jetpack Compose + Material 3, Android Gradle Plugin 9.1.1, Gradle 9.3.1, JDK 21. Modules: `:app`, `:core:domain`, `:core:data`, `:core:designsystem`.
+
+Run the checks:
+
+```bash
+./gradlew --no-daemon test lint assembleDebug assembleRelease
+```
+
+Releases are tag-driven. Ordinary pushes to `main` do not publish a release. Before a release:
+
+- Increase `versionCode` strictly monotonically and set `versionName` in `app/build.gradle.kts`.
+- Update the version string in `app/src/main/assets/locales/de/settings.json` and `app/src/main/assets/locales/en/settings.json` to match.
+- Create the tag `v` + `versionName` on `main` (tags are never moved). The release workflow checks that the tag matches `versionName` and aborts otherwise.
+
+Current version: `versionCode = 2`, `versionName = "1.0.0"`. The first tag-driven release run (`v1.0.0`) is still pending.
+
+## Documentation
 - [Architecture](docs/ARCHITECTURE.md)
 - [Technical specification](docs/TECHNICAL-SPECIFICATION.md)
-- [EP2 – Android foundation](docs/EP2-IMPLEMENTATION-BASELINE.md)
-- [EP3 – Server connections and security](docs/EP3-IMPLEMENTATION-PLAN.md)
-- [EP4 – Short URL management plan](docs/EP4-IMPLEMENTATION-PLAN.md)
-- [EP4 – Shlink API contract](docs/EP4-API-CONTRACT.md)
-- [EP6 – UI/UX redesign](docs/EP6-UI-UX-REDESIGN.md)
+- [Shlink API contract](docs/EP4-API-CONTRACT.md)
+- [Improvements: detail screen, feedback, QR, font sizes](docs/IMPROVEMENTS.md)
+- [Release APK and signing](docs/RELEASE-BUILD.md)
 - [Manual signed DEBUG APK](docs/DEBUG-BUILD.md)
-- [Manual signed Release APK](docs/RELEASE-BUILD.md)
-- [Architecture Decision Records](docs/adr/README.md)
+- [Security & privacy audit](docs/SECURITY-PRIVACY-AUDIT.md)
+- [Audit report and phase status](docs/AUDIT-REPORT.md)
 - [Lessons learned and engineering rules](docs/LESSONS-LEARNED.md)
-
-## Implemented capabilities
-
-- Save and manage multiple Shlink connection profiles
-- Securely store API keys
-- Test server connectivity and API credentials
-- Create, browse, search, filter, edit and delete short URLs
-- Browse domains and tags
-- Dashboard and adaptive Compose layouts
-- Dark-first LinkPilot design
-- Cached asynchronous webpage snapshots in Short URL cards
-- Adaptive launcher icon with monochrome layer
-
-## Development status
-
-EP0 recorded the repository baseline, EP1 documented the architecture, EP2 established the Android/Gradle foundation, EP3 implemented secure per-key connection profiles and authenticated Shlink connection checks, and EP4 added profile-isolated Short URL management. EP6 introduced the redesigned navigation and dark UI. The current audit validates implementation, security, navigation, API behavior, tests, documentation, and release assets. Features such as analytics, QR generation and sharing remain future scope unless explicitly planned in a later phase. Light and dark appearance are available; the visual system remains dark-first.
-
-## Build workflows
-
-- **Android CI:** automatically validates pushes to `main` with JVM unit tests, lint, and DEBUG-/Release-APK assembly. No emulator or Android instrumentation tests are run.
-- **Manual DEBUG APK:** a separate workflow, started only with GitHub Actions → Actions → Manual DEBUG APK → Run workflow. It signs and publishes the APK as a downloadable artifact. See [the setup guide](docs/DEBUG-BUILD.md).
-- **Manual Release APK:** a separate manually triggered workflow creates a signed Release APK artifact; it does not automatically publish a GitHub Release or upload to a store. See [the release build guide](docs/RELEASE-BUILD.md).
-
-## Technology
-
-- Kotlin
-- Jetpack Compose and Material 3
-- Gradle Kotlin DSL
-- Layered architecture with domain/data separation
-
-The pinned toolchain and build instructions are documented in [EP2](docs/EP2-IMPLEMENTATION-BASELINE.md).
-
-## App icon assets
-
-The launcher uses the supplied LinkPilot LP artwork over the supplied dark full-bleed background. The same foreground artwork and proportions are used for the Play Store master delivered in the LinkPilot Android assets package. The Play Store master is a square full-bleed image with no white surround or pre-rounded outer corners. Android launchers may apply their own device-specific mask.
-
-- Adaptive launcher layers: `app/src/main/res/drawable-nodpi/`
-- Adaptive launcher declaration: `app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml`
-- Play Store master: `play-store-icon-512.png` in the supplied asset ZIP.
+- [Architecture Decision Records](docs/adr/README.md)
 
 ## License
 
-See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
