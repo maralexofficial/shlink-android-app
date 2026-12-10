@@ -335,6 +335,134 @@ class ShortUrlsViewModelTest {
         assertEquals(listOf(AppFeedback.Message("feedback.languageChanged")), received)
     }
 
+    // ---- Share intent (ACTION_SEND) tests ----
+    // The fake list returns the created item on reload (allItems), matching
+    // the server, which lists newest first — so the detail screen can
+    // resolve the shared item after the post-create reload.
+
+    @Test
+    fun sharedUrlIsCreatedWithDefaultDomainAndMarkedForDetail() = runTest(dispatcher) {
+        repository.allItems = listOf(shortUrl("created"), shortUrl("current"))
+        viewModel.load()
+        advanceUntilIdle()
+
+        viewModel.handleSharedLongUrl("https://destination.example/shared")
+        advanceUntilIdle()
+
+        assertEquals(1, repository.createCalls)
+        assertEquals("https://destination.example/shared", repository.lastDraft?.longUrl)
+        assertEquals(null, repository.lastDraft?.domain)
+        assertEquals("created", viewModel.state.value.shareCreated?.shortCode)
+        assertEquals(true, viewModel.state.value.items.any { it.shortCode == "created" })
+        assertEquals(false, viewModel.state.value.saving)
+        assertEquals(null, viewModel.state.value.error)
+    }
+
+    @Test
+    fun sharedTextWithoutUrlEmitsNoUrlFeedback() = runTest(dispatcher) {
+        val received = mutableListOf<AppFeedback>()
+        backgroundScope.launch { viewModel.feedbackEvents.toList(received) }
+        runCurrent()
+
+        viewModel.handleSharedText("just some words, no link here")
+        advanceUntilIdle()
+        runCurrent()
+
+        assertEquals(0, repository.createCalls)
+        assertEquals(
+            listOf(AppFeedback.Message("feedback.noUrlInSharedText", isError = true)),
+            received,
+        )
+    }
+
+    @Test
+    fun sharedTextWithUrlShortensTheFirstUrl() = runTest(dispatcher) {
+        repository.allItems = listOf(shortUrl("created"), shortUrl("current"))
+        viewModel.load()
+        advanceUntilIdle()
+
+        viewModel.handleSharedText("Check this: https://destination.example/shared!")
+        advanceUntilIdle()
+
+        assertEquals(1, repository.createCalls)
+        assertEquals("https://destination.example/shared", repository.lastDraft?.longUrl)
+        assertEquals("created", viewModel.state.value.shareCreated?.shortCode)
+    }
+
+    @Test
+    fun sharedUrlWithoutActiveProfileDoesNothing() = runTest(dispatcher) {
+        profiles.activeId = null
+
+        viewModel.handleSharedLongUrl("https://destination.example/shared")
+        advanceUntilIdle()
+
+        assertEquals(0, repository.createCalls)
+        assertEquals(null, viewModel.state.value.shareCreated)
+        assertEquals(null, viewModel.state.value.error)
+    }
+
+    @Test
+    fun failedSharedCreateEmitsSaveFailedAndKeepsErrorState() = runTest(dispatcher) {
+        val received = mutableListOf<AppFeedback>()
+        backgroundScope.launch { viewModel.feedbackEvents.toList(received) }
+        viewModel.load()
+        advanceUntilIdle()
+        repository.failNextMutation = true
+
+        viewModel.handleSharedLongUrl("https://destination.example/shared")
+        advanceUntilIdle()
+        runCurrent()
+
+        assertEquals(listOf(AppFeedback.Message("feedback.saveFailed", isError = true)), received)
+        assertEquals("SAVE_FAILED", viewModel.state.value.error)
+        assertEquals(null, viewModel.state.value.shareCreated)
+        assertEquals(false, viewModel.state.value.saving)
+    }
+
+    @Test
+    fun sharedUrlWhileWriteIsInFlightIsReportedAndNotAppliedTwice() = runTest(dispatcher) {
+        val received = mutableListOf<AppFeedback>()
+        backgroundScope.launch { viewModel.feedbackEvents.toList(received) }
+        viewModel.load()
+        advanceUntilIdle()
+        val gate = CompletableDeferred<Unit>()
+        repository.mutationGate = gate
+
+        viewModel.create(ShortUrlDraft(longUrl = "https://destination.example/new"))
+        runCurrent()
+        assertEquals(1, repository.createCalls)
+
+        viewModel.handleSharedLongUrl("https://destination.example/shared")
+        runCurrent()
+
+        gate.complete(Unit)
+        advanceUntilIdle()
+        runCurrent()
+
+        assertEquals(1, repository.createCalls)
+        assertEquals(
+            listOf(
+                AppFeedback.Message("feedback.saveFailed", isError = true),
+                AppFeedback.Message("feedback.shortUrlCreated"),
+            ),
+            received,
+        )
+    }
+
+    @Test
+    fun consumeShareCreatedClearsTheDetailFlag() = runTest(dispatcher) {
+        repository.allItems = listOf(shortUrl("created"), shortUrl("current"))
+        viewModel.load()
+        advanceUntilIdle()
+
+        viewModel.handleSharedLongUrl("https://destination.example/shared")
+        advanceUntilIdle()
+        assertEquals("created", viewModel.state.value.shareCreated?.shortCode)
+
+        viewModel.consumeShareCreated()
+        assertEquals(null, viewModel.state.value.shareCreated)
+    }
+
     @Test
     fun newerMetadataRequestWinsWhenOlderRequestCompletesLate() = runTest(dispatcher) {
         val staleDomains = CompletableDeferred<List<ShlinkDomain>>()
@@ -449,6 +577,7 @@ class ShortUrlsViewModelTest {
         var failNextMutation = false
         var mutationCancelled = false
         var createCalls = 0
+        var lastDraft: ShortUrlDraft? = null
         var updateCalls = 0
         var deleteCalls = 0
         val mutationProfileIds = mutableListOf<String>()
@@ -502,6 +631,7 @@ class ShortUrlsViewModelTest {
         override suspend fun get(profileId: String, shortCode: String, domain: String?) = shortUrl(shortCode)
         override suspend fun create(profileId: String, draft: ShortUrlDraft): ShortUrl {
             createCalls++
+            lastDraft = draft
             awaitMutation(profileId)
             return shortUrl("created")
         }

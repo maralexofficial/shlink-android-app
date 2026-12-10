@@ -1,5 +1,6 @@
 package xyz.maralex.linkpilot
 
+import android.content.Intent
 import android.os.Bundle
 import java.io.File
 import androidx.activity.ComponentActivity
@@ -25,6 +26,8 @@ import xyz.maralex.linkpilot.ui.UrlPreviewCachePolicy
 import xyz.maralex.linkpilot.core.designsystem.LinkPilotTheme
 
 class MainActivity : ComponentActivity() {
+    private lateinit var shortUrlsViewModel: ShortUrlsViewModel
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val appPreferences = AppPreferences(applicationContext)
@@ -67,7 +70,7 @@ class MainActivity : ComponentActivity() {
         }
         val provider = ViewModelProvider(this, factory)
         val connectionViewModel = provider[ConnectionProfilesViewModel::class.java]
-        val shortUrlsViewModel = provider[ShortUrlsViewModel::class.java]
+        shortUrlsViewModel = provider[ShortUrlsViewModel::class.java]
         setContent {
             val themeMode by appPreferences.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
             val systemIsDark = isSystemInDarkTheme()
@@ -99,5 +102,27 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+        handleShareIntent(intent)
+    }
+
+    // singleTop (see AndroidManifest.xml): a share while the app is already
+    // running arrives here instead of creating a second activity instance.
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleShareIntent(intent)
+    }
+
+    /**
+     * Forwards a share (ACTION_SEND, text/plain) to the ViewModel, which
+     * extracts the first URL, shortens it and opens its detail screen.
+     * The intent is consumed afterwards so a recreation (e.g. rotation)
+     * does not shorten the same URL a second time.
+     */
+    private fun handleShareIntent(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_SEND) return
+        if (intent.type != "text/plain") return
+        shortUrlsViewModel.handleSharedText(intent.getStringExtra(Intent.EXTRA_TEXT))
+        setIntent(Intent(intent).setAction(Intent.ACTION_MAIN))
     }
 }

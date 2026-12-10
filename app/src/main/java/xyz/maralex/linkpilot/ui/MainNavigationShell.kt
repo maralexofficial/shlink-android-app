@@ -120,6 +120,17 @@ internal fun MainNavigationShell(
         }
     }
 
+    // Share intent: after a shared URL was shortened, open its detail
+    // screen (QR, copy, share). The flag is cleared once the navigation
+    // happened so going back does not re-open it.
+    LaunchedEffect(shortUrlsState.shareCreated) {
+        val created = shortUrlsState.shareCreated
+        if (created != null) {
+            navigate(AppDestination.ShortUrlDetail(created.shortCode, created.domain))
+            shortUrlsViewModel.consumeShareCreated()
+        }
+    }
+
     // Update check: exactly once per app start (guarded by UpdateCheckOnce,
     // so re-entering this shell does not re-check). Silent on any failure —
     // no network, a still-private repo (404) or a bad payload simply means

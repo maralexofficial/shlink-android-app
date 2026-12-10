@@ -10,6 +10,7 @@
   "copiedShortUrl": "Kurz-URL kopiert",
   "copiedLongUrl": "Ziel-URL kopiert",
   "sharedShortUrl": "Kurzlink zum Teilen geöffnet",
+  "noUrlInSharedText": "Im geteilten Text wurde keine URL gefunden",
   "updateAvailable": "Version {version} ist verfügbar",
   "updateView": "Ansehen"
 }

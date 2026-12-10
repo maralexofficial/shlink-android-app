@@ -21,6 +21,7 @@ Current version: 1.0.0 (`versionCode = 2`).
 - Create, browse, search, filter, edit and delete short URLs; browse domains and tags.
 - Detail screen per short URL with visit statistics, tags and metadata.
 - Offline QR codes for short URLs (generated locally with ZXing); share and enlarge.
+- Shorten links from any app via the Android share menu; the new short URL opens directly with QR code, copy and share actions.
 - Copy buttons for short URLs and target URLs.
 - Adjustable font size (Compact / Standard / Large), persisted per device.
 - Dark and light appearance, following the system setting.

@@ -33,6 +33,12 @@ data class ShortUrlsUiState(
     val loading: Boolean = false,
     val saving: Boolean = false,
     val error: String? = null,
+    /**
+     * Short URL created from a share intent (ACTION_SEND). The shell
+     * navigates to its detail screen and clears the field via
+     * [ShortUrlsViewModel.consumeShareCreated]. Null in every other flow.
+     */
+    val shareCreated: ShortUrl? = null,
 )
 
 class ShortUrlsViewModel(
@@ -255,6 +261,82 @@ class ShortUrlsViewModel(
         onFailureFeedback = AppFeedback.Message("feedback.deleteFailed", isError = true),
     ) { profileId ->
         deleteShortUrl(profileId, shortUrl.shortCode, shortUrl.domain)
+    }
+
+    /**
+     * Share-intent entry point (ACTION_SEND, text/plain), called from
+     * MainActivity. Extracts the first URL from the shared text and shortens
+     * it; text without a URL reports an error through the feedback channel.
+     * Never throws and never silently does nothing.
+     */
+    fun handleSharedText(text: String?) {
+        val url = SharedUrlExtractor.extractFirstUrl(text)
+        if (url == null) {
+            viewModelScope.launch {
+                emitFeedback(AppFeedback.Message("feedback.noUrlInSharedText", isError = true))
+            }
+            return
+        }
+        handleSharedLongUrl(url)
+    }
+
+    /**
+     * Shortens [longUrl] with the default domain (draft domain stays null)
+     * and marks the result in [ShortUrlsUiState.shareCreated] so the shell
+     * opens its detail screen. With no active profile yet the app simply
+     * opens normally (setup wizard) instead of failing: the call returns
+     * without feedback because the shell is not mounted in that case.
+     * Uses the same write gate as the other mutations so a share arriving
+     * while a write is in flight is reported instead of applied twice.
+     */
+    fun handleSharedLongUrl(longUrl: String) {
+        viewModelScope.launch {
+            try {
+                val snapshot = getProfiles()
+                val profileId = snapshot.activeProfileId
+                val profile = snapshot.profiles.firstOrNull { it.id == profileId }
+                if (profileId == null || profile == null) return@launch
+                if (!mutationGate.tryAcquire()) {
+                    emitFeedback(AppFeedback.Message("feedback.saveFailed", isError = true))
+                    return@launch
+                }
+                try {
+                    mutableState.value = mutableState.value.copy(saving = true, error = null)
+                    val created = createShortUrl(profileId, ShortUrlDraft(longUrl = longUrl))
+                    // Prepend the created item so the detail screen can
+                    // resolve it immediately; the reload below refreshes the
+                    // canonical page (newest first, so it stays on page 1).
+                    mutableState.value = mutableState.value.copy(
+                        profileId = profileId,
+                        profileName = profile.name,
+                        items = listOf(created) + mutableState.value.items.filterNot {
+                            it.shortCode == created.shortCode && it.domain == created.domain
+                        },
+                        saving = false,
+                        error = null,
+                        shareCreated = created,
+                    )
+                    emitFeedback(AppFeedback.Message("feedback.shortUrlCreated"))
+                    load(1)
+                } finally {
+                    mutationGate.release()
+                    mutableState.value = mutableState.value.copy(saving = false)
+                }
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    saving = false,
+                    error = exception.toUiError("SAVE_FAILED"),
+                )
+                emitFeedback(AppFeedback.Message("feedback.saveFailed", isError = true))
+            }
+        }
+    }
+
+    /** Clears [ShortUrlsUiState.shareCreated] after the shell navigated to it. */
+    fun consumeShareCreated() {
+        mutableState.value = mutableState.value.copy(shareCreated = null)
     }
 
     /**
