@@ -1,18 +1,21 @@
-name: Manual Release APK
+name: Release
 
 on:
+  push:
+    tags:
+      - "v*"
   workflow_dispatch:
     inputs:
-      build_note:
-        description: "Release candidate note"
+      release_tag:
+        description: "Existing immutable release tag to publish"
         required: true
         type: string
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
-  group: linkpilot-release-apk
+  group: release-${{ inputs.release_tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -20,9 +23,14 @@ jobs:
     name: Build and verify signed Release APK
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
     steps:
-      - name: Checkout
+      - name: Check out release source
         uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ inputs.release_tag || github.ref_name }}
+          fetch-depth: 0
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
@@ -40,6 +48,16 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+
+      - name: Verify tag and version consistency
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="$RELEASE_TAG"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Release tag must use vMAJOR.MINOR.PATCH."; exit 1; }
+          version_name="$(grep -E 'versionName = ' app/build.gradle.kts | sed -E 's/.*versionName = "([^"]+)".*/\1/')"
+          [[ "$tag" == "v$version_name" ]] || { echo "::error::Release tag $tag does not match versionName $version_name in app/build.gradle.kts."; exit 1; }
+          echo "Release tag $tag matches versionName $version_name."
 
       - name: Validate release signing secrets
         env:
@@ -60,6 +78,11 @@ jobs:
           test -s "$RUNNER_TEMP/linkpilot-signing.jks"
           echo "LINKPILOT_KEYSTORE_PATH=$RUNNER_TEMP/linkpilot-signing.jks" >> "$GITHUB_ENV"
 
+      - name: Run unit tests and lint
+        # Android CI does not run on tag pushes (it only runs on main), so the
+        # release job validates the tagged source itself before publishing.
+        run: ./gradlew --no-daemon test lint
+
       - name: Build signed Release APK
         env:
           LINKPILOT_KEYSTORE_PASSWORD: ${{ secrets.LINKPILOT_KEYSTORE_PASSWORD }}
@@ -75,7 +98,8 @@ jobs:
           test -s "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | grep -F "package: name='xyz.maralex.linkpilot'"
-          sha256sum "$APK" | tee "$RUNNER_TEMP/apk-sha256.txt"
+          sha256sum "$APK" > SHA256SUMS
+          cat SHA256SUMS
 
       - name: Upload signed Release APK
         uses: actions/upload-artifact@v4
@@ -83,9 +107,28 @@ jobs:
           name: linkpilot-release-apk-${{ github.run_number }}
           path: |
             app/build/outputs/apk/release/app-release.apk
-            ${{ runner.temp }}/apk-sha256.txt
+            SHA256SUMS
           if-no-files-found: error
           retention-days: 30
+
+      - name: Create or update GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          assets=(
+            "app/build/outputs/apk/release/app-release.apk"
+            "SHA256SUMS"
+          )
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "GitHub release $RELEASE_TAG already exists; uploading or replacing release assets."
+            gh release upload "$RELEASE_TAG" "${assets[@]}" --clobber
+          else
+            gh release create "$RELEASE_TAG" "${assets[@]}" \
+              --verify-tag \
+              --generate-notes
+          fi
 
       - name: Remove temporary LinkPilot signing keystore
         if: always()
