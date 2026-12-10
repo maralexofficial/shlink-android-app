@@ -16,11 +16,20 @@ import xyz.maralex.linkpilot.LocaleStrings
  */
 sealed interface AppFeedback {
     data class Message(val messageKey: String, val isError: Boolean = false) : AppFeedback
+
+    /**
+     * A newer app release is available. Carries the version to display and
+     * the release page URL the snackbar action opens; the shell handles
+     * the action, the version is substituted into the message on resolve.
+     */
+    data class UpdateAvailable(val version: String, val releaseUrl: String) : AppFeedback
 }
 
 /** Resolves the feedback to the user-facing string for the active locale. */
 fun AppFeedback.resolve(strings: LocaleStrings): String = when (this) {
     is AppFeedback.Message -> strings[messageKey]
+    is AppFeedback.UpdateAvailable ->
+        strings["feedback.updateAvailable"].replace("{version}", version)
 }
 
 /**

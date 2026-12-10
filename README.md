@@ -26,6 +26,7 @@ Current version: 1.0.0 (`versionCode = 2`).
 - Dark and light appearance, following the system setting.
 - German and English interface.
 - Dashboard with cached webpage snapshots in short URL cards.
+- Automatic update check against GitHub Releases on app start (with a notice and a link to the release).
 - Adaptive launcher icon.
 
 ## Requirements

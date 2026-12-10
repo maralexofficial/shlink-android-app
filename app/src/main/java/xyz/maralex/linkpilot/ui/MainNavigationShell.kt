@@ -11,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.IconButton
@@ -26,9 +27,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import xyz.maralex.linkpilot.AppLanguage
+import xyz.maralex.linkpilot.BuildConfig
 import xyz.maralex.linkpilot.FontSize
 import xyz.maralex.linkpilot.LocaleStrings
 import xyz.maralex.linkpilot.ShortUrlDisplaySettings
@@ -73,6 +76,7 @@ internal fun MainNavigationShell(
 ) {
     val strings = xyz.maralex.linkpilot.LocalLocaleStrings.current
     val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
     var navigationState by remember(activeProfile?.id) {
         mutableStateOf(AppNavigationState.root(hasActiveProfile = activeProfile != null))
     }
@@ -92,13 +96,40 @@ internal fun MainNavigationShell(
     var dismissedError by remember { mutableStateOf<String?>(null) }
 
     // Phase 2: the one place feedback becomes a visible snackbar.
+    // An update notice carries an action that opens the release page.
     fun showFeedback(feedback: AppFeedback) {
-        scope.launch { snackbarHostState.showSnackbar(feedback.resolve(strings)) }
+        scope.launch {
+            when (feedback) {
+                is AppFeedback.UpdateAvailable -> {
+                    val result = snackbarHostState.showSnackbar(
+                        message = feedback.resolve(strings),
+                        actionLabel = strings["feedback.updateView"],
+                    )
+                    if (result == SnackbarResult.ActionPerformed) {
+                        runCatching { uriHandler.openUri(feedback.releaseUrl) }
+                    }
+                }
+                else -> snackbarHostState.showSnackbar(feedback.resolve(strings))
+            }
+        }
     }
 
     LaunchedEffect(Unit) {
         shortUrlsViewModel.feedbackEvents.collect { feedback ->
             snackbarHostState.showSnackbar(feedback.resolve(strings))
+        }
+    }
+
+    // Update check: exactly once per app start (guarded by UpdateCheckOnce,
+    // so re-entering this shell does not re-check). Silent on any failure —
+    // no network, a still-private repo (404) or a bad payload simply means
+    // no notice; the check never surfaces an error.
+    LaunchedEffect(Unit) {
+        if (UpdateCheckOnce.tryMarkChecked()) {
+            val result = UpdateChecker(currentVersion = BuildConfig.VERSION_NAME).check()
+            if (result is UpdateCheckResult.Available) {
+                showFeedback(AppFeedback.UpdateAvailable(result.version.toString(), result.releaseUrl))
+            }
         }
     }
 

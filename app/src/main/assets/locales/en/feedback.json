@@ -9,5 +9,7 @@
   "deleteFailed": "Deleting failed",
   "copiedShortUrl": "Short URL copied",
   "copiedLongUrl": "Long URL copied",
-  "sharedShortUrl": "Short link opened for sharing"
+  "sharedShortUrl": "Short link opened for sharing",
+  "updateAvailable": "Version {version} is available",
+  "updateView": "View"
 }

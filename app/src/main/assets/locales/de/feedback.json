@@ -9,5 +9,7 @@
   "deleteFailed": "Löschen fehlgeschlagen",
   "copiedShortUrl": "Kurz-URL kopiert",
   "copiedLongUrl": "Ziel-URL kopiert",
-  "sharedShortUrl": "Kurzlink zum Teilen geöffnet"
+  "sharedShortUrl": "Kurzlink zum Teilen geöffnet",
+  "updateAvailable": "Version {version} ist verfügbar",
+  "updateView": "Ansehen"
 }
