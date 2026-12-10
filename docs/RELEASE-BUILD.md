@@ -1,7 +1,7 @@
 # LinkPilot – Release APK und Signing
 
-**Status:** Manueller Release-APK-Workflow eingerichtet; erfolgreicher signierter Release-Lauf noch nachzuweisen.  
-**Distribution:** Signierte APK als GitHub Actions Workflow-Artefakt. Keine AAB-Erstellung, kein automatischer GitHub-Release-Publish und kein Store-Upload.
+**Status:** Tag-getriebener Release-Workflow eingerichtet (Vorbild docker-watchdog); erfolgreicher signierter Release-Lauf noch nachzuweisen.  
+**Distribution:** Signierte APK als GitHub Release (APK + SHA256SUMS) und zusätzlich als GitHub Actions Workflow-Artefakt. Keine AAB-Erstellung, kein npm-Paket, kein Docker-Image und kein Store-Upload.
 
 ## Signing-Entscheidung (Phase 7.2)
 
@@ -37,19 +37,21 @@ Workflow-Datei: `.github/workflows/debug-build.yml`
 
 ## Release APK
 
-Der Release-Workflow erzeugt ausschließlich eine installierbare, signierte APK:
+Der Release-Workflow erzeugt ausschließlich eine installierbare, signierte APK und veröffentlicht sie als GitHub Release (Vorbild: docker-watchdog `release.yml`, ohne npm- und ohne Docker-Schritte):
 
-1. Actions → **Manual Release APK** → Run workflow auf `main`.
-2. Optionalen Build-Hinweis eintragen.
-3. Der Workflow führt `clean assembleRelease` aus.
-4. `app/build/outputs/apk/release/app-release.apk` wird mit `apksigner` geprüft.
-5. Die Paket-ID `xyz.maralex.linkpilot` wird geprüft.
-6. SHA-256-Prüfsumme wird erstellt.
-7. APK und Prüfsumme werden als GitHub Actions Artefakt bereitgestellt (30 Tage Aufbewahrung).
+1. Tag `vX.Y.Z` auf `main` setzen und pushen (Tag muss exakt zu `versionName` in `app/build.gradle.kts` passen, sonst bricht der Workflow ab; Tags werden nie verschoben).
+2. Der Workflow checkt den Tag aus und prüft Tag gegen `versionName`.
+3. Unit-Tests und Lint laufen im Release-Job selbst, weil Android CI nicht auf Tag-Pushes läuft.
+4. Der Workflow führt `clean assembleRelease` aus.
+5. `app/build/outputs/apk/release/app-release.apk` wird mit `apksigner` geprüft.
+6. Die Paket-ID `xyz.maralex.linkpilot` wird geprüft.
+7. SHA-256-Prüfsumme wird als `SHA256SUMS` erstellt.
+8. APK und `SHA256SUMS` werden als GitHub Actions Artefakt bereitgestellt (30 Tage Aufbewahrung).
+9. Der Workflow erstellt das GitHub Release `vX.Y.Z` mit APK und `SHA256SUMS` als Assets (Release Notes werden aus den Commits seit dem vorherigen Tag erzeugt). Existiert das Release bereits, werden die Assets ersetzt.
+
+Alternativ kann ein bereits existierender Tag manuell veröffentlicht werden: Actions → **Release** → Run workflow → `release_tag` (z. B. `v0.2.0`) eintragen.
 
 Workflow-Datei: `.github/workflows/release-apk.yml`
-
-Der Workflow veröffentlicht die APK nicht automatisch in einem GitHub-Release. Das Artefakt kann nach erfolgreicher Prüfung manuell heruntergeladen und separat veröffentlicht werden.
 
 ## CI
 
@@ -61,15 +63,15 @@ Aktueller Ausgangspunkt: `versionCode = 1`, `versionName = 0.1.0`.
 
 Vor jeder offiziellen Veröffentlichung:
 - `versionCode` strikt monoton erhöhen.
-- `versionName` gemäß Produktversionsentscheidung aktualisieren.
+- `versionName` gemäß Produktversionsentscheidung aktualisieren und den Tag exakt darauf setzen (`v` + `versionName`, z. B. Tag `v0.2.0` bei `versionName = "0.2.0"`).
 - Paket-ID, Signatur und SHA-256 der Release APK dokumentieren.
 - Installations- und Upgrade-Test des konkreten Release-Artefakts durchführen.
 - Prüfen, dass Updates mit demselben Signaturschlüssel erstellt werden.
 
 ## Distributionsumfang
 
-- GitHub Actions erzeugt DEBUG APK und Release APK in getrennten manuellen Workflows.
-- Nur die Release APK ist das vorgesehene offizielle Download-Artefakt.
+- GitHub Actions erzeugt DEBUG APK und Release APK in getrennten Workflows.
+- Nur die Release APK ist das vorgesehene offizielle Download-Artefakt; sie liegt im GitHub Release und zusätzlich als Actions-Artefakt.
 - Es wird kein Android App Bundle (AAB) gebaut.
-- Es gibt keinen automatischen Store-Upload oder automatischen GitHub-Release-Publish.
+- Es gibt keinen automatischen Store-Upload, kein npm-Paket und kein Docker-Image.
 - F-Droid-spezifische Build-/Metadatenanforderungen sind nicht Teil dieses Release-Workflows.
