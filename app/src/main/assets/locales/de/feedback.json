@@ -10,6 +10,8 @@
   "copiedShortUrl": "Kurz-URL kopiert",
   "copiedLongUrl": "Ziel-URL kopiert",
   "sharedShortUrl": "Kurzlink zum Teilen geöffnet",
+  "qrCodeSaved": "QR-Code in der Galerie gespeichert",
+  "qrCodeSaveFailed": "QR-Code konnte nicht gespeichert werden",
   "noUrlInSharedText": "Im geteilten Text wurde keine URL gefunden",
   "updateAvailable": "Version {version} ist verfügbar",
   "updateView": "Ansehen"

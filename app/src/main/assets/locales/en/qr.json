@@ -1,5 +1,6 @@
 {
   "title": "QR code",
   "enlarge": "Enlarge QR code",
-  "description": "QR code for the short link"
+  "description": "QR code for the short link",
+  "save": "Save QR code"
 }

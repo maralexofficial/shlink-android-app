@@ -29,7 +29,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import xyz.maralex.linkpilot.AppLanguage
 import xyz.maralex.linkpilot.BuildConfig
 import xyz.maralex.linkpilot.FontSize
@@ -54,6 +56,10 @@ import xyz.maralex.linkpilot.domain.shorturl.ShortUrl
 //   screen's slots. Delete feedback is NOT emitted by the detail screen:
 //   ShortUrlsViewModel.delete() emits feedback.shortUrlDeleted through
 //   feedbackEvents after a successful delete (Phase 2).
+// - QR save (1.1.0): the detail route also wires onSaveQr — it re-encodes
+//   the same short URL as a PNG (same 512 size as the displayed bitmap)
+//   and writes it to the gallery via MediaStore, with success/failure
+//   feedback through showFeedback.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MainNavigationShell(
@@ -271,6 +277,25 @@ internal fun MainNavigationShell(
                                     onShare = { url ->
                                         shareShortUrl(context, url)
                                         showFeedback(AppFeedback.Message("feedback.sharedShortUrl"))
+                                    },
+                                    onSaveQr = {
+                                        scope.launch {
+                                            val saved = withContext(Dispatchers.IO) {
+                                                val matrix = QrCodeGenerator.encodeMatrix(item.shortUrl, 512)
+                                                val png = matrix?.let { QrCodePng.encode(it) }
+                                                png != null && saveQrCodeToGallery(
+                                                    context,
+                                                    png,
+                                                    QrCodePng.fileName(item.shortCode),
+                                                )
+                                            }
+                                            showFeedback(
+                                                AppFeedback.Message(
+                                                    if (saved) "feedback.qrCodeSaved" else "feedback.qrCodeSaveFailed",
+                                                    isError = !saved,
+                                                ),
+                                            )
+                                        }
                                     },
                                     qrBitmap = qrBitmap,
                                 )

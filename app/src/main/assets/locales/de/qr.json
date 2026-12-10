@@ -1,5 +1,6 @@
 {
   "title": "QR-Code",
   "enlarge": "QR-Code vergrößern",
-  "description": "QR-Code für den Kurzlink"
+  "description": "QR-Code für den Kurzlink",
+  "save": "QR-Code speichern"
 }

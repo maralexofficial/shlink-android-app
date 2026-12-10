@@ -40,10 +40,12 @@ import xyz.maralex.linkpilot.domain.shorturl.ShortUrl
  * in-content back button below calls the same [onBack].
  *
  * Copy, share and QR generation are slots: the callbacks and [qrBitmap] are
- * wired by the shell (copy/share: Phases 3/4, QR: Phase 4). The QR section
- * is hidden while [qrBitmap] is null. Delete feedback is emitted by
- * ShortUrlsViewModel through its feedbackEvents after a successful delete;
- * copy/share feedback is emitted by the shell handlers that own those actions.
+ * wired by the shell (copy/share: Phases 3/4, QR: Phase 4). Saving the QR
+ * code as a PNG is a slot too ([onSaveQr]): the shell encodes the PNG and
+ * writes it to the gallery. The QR section is hidden while [qrBitmap] is
+ * null. Delete feedback is emitted by ShortUrlsViewModel through its
+ * feedbackEvents after a successful delete; copy/share/save feedback is
+ * emitted by the shell handlers that own those actions.
  */
 @Composable
 internal fun ShortUrlDetailScreen(
@@ -54,6 +56,7 @@ internal fun ShortUrlDetailScreen(
     onCopyShortUrl: (String) -> Unit = {},
     onCopyLongUrl: (String) -> Unit = {},
     onShare: (String) -> Unit = {},
+    onSaveQr: () -> Unit = {},
     qrBitmap: Bitmap? = null,
 ) {
     val strings = LocalLocaleStrings.current
@@ -117,6 +120,12 @@ internal fun ShortUrlDetailScreen(
                         .align(Alignment.CenterHorizontally)
                         .clickable { showQrDialog = true },
                 )
+                SecondaryActionButton(
+                    onClick = onSaveQr,
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                ) {
+                    Text(strings["qr.save"])
+                }
             }
         }
 
